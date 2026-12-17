@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libraqm, complex text layout on top of FreeType, HarfBuzz and FriBiDi.
+build architecture="x86_64" epoch=1784801770 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/python"
+        package "library/freetype"
+        package "library/fribidi"
+        package "library/harfbuzz"
+    }
+    version "0.11.0-1" upstream-version="0.11.0"
+    manifest "package.kdl" sha256="169b678f8058a195252f2056c9ae909dbb7ac1272b14d5c3fe8dd1b94959ef56"
+    source "raqm-0.11.0.tar.xz" size=234008 sha256="3d0add115f7d4a9410d3377462ed3c05e86342193ef984183e4380e3787b2d4c" {
+        url "https://github.com/HOST-Oman/libraqm/releases/download/v0.11.0/raqm-0.11.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/raqm-0.11.0.tar.xz
+    cd raqm-0.11.0
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -Ddocs=false -Dtests=true
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libraqm/COPYING"
+    """
+}

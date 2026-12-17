@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/croscore-fonts" publisher="canopa-extra" summary="Chrome OS core fonts: Arimo, Cousine and Tinos, metric-compatible with Arial, Courier New and Times New Roman" license="Apache-2.0" homepage="https://github.com/notofonts/noto-fonts" {
+    collect "usr/**"
+}

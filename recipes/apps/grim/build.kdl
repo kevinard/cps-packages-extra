@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: grim, a screenshot utility for Wayland.
+build architecture="x86_64" epoch=1751826241 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/wayland"
+        package "devel/scdoc"
+        package "library/pixman"
+        package "library/libpng"
+        package "library/libjpeg"
+    }
+    version "1.5.0-1" upstream-version="1.5.0"
+    manifest "package.kdl" sha256="f1ee2482412096518d8f126085334206ee4f2ec3a42a808f066e6e8415e64f29"
+    source "grim-1.5.0.tar.gz" size=20805 sha256="9e72a98f7621b1f5741b405b8dbd447acf7d300ddb12667ec526db1ce6154eaa" {
+        url "https://gitlab.freedesktop.org/emersion/grim/-/archive/v1.5.0/grim-v1.5.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/grim-1.5.0.tar.gz -C /build
+    cd /build/grim-v1.5.0
+    meson setup build --prefix=/usr --buildtype=release -Djpeg=enabled -Dman-pages=enabled
+    meson compile -C build
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/grim" LICENSE
+    """
+}

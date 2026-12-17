@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/python-arrow" publisher="canopa-extra" summary="Dates, times and time zones for Python" license="Apache-2.0" homepage="https://arrow.readthedocs.io/" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-dateutil"
+    require "system/tzdata"
+    collect "usr/**"
+}

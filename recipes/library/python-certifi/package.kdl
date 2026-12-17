@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-certifi" publisher="canopa-extra" summary="Mozilla CA bundle with affected emSign roots removed" license="MPL-2.0" homepage="https://github.com/certifi/python-certifi" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

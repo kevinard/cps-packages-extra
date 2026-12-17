@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/openjph" publisher="canopa-extra" summary="JPEG 2000 Part 15 (HTJ2K) library" license="BSD-2-Clause" homepage="https://github.com/aous72/OpenJPH" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

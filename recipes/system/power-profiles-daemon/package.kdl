@@ -1,0 +1,15 @@
+schema-version 1 kind="package-manifest"
+package "system/power-profiles-daemon" publisher="canopa-extra" summary="power-profiles-daemon: power profiles over D-Bus, and powerprofilesctl" license="GPL-3.0-only" homepage="https://gitlab.freedesktop.org/upower/power-profiles-daemon" {
+    require "system/glibc"
+    require "system/dbus"
+    require "system/polkit"
+    require "system/upower"
+    // powerprofilesctl
+    require "devel/python"
+    require "library/python-gobject"
+    // tlp-pd ships the same D-Bus names and files.
+    exclude "system/tlp-pd"
+    file "usr/lib/systemd/system/power-profiles-daemon.service" mode="0644"
+    preset "power-profiles-daemon.service"
+    collect "usr/**"
+}

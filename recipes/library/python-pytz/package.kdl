@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pytz" publisher="canopa-extra" summary="IANA timezone data and historical Python timezone APIs" license="MIT" homepage="https://pythonhosted.org/pytz/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

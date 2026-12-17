@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/srt" publisher="canopa-extra" summary="Secure Reliable Transport (SRT) library" license="MPL-2.0" homepage="https://www.srtalliance.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

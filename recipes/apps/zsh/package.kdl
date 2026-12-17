@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "apps/zsh" publisher="canopa-extra" summary="Z shell, modules, completion and startup configuration" license="MIT" homepage="https://www.zsh.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/man-db"
+    require "system/util-linux"
+    require "system/coreutils"
+    require "system/grep"
+    require "system/sed"
+    dir "usr/share/zsh/site-functions" mode="0755"
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}

@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "apps/plocate" publisher="canopa-extra" summary="Fast file name search (locate) with a daily updatedb timer" license="GPL-2.0-or-later AND GPL-2.0-only" homepage="https://plocate.sesse.net/" {
+    require "system/glibc"
+    // Upstream installs plocate setgid locate; see NOTES.md.
+    file "usr/bin/plocate" mode="0755"
+    file "usr/lib/sysusers.d/plocate.conf" mode="0644"
+    sysusers "plocate.conf"
+    file "usr/lib/tmpfiles.d/plocate.conf" mode="0644"
+    tmpfiles "plocate.conf"
+    collect "etc/updatedb.conf" preserve=#true
+    collect "usr/**"
+}

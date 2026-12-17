@@ -1,0 +1,27 @@
+When Node.js is configured with --shared-simdutf, v8.gyp, merve.gyp, node.gyp
+and node.gypi all skip the bundled deps/v8/third_party/simdutf target, but
+deps/ada/ada.gyp still depended on it unconditionally. That statically linked
+the bundled simdutf 7.7.0 into the node binary alongside system libsimdutf
+(9.5.0), causing merve (compiled against the system header) to call a 9.5.0
+vtable slot on the interposed 7.7.0 implementation and segfault whenever ESM
+imported a CommonJS module.
+
+--- a/deps/ada/ada.gyp
++++ b/deps/ada/ada.gyp
+@@ -15,9 +15,13 @@
+       'defines': [
+         'ADA_USE_SIMDUTF=1',
+       ],
+-      'dependencies': [
+-        '../../tools/v8_gypfiles/simdutf.gyp:simdutf',
+-      ],
++      'conditions': [
++        ['node_shared_simdutf=="false"', {
++          'dependencies': [
++            '../../tools/v8_gypfiles/simdutf.gyp:simdutf',
++          ],
++        }],
++      ],
+       'sources': [ '<@(ada_sources)' ]
+     },
+   ]

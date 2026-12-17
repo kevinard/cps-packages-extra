@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/simde" publisher="canopa-extra" summary="Portable SIMD intrinsic headers" license="MIT" homepage="https://github.com/simd-everywhere/simde" {
+    collect "usr/**"
+}

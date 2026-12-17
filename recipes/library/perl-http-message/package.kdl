@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-http-message" publisher="canopa-extra" summary="Perl HTTP::Message module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://github.com/libwww-perl/HTTP-Message" {
+    require "devel/perl"
+    require "library/perl-clone"
+    require "library/perl-encode-locale"
+    require "library/perl-http-date"
+    require "library/perl-io-html"
+    require "library/perl-lwp-mediatypes"
+    require "library/perl-uri"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

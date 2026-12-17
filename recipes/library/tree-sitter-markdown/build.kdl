@@ -1,0 +1,27 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Markdown grammar for tree-sitter.
+build architecture="x86_64" epoch=1772129059 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "0.5.3-1" upstream-version="0.5.3"
+    manifest "package.kdl" sha256="ae7428ecccba1dcf25384a1ff21815f195da61f5f2ba0daecd05c4fcf24c46d0"
+    source "tree-sitter-markdown-0.5.3.tar.gz" size=422303 sha256="df845b1ab7c7c163ec57d7fa17170c92b04be199bddab02523636efec5224ab6" {
+        url "https://github.com/tree-sitter-grammars/tree-sitter-markdown/archive/v0.5.3/tree-sitter-markdown-0.5.3.tar.gz"
+    }
+    script """
+    tar -xf /sources/tree-sitter-markdown-0.5.3.tar.gz -C /build
+    cd /build/tree-sitter-markdown-0.5.3
+    # CFLAGS replaces upstream's empty default; the Makefile adds -fPIC.
+    make PREFIX=/usr CFLAGS=-O2
+    make PREFIX=/usr DESTDIR="$DESTDIR" install
+    rm "$DESTDIR"/usr/lib/*.a
+    # Neovim and other users load parsers from /usr/lib/tree_sitter/LANG.so.
+    install -d "$DESTDIR/usr/lib/tree_sitter"
+    ln -s "../$(readlink "$DESTDIR/usr/lib/libtree-sitter-markdown.so")" "$DESTDIR/usr/lib/tree_sitter/markdown.so"
+    ln -s "../$(readlink "$DESTDIR/usr/lib/libtree-sitter-markdown-inline.so")" "$DESTDIR/usr/lib/tree_sitter/markdown_inline.so"
+    install -Dm644 -t "$DESTDIR/usr/share/doc/tree-sitter-markdown" README.md
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/tree-sitter-markdown" LICENSE
+    """
+}

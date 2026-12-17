@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/ddcutil" publisher="canopa-extra" summary="libddcutil: monitor control over DDC/CI and USB" license="GPL-2.0-or-later" homepage="https://www.ddcutil.com/" {
+    collect "usr/include/**"
+    collect "usr/lib/libddcutil.so*"
+    collect "usr/lib/cmake/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/licenses/**"
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/imv" publisher="canopa-extra" summary="Image viewer for Wayland and X11" license="MIT" homepage="https://sr.ht/~exec64/imv/" {
+    require "system/glibc"
+    // imv-dir and the contrib commands are shell scripts.
+    require "system/bash"
+    collect "usr/**"
+}

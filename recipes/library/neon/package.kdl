@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/neon" publisher="canopa-extra" summary="HTTP and WebDAV client library with TLS" license="LGPL-2.0-or-later" homepage="https://notroj.github.io/neon/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/sed"
+    collect "usr/**"
+}

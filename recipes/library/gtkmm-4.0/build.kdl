@@ -1,0 +1,46 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: C++ bindings for GTK 4 (gtkmm-4.0 API).
+build architecture="x86_64" epoch=1789384533 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "apps/gtk4"
+        package "devel/vulkan-headers"
+        package "library/cairomm-1.16"
+        package "library/gdk-pixbuf"
+        package "library/glibmm-2.68"
+        package "library/gtk4"
+        package "library/libepoxy"
+        package "library/libsigc3"
+        package "library/pangomm-2.48"
+        package "library/vulkan-loader"
+    }
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "4.24.0-1" upstream-version="4.24.0"
+    manifest "package.kdl" sha256="fd83947f00d1012cf78690e38614b48aead0a739753c1a5cb2563f6dbe511759"
+    source "gtkmm-4.24.0.tar.xz" size=18023436 sha256="7fd9cea356e7d3b74bf7d2a51d7e0e6763f3f9f1cddc5e77c8b0b5b7fa9d5e5a" {
+        url "https://download.gnome.org/sources/gtkmm/4.24/gtkmm-4.24.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/gtkmm-4.24.0.tar.xz
+    cd gtkmm-4.24.0
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D build-demos=false
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    # The tests create widgets: run them on GTK's headless Broadway backend.
+    export XDG_RUNTIME_DIR="$PWD/xdg-runtime"
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    gtk4-broadwayd :5 &
+    broadwayd=$!
+    rc=0
+    GDK_BACKEND=broadway BROADWAY_DISPLAY=:5 meson test -C build --print-errorlogs || rc=$?
+    kill "$broadwayd"
+    test "$rc" = 0
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gtkmm-4.0/COPYING"
+    install -Dm644 COPYING.tools "$DESTDIR/usr/share/licenses/gtkmm-4.0/COPYING.tools"
+    """
+}

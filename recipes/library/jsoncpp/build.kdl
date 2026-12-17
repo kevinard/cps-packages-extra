@@ -1,0 +1,23 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: JsonCpp, a C++ library for JSON.
+build architecture="x86_64" epoch=1781406970 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/python"
+    }
+    version "1.9.8-1" upstream-version="1.9.8"
+    manifest "package.kdl" sha256="79668750a82add11270de6f0d8d8830fdfce95e67c0ee62e1f6b3b2f4ae080cf"
+    source "jsoncpp-1.9.8.tar.gz" size=220066 sha256="51828cf3574281d2b79ec2a1c56a9e4c20cc1103711321ea96384cffb8d2d904" {
+        url "https://github.com/open-source-parsers/jsoncpp/archive/1.9.8/jsoncpp-1.9.8.tar.gz"
+    }
+    script """
+    tar -xf /sources/jsoncpp-1.9.8.tar.gz -C /build
+    cd /build/jsoncpp-1.9.8
+    meson setup build --prefix=/usr --buildtype=release --default-library=shared
+    meson compile -C build
+    meson test -C build --print-errorlogs
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/jsoncpp" LICENSE
+    """
+}

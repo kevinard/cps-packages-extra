@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/ripgrep" publisher="canopa-extra" summary="Recursive line-oriented search tool (rg)" license="MIT AND BSD-3-Clause" homepage="https://github.com/BurntSushi/ripgrep" {
+    require "system/glibc"
+    collect "usr/**"
+}

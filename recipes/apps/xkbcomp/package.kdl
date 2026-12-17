@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/xkbcomp" publisher="canopa-extra" summary="Compile XKB keyboard descriptions" license="HPND AND MIT-open-group AND HPND-DEC" homepage="https://gitlab.freedesktop.org/xorg/app/xkbcomp" {
+    require "system/glibc"
+    collect "usr/**"
+}

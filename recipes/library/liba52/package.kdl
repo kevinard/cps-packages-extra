@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/liba52" publisher="canopa-extra" summary="ATSC A52 and AC3 audio decoder library and utilities (library)" license="GPL-2.0-or-later" homepage="https://git.adelielinux.org/community/a52dec/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/licenses/**"
+}

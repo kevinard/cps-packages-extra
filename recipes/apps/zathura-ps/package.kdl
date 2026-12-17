@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/zathura-ps" publisher="canopa-extra" summary="PostScript support for zathura (libspectre)" license="Zlib" homepage="https://pwmt.org/projects/zathura-ps/" {
+    require "apps/zathura"
+    collect "usr/**"
+}

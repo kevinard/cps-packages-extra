@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Hyphen, the hyphenation library, and its English patterns.
+build architecture="x86_64" epoch=1793183213 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "devel/perl"
+    }
+    version "2.8.10-1" upstream-version="2.8.10"
+    manifest "package.kdl" sha256="6023da38edea1b172233c5f289e276748a426a625595e63872ac76921f24925a"
+    manifest "apps-hyphen-en.kdl" sha256="f69c0396580e7e126063d580b7720c91c6d5564e25097edf9e9e52c663baa57e"
+    source "hyphen-2.8.10.tar.gz" size=308570 sha256="a2333b255c1632cb89c9a369bcca9e07a3f26919e9fe31b2eab2dd9acb41f69d" {
+        url "https://github.com/hunspell/hyphen/archive/refs/tags/v2.8.10/hyphen-2.8.10.tar.gz"
+    }
+    script """
+    tar -xf /sources/hyphen-2.8.10.tar.gz
+    cd hyphen-2.8.10
+    autoreconf -fi
+    ./configure --prefix=/usr --disable-static
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # As Arch: the US patterns also serve the other English locales.
+    for lang in en_AG en_AU en_BS en_BW en_BZ en_CA en_DK en_GB en_GH en_HK en_IE en_IN \\
+        en_JM en_NA en_NZ en_PH en_SG en_TT en_ZA en_ZW; do
+        ln -s hyph_en_US.dic "$DESTDIR/usr/share/hyphen/hyph_$lang.dic"
+    done
+    install -Dm644 COPYING COPYING.LGPL COPYING.MPL -t "$DESTDIR/usr/share/licenses/hyphen"
+    install -Dm644 README_hyph_en_US.txt -t "$DESTDIR/usr/share/licenses/hyphen-en"
+    """
+}

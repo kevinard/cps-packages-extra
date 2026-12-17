@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libmodplug, a MOD tracker module playing library.
+build architecture="x86_64" epoch=1794717221 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+    }
+    version "0.8.9.2-1" upstream-version="0.8.9.2"
+    manifest "package.kdl" sha256="4b7f665d3049a3e7f802965a0a06d714633afeb47f8a256bca07f4e8e6cb4361"
+    source "libmodplug-0.8.9.2.tar.gz" size=226369 sha256="d85366ca22cd27861811a2713545ff03d140dca38a111595dfe4bbd00d149d93" {
+        url "https://github.com/Konstanty/libmodplug/archive/v0.8.9.2/libmodplug-0.8.9.2.tar.gz"
+    }
+    source "0001-no-fast-math.patch" size=548 sha256="16a01dff5bdda318be66d9feea75147c6cf65221ee90c5f15677044b4a623ed1"
+    script """
+    tar -xf /sources/libmodplug-0.8.9.2.tar.gz
+    cd libmodplug-0.8.9.2
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-no-fast-math.patch
+    autoreconf -fi
+    ./configure --prefix=/usr --disable-static
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libmodplug/COPYING"
+    """
+}

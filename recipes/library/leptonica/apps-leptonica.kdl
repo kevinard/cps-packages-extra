@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/leptonica" publisher="canopa-extra" summary="Leptonica conversion programs (convertfilestopdf and others)" license="BSD-2-Clause" homepage="https://github.com/DanBloomberg/leptonica" {
+    require "system/glibc"
+    require "library/leptonica" version="={version}"
+    collect "usr/bin/**"
+}

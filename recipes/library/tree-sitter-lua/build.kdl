@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Lua grammar for tree-sitter.
+build architecture="x86_64" epoch=1772128655 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "0.5.0-1" upstream-version="0.5.0"
+    manifest "package.kdl" sha256="f1a927af1f456c156e374ef088b0bea81ad25b42922dc5f0116a9751ea8059a3"
+    source "tree-sitter-lua-0.5.0.tar.gz" size=69027 sha256="cf01b93f4b61b96a6d27942cf28eeda4cbce7d503c3bef773a8930b3d778a2d9" {
+        url "https://github.com/tree-sitter-grammars/tree-sitter-lua/archive/v0.5.0/tree-sitter-lua-0.5.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/tree-sitter-lua-0.5.0.tar.gz -C /build
+    cd /build/tree-sitter-lua-0.5.0
+    # CFLAGS replaces upstream's empty default; the Makefile adds -fPIC.
+    make PREFIX=/usr CFLAGS=-O2
+    make PREFIX=/usr DESTDIR="$DESTDIR" install
+    rm "$DESTDIR"/usr/lib/*.a
+    # Neovim and other users load parsers from /usr/lib/tree_sitter/LANG.so.
+    install -d "$DESTDIR/usr/lib/tree_sitter"
+    ln -s "../$(readlink "$DESTDIR/usr/lib/libtree-sitter-lua.so")" "$DESTDIR/usr/lib/tree_sitter/lua.so"
+    install -Dm644 -t "$DESTDIR/usr/share/doc/tree-sitter-lua" README.md
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/tree-sitter-lua" LICENSE.md
+    """
+}

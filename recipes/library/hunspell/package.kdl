@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/hunspell" publisher="canopa-extra" summary="Hunspell spell checking and morphological analysis library" license="LGPL-2.1-or-later OR GPL-2.0-or-later OR MPL-1.1" homepage="https://hunspell.github.io/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

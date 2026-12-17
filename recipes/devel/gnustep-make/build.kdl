@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1795865366 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/which"
+        package "devel/llvm"
+        package "library/libobjc2"
+    }
+    version "2.9.4-1" upstream-version="2.9.4"
+    manifest "package.kdl" sha256="8b832a7b45cc7a6089852f373f0ea6e6987340ef3ec37c918afa72dfc6787614"
+    source "gnustep-make-2.9.4.tar.gz" size=624599 sha256="b956b89d1c1f7aac57da8a20058058b112ed8cf929807ea9f71a47163010e5dd" {
+        url "https://github.com/gnustep/tools-make/releases/download/make-2_9_4/gnustep-make-2.9.4.tar.gz"
+    }
+    script """
+    tar -xf /sources/gnustep-make-2.9.4.tar.gz -C /build
+    cd /build/gnustep-make-2.9.4
+    sed -i '/_ADMIN_TOOLS=/s|/sbin$|/bin|' FilesystemLayouts/fhs
+    CC=clang CXX=clang++ OBJC=clang OBJCXX=clang++ ./configure \\
+        --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc/GNUstep \\
+        --with-layout=fhs --with-library-combo=ng-gnu-gnu --enable-native-objc-exceptions
+    make
+    make install DESTDIR="$DESTDIR"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gnustep-make/COPYING"
+    """
+}

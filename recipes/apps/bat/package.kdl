@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/bat" publisher="canopa-extra" summary="Cat clone with syntax highlighting and git integration" license="MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND LGPL-3.0-or-later AND Unicode-3.0 AND Zlib" homepage="https://github.com/sharkdp/bat" {
+    require "system/glibc"
+    collect "usr/**"
+}

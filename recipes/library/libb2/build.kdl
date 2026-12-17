@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libb2, the BLAKE2 reference library.
+build architecture="x86_64" epoch=1552232198 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "0.98.1-1" upstream-version="0.98.1"
+    manifest "package.kdl" sha256="b05cfba3e0a348a937efeb8c363084e6482ff385949eba81ce4dba83850f635f"
+    source "libb2-0.98.1.tar.gz" size=534928 sha256="53626fddce753c454a3fea581cbbc7fe9bbcf0bc70416d48fdbbf5d87ef6c72e" {
+        url "https://github.com/BLAKE2/libb2/releases/download/v0.98.1/libb2-0.98.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/libb2-0.98.1.tar.gz
+    cd libb2-0.98.1
+    # --enable-fat builds every SIMD variant and picks one at run time.
+    ./configure --prefix=/usr --disable-static --enable-shared --disable-native --enable-fat
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libb2/COPYING"
+    """
+}

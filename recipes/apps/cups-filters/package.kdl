@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/cups-filters" publisher="canopa-extra" summary="OpenPrinting CUPS filters, backends and driverless PPD generator" license="Apache-2.0 WITH LLVM-exception" homepage="https://github.com/OpenPrinting/cups-filters" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/cups"
+    // The PostScript and raster filters run gs.
+    require "apps/ghostscript"
+    collect "usr/**"
+}

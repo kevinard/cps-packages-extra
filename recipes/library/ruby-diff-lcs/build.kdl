@@ -1,0 +1,34 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/ruby-rspec, written for this tree.
+build architecture="x86_64" epoch=1747017167 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+        package "library/ruby-rspec" bootstrap=#true
+    }
+    version "1.6.2-2" upstream-version="1.6.2"
+    manifest "package.kdl" sha256="9cf25b732b33feaf602e32a313d71e523ab5a904145766cb02d614b0e8ccabda"
+    source "diff-lcs-1.6.2.gem" size=59392 sha256="9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962" {
+        url "https://rubygems.org/downloads/diff-lcs-1.6.2.gem"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/diff-lcs-1.6.2.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/ruby-diff-lcs" \\
+        "$gemdir"/gems/diff-lcs-1.6.2/{LICENCE.md,docs/COPYING.txt,docs/artistic.txt}
+
+    # RSpec needs this gem, so it is a bootstrap request, and the specs run
+    # only when the toolchain has it. They run in a copy of the installed
+    # gem, which ships them; RSpec puts its lib/ first on the load path.
+    if command -v rspec > /dev/null; then
+        cp -r "$gemdir/gems/diff-lcs-1.6.2" /build/diff-lcs
+        cd /build/diff-lcs
+        rspec
+    fi
+    """
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/nwg-look" publisher="canopa-extra" summary="GTK settings editor for wlroots-based compositors" license="MIT AND ISC AND BSD-3-Clause" homepage="https://github.com/nwg-piotr/nwg-look" {
+    require "system/glibc"
+    // It exports cursor themes with xcur2png (desk group).
+    require "apps/xcur2png"
+    collect "usr/**"
+}

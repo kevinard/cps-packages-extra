@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/libdca-tools" publisher="canopa-extra" summary="dcadec and extract_dca, DTS decoding tools" license="GPL-2.0-or-later" homepage="https://www.videolan.org/developers/libdca.html" {
+    require "system/glibc"
+    require "system/bash"
+    require "library/libdca" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

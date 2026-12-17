@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/plasma-wayland-protocols" publisher="canopa-extra" summary="Wayland protocol definitions used by KDE Plasma and KDE Frameworks" license="LGPL-2.1-or-later AND MIT AND BSD-3-Clause" homepage="https://invent.kde.org/libraries/plasma-wayland-protocols" {
+    collect "usr/share/**"
+}

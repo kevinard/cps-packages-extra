@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/ffmpegthumbnailer" publisher="canopa-extra" summary="Video and audio thumbnailer for file managers" license="GPL-2.0-or-later" homepage="https://github.com/dirkvdb/ffmpegthumbnailer" {
+    require "system/glibc"
+    require "library/ffmpegthumbnailer" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+    collect "usr/share/thumbnailers/**"
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/libopenmpt" publisher="canopa-extra" summary="Library that renders tracker music (MOD, XM, S3M, IT...) to PCM audio" license="BSD-3-Clause" homepage="https://lib.openmpt.org/libopenmpt/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/licenses/**"
+}

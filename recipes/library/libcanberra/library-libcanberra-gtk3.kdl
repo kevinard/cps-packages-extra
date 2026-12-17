@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/libcanberra-gtk3" publisher="canopa-extra" summary="Implementation of the XDG Sound Theme and Name Specifications (GTK 3 library and module)" license="LGPL-2.1-or-later" homepage="https://0pointer.net/lennart/projects/libcanberra/" {
+    require "library/libcanberra" version="={version}"
+    collect "usr/share/vala/vapi/libcanberra-gtk*" facet="devel"
+    collect "usr/include/canberra-gtk.h"
+    collect "usr/lib/gnome-settings-daemon-3.0/**"
+    collect "usr/lib/gtk-3.0/**"
+    collect "usr/lib/libcanberra-gtk3.so*"
+    collect "usr/lib/pkgconfig/libcanberra-gtk3.pc"
+}

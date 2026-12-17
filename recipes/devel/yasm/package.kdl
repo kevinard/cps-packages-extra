@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "devel/yasm" publisher="canopa-extra" summary="Modular assembler for x86 architectures" license="BSD-2-Clause AND BSD-3-Clause AND (Artistic-1.0 OR GPL-2.0-or-later OR LGPL-2.0-or-later)" homepage="https://yasm.tortall.net/" {
+    require "system/glibc"
+    collect "usr/lib/*.a" facet="devel"
+    collect "usr/**"
+}

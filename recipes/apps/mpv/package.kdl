@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/mpv" publisher="canopa-extra" summary="mpv media player" license="GPL-2.0-or-later AND LGPL-2.1-or-later" homepage="https://mpv.io/" {
+    require "system/glibc"
+    require "apps/hicolor-icon-theme"
+    require "library/mpv" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/**"
+}

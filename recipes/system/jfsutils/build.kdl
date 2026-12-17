@@ -1,0 +1,58 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/jfsutils 1.1.15-1 (BLFS 13.1-systemd,
+// batch numeric-device-runtime).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/jfsutils.html#jfsutils
+build architecture="x86_64" epoch=1299266432 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "system/util-linux"
+    }
+    version "1.1.15-2" upstream-version="1.1.15"
+    manifest "package.kdl" sha256="3741fd2234625b6713dbaddc0263ecbbbb21163f3097a58de8aed3f14e2837ea"
+    source "jfsutils-1.1.15.tar.gz" size=539148 sha256="244a15f64015ce3ea17e49bdf6e1a0fb4f9af92b82fa9e05aa64cb30b5f07a4d" {
+        url "https://jfs.sourceforge.net/project/pub/jfsutils-1.1.15.tar.gz"
+    }
+    source "0001-jfsutils-1-1-15-gcc10-fix-1.patch" size=2700 sha256="3b66d8ce5e1b2d4ce87db04acb6a7ae5411ca7841f74d215e91e26f83080b9b7"
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/jfsutils.html#jfsutils
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/jfsutils
+    mkdir -p "$build"
+    tar -xf /sources/jfsutils-1.1.15.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-jfsutils-1-1-15-gcc10-fix-1.patch
+    sed -i '/unistd.h/a#include <sys/types.h>' fscklog/extract.c
+    sed -i '/ioctl.h/a#include <sys/sysmacros.h>' libfs/devices.c
+    ./configure
+    make
+    make DESTDIR="$DESTDIR" install
+    # The book installs /sbin; stage its merged-/usr target explicitly.
+    install -d "$DESTDIR/usr/sbin"
+    mv "$DESTDIR/sbin/"* "$DESTDIR/usr/sbin/"
+    rmdir "$DESTDIR/sbin"
+    install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/jfsutils/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

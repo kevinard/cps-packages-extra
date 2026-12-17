@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libgsf-tools" publisher="canopa-extra" summary="GNOME structured ZIP and OLE file input/output library and tools (tools)" license="LGPL-2.1-only" homepage="https://gitlab.gnome.org/GNOME/libgsf" {
+    require "system/glibc"
+    require "library/libgsf" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

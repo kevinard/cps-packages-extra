@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/nspr" publisher="canopa-extra" summary="Netscape portable runtime" license="MPL-2.0" homepage="https://firefox-source-docs.mozilla.org/nspr/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/sed"
+    require "system/grep"
+    collect "usr/**"
+}

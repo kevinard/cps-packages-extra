@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/containerd" publisher="canopa-extra" summary="Industry-standard container runtime" license="Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND MPL-2.0" homepage="https://containerd.io/" {
+    require "system/glibc"
+    // containerd-shim-runc-v2 runs containers with runc.
+    require "apps/runc"
+    collect "usr/**"
+}

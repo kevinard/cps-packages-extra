@@ -1,0 +1,64 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: mpv player and its client library.
+build architecture="x86_64" epoch=1793835221 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/vulkan-headers"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/alsa-lib"
+        package "library/curl"
+        package "library/ffmpeg"
+        package "library/lcms2"
+        package "library/libarchive"
+        package "library/libass"
+        package "library/libbluray"
+        package "library/libcdio"
+        package "library/libcdio-paranoia"
+        package "library/libdisplay-info"
+        package "library/libdrm"
+        package "library/libdvdnav"
+        package "library/libdvdread"
+        package "library/libjpeg"
+        package "library/libplacebo"
+        package "library/libpulse"
+        package "library/libva"
+        package "library/libxkbcommon"
+        package "library/luajit"
+        package "library/mesa"
+        package "library/mujs"
+        package "library/openal"
+        package "library/pipewire"
+        package "library/pipewire-jack"
+        package "library/python-docutils"
+        package "library/rubberband"
+        package "library/sdl2-compat"
+        package "library/shaderc"
+        package "library/vulkan-loader"
+        package "library/wayland"
+        package "library/zimg"
+        package "library/zlib"
+    }
+    version "0.42.0-2" upstream-version="0.42.0"
+    manifest "package.kdl" sha256="0241c302701b532174e8f9d9f126ee1422e8f9984cdd851ca9281f3453d0eb61"
+    manifest "library-mpv.kdl" sha256="2734820b62b3bcd1223b0f09a1bda42c8749f0ac78150a29b6e886854ef5904f"
+    source "mpv-0.42.0.tar.gz" size=7515468 sha256="bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd" {
+        url "https://github.com/mpv-player/mpv/archive/refs/tags/v0.42.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/mpv-0.42.0.tar.gz
+    cd mpv-0.42.0
+    meson setup build --prefix=/usr --sysconfdir=/etc --buildtype=release --wrap-mode=nodownload \\
+        -Dlibmpv=true -Dbuild-date=false -Dtests=true -Dmanpage-build=enabled \\
+        -Dwayland=enabled -Degl-wayland=enabled -Dx11=disabled -Dgl-x11=disabled \\
+        -Ddrm=enabled -Dvulkan=enabled -Dvaapi=enabled -Dvaapi-wayland=enabled \\
+        -Dalsa=enabled -Dpipewire=enabled -Dpulse=enabled -Djack=enabled -Dopenal=enabled \\
+        -Dsdl2-audio=enabled -Dsdl2-video=enabled -Dsdl2-gamepad=enabled \\
+        -Dcdda=enabled -Ddvdnav=enabled -Dlibarchive=enabled -Dlua=luajit
+    meson compile -C build
+    meson test -C build --print-errorlogs
+    meson install -C build --no-rebuild
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/mpv" LICENSE.GPL LICENSE.LGPL
+    """
+}

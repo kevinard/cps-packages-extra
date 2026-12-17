@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "devel/gpgme" publisher="canopa-extra" summary="GnuPG Made Easy library and tools (tools)" license="LGPL-2.1-or-later AND GPL-2.0-or-later AND MIT" homepage="https://www.gnupg.org/" {
+    require "system/glibc"
+    require "apps/gnupg2"
+    require "library/gpgme" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

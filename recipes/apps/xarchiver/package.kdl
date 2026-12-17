@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/xarchiver" publisher="canopa-extra" summary="GTK front end to various command-line archivers" license="GPL-2.0-or-later" homepage="https://github.com/ib/xarchiver" {
+    require "system/glibc"
+    require "apps/hicolor-icon-theme"
+    collect "usr/**"
+}

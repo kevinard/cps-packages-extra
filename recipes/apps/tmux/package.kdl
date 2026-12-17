@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/tmux" publisher="canopa-extra" summary="Terminal multiplexer" license="ISC" homepage="https://github.com/tmux/tmux/wiki" {
+    require "system/glibc"
+    collect "usr/**"
+}

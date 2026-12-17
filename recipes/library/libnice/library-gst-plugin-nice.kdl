@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/gst-plugin-nice" publisher="canopa-extra" summary="GStreamer nicesrc and nicesink elements from libnice" license="MPL-1.1 OR LGPL-2.1-only" homepage="https://libnice.freedesktop.org/" {
+    require "library/libnice" version="={version}"
+    require "library/gstreamer"
+    collect "usr/lib/gstreamer-1.0/**"
+}

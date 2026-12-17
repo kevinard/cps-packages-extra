@@ -1,0 +1,17 @@
+schema-version 1 kind="package-manifest"
+package "system/sudo" publisher="canopa-extra" summary="Controlled execution of commands as another user with PAM authentication" license="ISC AND BSD-3-Clause" homepage="https://www.sudo.ws/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    // /etc/pam.d/sudo includes system-auth (libcap-pam), which requires
+    // Linux-PAM's system-account and system-session.
+    require "system/libcap-pam"
+    file "usr/bin/sudo" mode="4755"
+    // Readable by root alone, as sudo installs them.
+    file "etc/sudoers" mode="0440" preserve=#true
+    file "etc/sudoers.d/00-sudo" mode="0440" preserve=#true
+    file "usr/lib/tmpfiles.d/sudo.conf" mode="0644"
+    tmpfiles "sudo.conf"
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}

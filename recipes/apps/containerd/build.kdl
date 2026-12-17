@@ -1,0 +1,65 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: containerd, an industry-standard container runtime.
+build architecture="x86_64" epoch=1796275664 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/go"
+        package "devel/go-md2man"
+        package "library/btrfs-progs"
+        package "library/libseccomp"
+        package "system/procps-ng"
+    }
+    version "2.4.3-1" upstream-version="2.4.3"
+    // The unit tests serve HTTP on loopback (httptest).
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="1c793ebb6eba5a6b815db256e023758a45fdf957157ffa228f536813881ec75c"
+    source "containerd-2.4.3.tar.gz" size=12311636 sha256="8358a8a09b482f86dd16398503ec76841bb8ea9bc6facc3322d83a55fbd6dac4" {
+        url "https://github.com/containerd/containerd/archive/v2.4.3/containerd-2.4.3.tar.gz"
+    }
+    script """
+    set -euo pipefail
+    tar -xf /sources/containerd-2.4.3.tar.gz
+    cd containerd-2.4.3
+    export GOTOOLCHAIN=local GOPROXY=off GOCACHE=/build/gocache GOPATH=/build/gopath
+    export GOFLAGS="-mod=vendor -trimpath -buildmode=pie"
+    # The Makefile adds -trimpath and -buildmode=pie where they apply; the
+    # runc shim is a static, cgo-free binary. -B gobuildid gives every binary,
+    # the internally linked shim too, the GNU build ID CPS's stripper needs.
+    export GOFLAGS=-mod=vendor
+    flags=(VERSION=v2.4.3 REVISION=v2.4.3 GO_BUILD_FLAGS=-trimpath GO_GCFLAGS=-buildmode=pie "EXTRA_LDFLAGS=-B gobuildid")
+    make "${flags[@]}"
+    make "${flags[@]}" man
+    # The unit tests that `make test` runs: every package but the integration
+    # tests, with -race; tests that need root skip themselves. The api module
+    # has no vendored modules of its own and is not tested (NOTES.md).
+    # These build or update container specs, or validate cgroup_writable,
+    # which statfs /sys/fs/cgroup and panic without it (NOTES.md).
+    skip=(
+        TestValidateConfig
+        TestBaseOCISpec TestBaseRuntimeSpec TestCDIInjections TestCgroupNamespace
+        TestContainerAndSandboxPrivileged TestContainerAnnotationPassthroughContainerSpec
+        TestContainerCapabilities TestContainerSpecCommand TestContainerSpecDefaultPath
+        TestContainerSpecReadonlyRootfs TestContainerSpecTty TestContainerSpecWithExtraMounts
+        TestGeneralContainerSpec TestHostname TestMaskedAndReadonlyPaths TestMountPropagation
+        TestNoDefaultRunMount TestNonRootUserAndDevices TestPidNamespace
+        TestPodAnnotationPassthroughContainerSpec TestPrivilegedBindMount TestPrivilegedDevices
+        TestProcessUser TestUserNamespace TestUserNamespaceWithHostNetwork TestUpdateOCILinuxResource
+    )
+    go test -race -skip "^($(IFS='|'; echo "${skip[*]}"))$" $(go list ./... | grep -v /integration)
+
+    make "${flags[@]}" PREFIX=/usr DESTDIR="$DESTDIR" install
+    sed -e 's|/sbin/modprobe|/usr/bin/modprobe|' -e 's|/usr/local/bin/containerd|/usr/bin/containerd|' containerd.service > containerd.service.new
+    install -Dm644 containerd.service.new "$DESTDIR/usr/lib/systemd/system/containerd.service"
+    install -Dm644 -t "$DESTDIR/usr/share/man/man8" man/*.8
+    install -Dm644 -t "$DESTDIR/usr/share/man/man5" man/*.5
+    install -Dm644 contrib/autocomplete/ctr "$DESTDIR/usr/share/bash-completion/completions/ctr"
+    install -Dm644 contrib/autocomplete/zsh_autocomplete "$DESTDIR/usr/share/zsh/site-functions/_ctr"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/containerd" LICENSE NOTICE
+    # The binary links the vendored modules statically: install their
+    # license files.
+    (cd vendor && find . -type f '(' -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname 'notice*' -o -iname 'patents*' ')' \\
+        -exec install -Dm644 {} "$DESTDIR/usr/share/licenses/containerd/vendor/{}" ';')
+    """
+}

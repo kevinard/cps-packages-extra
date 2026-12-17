@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: msgpack-c, the MessagePack library for C.
+build architecture="x86_64" epoch=1787627668 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/googletest"
+        package "library/zlib"
+    }
+    version "7.0.2-1" upstream-version="7.0.2"
+    manifest "package.kdl" sha256="c678f3878cd3f33e086350047459c7352fe001282618270c9bde5fe9e6932085"
+    source "msgpack-c-7.0.2.tar.gz" size=76602 sha256="f720af974b72cda874c2c347d4bafef5385c4e7942a27b3c87d6fa482412d08c" {
+        url "https://github.com/msgpack/msgpack-c/archive/c-7.0.2/msgpack-c-7.0.2.tar.gz"
+    }
+    script """
+    tar -xf /sources/msgpack-c-7.0.2.tar.gz -C /build
+    cd /build/msgpack-c-c-7.0.2
+    cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DBUILD_SHARED_LIBS=ON -DMSGPACK_ENABLE_STATIC=OFF \\
+        -DMSGPACK_BUILD_EXAMPLES=OFF -DMSGPACK_BUILD_TESTS=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE_1_0.txt "$DESTDIR/usr/share/licenses/msgpack-c/LICENSE_1_0.txt"
+    """
+}

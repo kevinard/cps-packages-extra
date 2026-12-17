@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-public-suffix" publisher="canopa-extra" summary="Domain name parser based on the Public Suffix List" license="MIT" homepage="https://simonecarletti.com/code/publicsuffix-ruby/" {
+    require "devel/ruby"
+    collect "usr/**"
+}

@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/libnice" publisher="canopa-extra" summary="GLib ICE library for NAT traversal (RFC 8445)" license="MPL-1.1 OR LGPL-2.1-only" homepage="https://libnice.freedesktop.org/" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/girepository-1.0/**"
+    collect "usr/lib/libnice*"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/licenses/**"
+}

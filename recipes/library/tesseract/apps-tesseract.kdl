@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/tesseract" publisher="canopa-extra" summary="Tesseract OCR command-line program and training tools" license="Apache-2.0" homepage="https://github.com/tesseract-ocr/tesseract" {
+    require "system/glibc"
+    require "library/tesseract" version="={version}"
+    collect "usr/bin/**"
+}

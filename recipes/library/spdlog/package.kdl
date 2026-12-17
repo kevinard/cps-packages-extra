@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/spdlog" publisher="canopa-extra" summary="Fast C++ logging library" license="MIT" homepage="https://github.com/gabime/spdlog" {
+    collect "usr/**"
+}

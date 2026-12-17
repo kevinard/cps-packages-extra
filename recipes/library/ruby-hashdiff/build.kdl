@@ -1,0 +1,36 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/ruby-webmock, written for this tree.
+build architecture="x86_64" epoch=1795376265 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+        package "library/ruby-rspec"
+    }
+    version "1.3.0-1" upstream-version="1.3.0"
+    manifest "package.kdl" sha256="1f5327b1acd123902a58018c1379ee8373632c0cc89241dae4a83eff66f1e801"
+    source "hashdiff-1.3.0.gem" size=21504 sha256="0b6724b8f3fef3961acc09489b175698ce0b7fd22c9cc5aa559d280cc6b65649" {
+        url "https://rubygems.org/downloads/hashdiff-1.3.0.gem"
+    }
+    source "hashdiff-1.3.0.tar.gz" size=24331 sha256="31a5a40a58dc188fe1a60554db0d3d32b9b33ab5642a2da609c1e9864bccb0b6" {
+        url "https://github.com/liufengyun/hashdiff/archive/refs/tags/v1.3.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/hashdiff-1.3.0.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    install -Dm644 "$gemdir/gems/hashdiff-1.3.0/LICENSE" "$DESTDIR/usr/share/licenses/ruby-hashdiff/LICENSE"
+
+    # The tests are not in the gem: they run from the tag's tree, whose lib/
+    # must be what was installed.
+    build=/build/ruby-hashdiff
+    mkdir -p "$build"
+    tar -xf /sources/hashdiff-1.3.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    diff -r lib "$gemdir/gems/hashdiff-1.3.0/lib"
+    rspec
+    """
+}

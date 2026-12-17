@@ -1,0 +1,42 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: dunst, a lightweight notification daemon.
+build architecture="x86_64" epoch=1773831391 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/perl"
+        package "devel/wayland-protocols"
+        package "library/wayland"
+        package "library/glib"
+        package "library/gdk-pixbuf"
+        package "library/pango"
+        package "library/cairo"
+        package "library/libnotify"
+        // Tests: gdk-pixbuf identifies the test icons through the MIME database.
+        package "system/shared-mime-info"
+        // Tests: GTestDBus starts a private dbus-daemon for the D-Bus suite.
+        package "system/dbus"
+    }
+    version "1.13.2-1" upstream-version="1.13.2"
+    manifest "package.kdl" sha256="59680264edc88cd7f116a8ead1a02b9f01477cf07c0dcc000f6b0f4f7622e2cc"
+    source "dunst-1.13.2.tar.gz" size=4685829 sha256="c68645cecef4a45840cd67c19a18a3a21ecae6b331e9864c2b745c31aee5fc85" {
+        url "https://github.com/dunst-project/dunst/archive/v1.13.2/dunst-1.13.2.tar.gz"
+    }
+    script """
+    tar -xf /sources/dunst-1.13.2.tar.gz -C /build
+    cd /build/dunst-1.13.2
+    # SYSCONFDIR is where dunst looks when XDG_CONFIG_DIRS is unset.
+    flags=(PREFIX=/usr SYSCONFDIR=/etc/xdg SYSTEMD=1 WAYLAND=1 X11=0)
+    make "${flags[@]}" all
+    # Toolchains run no triggers, so the tests get a private MIME database.
+    mkdir -p /build/xdg-data/mime
+    cp -r /usr/share/mime/packages /build/xdg-data/mime/
+    update-mime-database /build/xdg-data/mime
+    XDG_DATA_DIRS=/build/xdg-data:/usr/share make "${flags[@]}" test
+    make "${flags[@]}" DESTDIR="$DESTDIR" install
+    # dunstrc documents the built-in defaults, which dunst uses without it.
+    install -Dm644 dunstrc "$DESTDIR/usr/share/doc/dunst/dunstrc"
+    rm -r "$DESTDIR/etc"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/dunst/LICENSE"
+    """
+}

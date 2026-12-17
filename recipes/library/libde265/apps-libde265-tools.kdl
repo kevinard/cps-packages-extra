@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/libde265-tools" publisher="canopa-extra" summary="dec265, the libde265 command-line decoder" license="LGPL-3.0-or-later" homepage="https://github.com/strukturag/libde265" {
+    require "system/glibc"
+    require "library/libde265" version="={version}"
+    collect "usr/bin/**"
+}

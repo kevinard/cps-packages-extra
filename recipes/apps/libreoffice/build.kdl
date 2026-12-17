@@ -1,0 +1,271 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1794420240 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "apps/gnupg2"
+        package "apps/liberation-fonts"
+        package "apps/unzip"
+        package "apps/which"
+        package "apps/zip"
+        package "devel/bison"
+        package "devel/flex"
+        package "devel/git"
+        package "devel/glm"
+        package "devel/gperf"
+        package "devel/icu"
+        package "devel/libxml2-tools"
+        package "devel/libxslt-tools"
+        package "devel/llvm"
+        package "devel/perl"
+        package "devel/python"
+        package "library/abseil-cpp"
+        package "library/argon2"
+        package "library/bluez"
+        package "library/boost"
+        package "library/cairo"
+        package "library/cups"
+        package "library/curl"
+        package "library/dbus"
+        package "library/expat"
+        package "library/fontconfig"
+        package "library/freetype"
+        package "library/glib"
+        package "library/gpgme"
+        package "library/gpgmepp"
+        package "library/graphite2"
+        package "library/gst-plugins-base"
+        package "library/gstreamer"
+        package "library/gtk3"
+        package "library/harfbuzz"
+        package "library/hunspell"
+        package "library/hyphen"
+        package "library/icu"
+        package "library/lcms2"
+        package "library/libarchive"
+        package "library/libepoxy"
+        package "library/libice"
+        package "library/libjpeg"
+        package "library/libpng"
+        package "library/libsm"
+        package "library/libwebp"
+        package "library/libx11"
+        package "library/libxext"
+        package "library/libxinerama"
+        package "library/libxml2"
+        package "library/libxrandr"
+        package "library/libxrender"
+        package "library/libxslt"
+        package "library/md4c"
+        package "library/mesa"
+        package "library/nspr"
+        package "library/nss"
+        package "library/openjpeg2"
+        package "library/openldap"
+        package "library/openssl"
+        package "library/perl-archive-zip"
+        package "library/poppler"
+        package "library/python-lxml"
+        package "library/sane"
+        package "library/tiff"
+        package "library/unixodbc"
+        package "library/zlib"
+        package "library/zstd"
+        package "system/util-linux"
+    }
+    version "26.8.3-1" upstream-version="26.8.3.1"
+    manifest "package.kdl" sha256="9c02bcc0647ac6e86f06b9e5c9122c33559103e356d2d7de5239f5bf88a67b51"
+    source "libreoffice-26.8.3.1.tar.xz" size=303031904 sha256="83006a81376988d04a73eaa4dcf44f6f12774a81fd763726406a831905a9de28" {
+        url "https://download.documentfoundation.org/libreoffice/src/26.8.3/libreoffice-26.8.3.1.tar.xz"
+    }
+    source "libreoffice-help-26.8.3.1.tar.xz" size=53513212 sha256="efb82de9a87daa6bfdc4b3a9bb1c255476f21c6fe5cb8fb7bd6217e6082c72b8" {
+        url "https://download.documentfoundation.org/libreoffice/src/26.8.3/libreoffice-help-26.8.3.1.tar.xz"
+    }
+    source "libabw-0.1.4.tar.xz" size=333348 sha256="fa2685a3440da6e03a66a778480d93cb95f6064e4541e58e37397680760fd6a0" {
+        url "https://dev-www.libreoffice.org/src/libabw-0.1.4.tar.xz"
+    }
+    source "afdko-4.0.3.tar.gz" size=17922308 sha256="5feed7c2468e25b25fce0479c04af07f4ed2680bc9251bb4c4aef9ec2fba5720" {
+        url "https://dev-www.libreoffice.org/src/afdko-4.0.3.tar.gz"
+    }
+    source "antlr4-cpp-runtime-4.13.2-source.zip" size=3182150 sha256="0ed13668906e86dbc0dcddf30fdee68c10203dea4e83852b4edb810821bee3c4" {
+        url "https://dev-www.libreoffice.org/src/antlr4-cpp-runtime-4.13.2-source.zip"
+    }
+    source "box2d-3.1.1.tar.gz" size=780115 sha256="fb6ef914b50f4312d7d921a600eabc12318bb3c55a0b8c0b90608fa4488ef2e4" {
+        url "https://dev-www.libreoffice.org/src/box2d-3.1.1.tar.gz"
+    }
+    source "libcdr-0.1.9.tar.xz" size=632896 sha256="f7bb6abdd7f226820f288a93dd8d07759833c0250d9e202af90f9b312c4665a3" {
+        url "https://dev-www.libreoffice.org/src/libcdr-0.1.9.tar.xz"
+    }
+    source "48d647fbd8ef8889e5a7f422c1bfda94-clucene-core-2.3.3.4.tar.gz" size=2241498 sha256="ddfdc433dd8ad31b5c5819cc4404a8d2127472a3b720d3e744e8c51d79732eab" {
+        url "https://dev-www.libreoffice.org/src/48d647fbd8ef8889e5a7f422c1bfda94-clucene-core-2.3.3.4.tar.gz"
+    }
+    source "CoinMP-1.8.4.tgz" size=10778373 sha256="3459fb0ccbdd39342744684338984ac4cc153fb0434f4cae8cf74bd67490a38d" {
+        url "https://dev-www.libreoffice.org/src/CoinMP-1.8.4.tgz"
+    }
+    source "cppunit-1.15.1.tar.gz" size=814363 sha256="89c5c6665337f56fd2db36bc3805a5619709d51fb136e51937072f63fcc717a7" {
+        url "https://dev-www.libreoffice.org/src/cppunit-1.15.1.tar.gz"
+    }
+    source "dragonbox-1.1.3.tar.gz" size=4337233 sha256="09d63b05e9c594ec423778ab59b7a5aa1d76fdd71d25c7048b0258c4ec9c3384" {
+        url "https://dev-www.libreoffice.org/src/dragonbox-1.1.3.tar.gz"
+    }
+    source "libe-book-0.1.4.tar.xz" size=430872 sha256="104b7e791b6632745898e9b6a0037b7540235771a4d8c3bde2c764466ad912f1" {
+        url "https://dev-www.libreoffice.org/src/libe-book-0.1.4.tar.xz"
+    }
+    source "libepubgen-0.1.1.tar.xz" size=324380 sha256="03e084b994cbeffc8c3dd13303b2cb805f44d8f2c3b79f7690d7e3fc7f6215ad" {
+        url "https://dev-www.libreoffice.org/src/libepubgen-0.1.1.tar.xz"
+    }
+    source "libetonyek-0.1.13.tar.xz" size=1514256 sha256="032b71cb597edd92a0b270b916188281bc35be55296b263f6817b29adbcb1709" {
+        url "https://dev-www.libreoffice.org/src/libetonyek-0.1.13.tar.xz"
+    }
+    source "fast_float-8.2.10.tar.gz" size=140070 sha256="76f958dd97b1cf4d8862d1f0986a47d4bdfa8845252bae15ef0f40de3b95961f" {
+        url "https://dev-www.libreoffice.org/src/fast_float-8.2.10.tar.gz"
+    }
+    source "Firebird-3.0.14.33856-0.tar.bz2" size=13343169 sha256="dce3f26c0f015b3c40f36085f8cc21de58dd568e0f347fdd0fcc7942deda8cff" {
+        url "https://dev-www.libreoffice.org/src/Firebird-3.0.14.33856-0.tar.bz2"
+    }
+    source "libfreehand-0.1.4.tar.xz" size=535240 sha256="350b10d24a76d7e8c8ae98b74c2d432a2c8ddec08935d09856d20b695a35e600" {
+        url "https://dev-www.libreoffice.org/src/libfreehand-0.1.4.tar.xz"
+    }
+    source "frozen-1.2.0.tar.gz" size=187169 sha256="ed8339c017d7c5fe019ac2c642477f435278f0dc643c1d69d3f3b1e95915e823" {
+        url "https://dev-www.libreoffice.org/src/frozen-1.2.0.tar.gz"
+    }
+    source "language-subtag-registry-2026-9-17.tar.bz2" size=79813 sha256="10223cc8c219427c86a4c66ce98282a00c7f4d9b0609355146282344783007f2" {
+        url "https://dev-www.libreoffice.org/src/language-subtag-registry-2026-9-17.tar.bz2"
+    }
+    source "libcmis-0.6.3.tar.xz" size=504964 sha256="5adb3781f374adf491103b2cb2dc290085150c9b7d097baf56d8ac35df84e792" {
+        url "https://dev-www.libreoffice.org/src/libcmis-0.6.3.tar.xz"
+    }
+    source "libeot-0.01.tar.bz2" size=260288 sha256="cf5091fa8e7dcdbe667335eb90a2cfdd0a3fe8f8c7c8d1ece44d9d055736a06a" {
+        url "https://dev-www.libreoffice.org/src/libeot-0.01.tar.bz2"
+    }
+    source "libexttextcat-3.4.8.tar.xz" size=1188808 sha256="93eb89fd4fc8f565806354e100e778b3ac9a24e5fc04c24e6a83fb1e9b6c9d59" {
+        url "https://dev-www.libreoffice.org/src/libexttextcat-3.4.8.tar.xz"
+    }
+    source "liblangtag-0.6.8.tar.bz2" size=768482 sha256="a96975b79ddd8fef6d9295c083fe3f1afa1a8898a57235d4069255ade44e5cf2" {
+        url "https://dev-www.libreoffice.org/src/liblangtag-0.6.8.tar.bz2"
+    }
+    source "libnumbertext-1.0.11.tar.xz" size=302676 sha256="5dcb4db3b2340f81f601ce86d8d76b69e34d70f84f804192c901e4b7f84d5fb0" {
+        url "https://dev-www.libreoffice.org/src/libnumbertext-1.0.11.tar.xz"
+    }
+    source "ltm-1.3.0.tar.xz" size=642776 sha256="296272d93435991308eb73607600c034b558807a07e829e751142e65ccfa9d08" {
+        url "https://dev-www.libreoffice.org/src/ltm-1.3.0.tar.xz"
+    }
+    source "26b3e95ddf3d9c077c480ea45874b3b8-lp_solve_5.5.tar.gz" size=769268 sha256="171816288f14215c69e730f7a4f1c325739873e21f946ff83884b350574e6695" {
+        url "https://dev-www.libreoffice.org/src/26b3e95ddf3d9c077c480ea45874b3b8-lp_solve_5.5.tar.gz"
+    }
+    source "mdds-3.2.1.tar.xz" size=648256 sha256="673f5bb94612dbba581fc92b99b5e5dd1a53e29496a5dbc936432f6b0687c112" {
+        url "https://dev-www.libreoffice.org/src/mdds-3.2.1.tar.xz"
+    }
+    source "libmspub-0.1.5.tar.xz" size=393340 sha256="3671095f5a10bee8a755052a30576952c5b16d8b0f2ba9f2fb998338c18cb119" {
+        url "https://dev-www.libreoffice.org/src/libmspub-0.1.5.tar.xz"
+    }
+    source "libmwaw-0.3.23.tar.xz" size=1435752 sha256="ac3590f691a2904eb8c7dc8b757b8a29f125f592449e421459ae8fa928b399eb" {
+        url "https://dev-www.libreoffice.org/src/libmwaw-0.3.23.tar.xz"
+    }
+    source "mythes-1.2.6.tar.xz" size=2883800 sha256="97bd2ba5738aebdba1bc31f30f1be42f1404386c94105ad5990d839a1311c8a5" {
+        url "https://dev-www.libreoffice.org/src/mythes-1.2.6.tar.xz"
+    }
+    source "libodfgen-0.1.8.tar.xz" size=386156 sha256="55200027fd46623b9bdddd38d275e7452d1b0ff8aeddcad6f9ae6dc25f610625" {
+        url "https://dev-www.libreoffice.org/src/libodfgen-0.1.8.tar.xz"
+    }
+    source "liborcus-0.21.0.tar.xz" size=2267752 sha256="1c6e473d6b8a63d61d0e6874a1762d6f0e0e78338d763e48ac93126ecde19b37" {
+        url "https://dev-www.libreoffice.org/src/liborcus-0.21.0.tar.xz"
+    }
+    source "libpagemaker-0.0.4.tar.xz" size=306496 sha256="66adacd705a7d19895e08eac46d1e851332adf2e736c566bef1164e7a442519d" {
+        url "https://dev-www.libreoffice.org/src/libpagemaker-0.0.4.tar.xz"
+    }
+    source "pdfium-8073.tar.bz2" size=16575038 sha256="a3624f6f0ac46a7e190969d405aa7a07dbc342baf69f81192487575bf64055a5" {
+        url "https://dev-www.libreoffice.org/src/pdfium-8073.tar.bz2"
+    }
+    source "libqxp-0.0.3.tar.xz" size=356004 sha256="4687a9cc96c32d7406e5072c4da150fca696c563e5cde62b024f82fa53d32332" {
+        url "https://dev-www.libreoffice.org/src/libqxp-0.0.3.tar.xz"
+    }
+    source "raptor2-2.0.16.tar.gz" size=1750726 sha256="089db78d7ac982354bdbf39d973baf09581e6904ac4c92a98c5caadb3de44680" {
+        url "https://dev-www.libreoffice.org/src/raptor2-2.0.16.tar.gz"
+    }
+    source "1f5def51ca0026cd192958ef07228b52-rasqal-0.9.33.tar.gz" size=1595647 sha256="6924c9ac6570bd241a9669f83b467c728a322470bf34f4b2da4f69492ccfd97c" {
+        url "https://dev-www.libreoffice.org/src/1f5def51ca0026cd192958ef07228b52-rasqal-0.9.33.tar.gz"
+    }
+    source "e5be03eda13ef68aabab6e42aa67715e-redland-1.0.17.tar.gz" size=1621566 sha256="de1847f7b59021c16bdc72abb4d8e2d9187cd6124d69156f3326dd34ee043681" {
+        url "https://dev-www.libreoffice.org/src/e5be03eda13ef68aabab6e42aa67715e-redland-1.0.17.tar.gz"
+    }
+    source "librevenge-0.0.6.tar.bz2" size=522546 sha256="52a65e904d255dbdd97a8b7bb28d6574e14f999eb01416aff004502406d0904d" {
+        url "https://dev-www.libreoffice.org/src/librevenge-0.0.6.tar.bz2"
+    }
+    source "libstaroffice-0.0.8.tar.xz" size=716420 sha256="bbca92882e96c55bd1527670866d6bc7529ccb12786da55a2398b60a063378da" {
+        url "https://dev-www.libreoffice.org/src/libstaroffice-0.0.8.tar.xz"
+    }
+    source "libvisio-0.1.11.tar.xz" size=2051520 sha256="2a6efd40b6d9dbcb70fba3be53112366882ba97b57151df3698dfa478c8d8dd3" {
+        url "https://dev-www.libreoffice.org/src/libvisio-0.1.11.tar.xz"
+    }
+    source "libwpd-0.10.3.tar.xz" size=534712 sha256="2465b0b662fdc5d4e3bebcdc9a79027713fb629ca2bff04a3c9251fdec42dd09" {
+        url "https://dev-www.libreoffice.org/src/libwpd-0.10.3.tar.xz"
+    }
+    source "libwpg-0.3.4.tar.xz" size=340428 sha256="b55fda9440d1e070630eb2487d8b8697cf412c214a27caee9df69cec7c004de3" {
+        url "https://dev-www.libreoffice.org/src/libwpg-0.3.4.tar.xz"
+    }
+    source "libwps-0.4.14.tar.xz" size=719016 sha256="365b968e270e85a8469c6b160aa6af5619a4e6c995dbb04c1ecc1b4dd13e80de" {
+        url "https://dev-www.libreoffice.org/src/libwps-0.4.14.tar.xz"
+    }
+    source "xmlsec1-1.3.12.tar.gz" size=3090747 sha256="24045199af12d93fe5fdbbbf7e386e823e4842071e9432e2b90ac108b889a923" {
+        url "https://dev-www.libreoffice.org/src/xmlsec1-1.3.12.tar.gz"
+    }
+    source "libzmf-0.0.2.tar.xz" size=320952 sha256="27051a30cb057fdb5d5de65a1f165c7153dc76e27fe62251cbb86639eb2caf22" {
+        url "https://dev-www.libreoffice.org/src/libzmf-0.0.2.tar.xz"
+    }
+    source "zxcvbn-c-2.6.tar.gz" size=1405136 sha256="11e39f6776f9c82c68b2acb94336e32697d4ab6cdb4ac16f9583ccbdd735113a" {
+        url "https://dev-www.libreoffice.org/src/zxcvbn-c-2.6.tar.gz"
+    }
+    source "zxing-cpp-3.1.1.tar.gz" size=1628322 sha256="c3c02c29c0b519de7bd4e25b376e606e87f0761befd1282815642a2246613d14" {
+        url "https://dev-www.libreoffice.org/src/zxing-cpp-3.1.1.tar.gz"
+    }
+    source "f543e6e2d7275557a839a164941c0a86e5f2c3f2a0042bfc434c88c6dde9e140-opens___.ttf" size=207992 sha256="f543e6e2d7275557a839a164941c0a86e5f2c3f2a0042bfc434c88c6dde9e140" {
+        url "https://dev-www.libreoffice.org/extern/f543e6e2d7275557a839a164941c0a86e5f2c3f2a0042bfc434c88c6dde9e140-opens___.ttf"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/libreoffice-26.8.3.1.tar.xz" -C /build
+    cd /build/libreoffice-26.8.3.1
+    tar -xf "$CPS_SOURCES/libreoffice-help-26.8.3.1.tar.xz" --strip-components=1
+
+    env -u DESTDIR CC=gcc CXX=g++ ./autogen.sh \\
+        --prefix=/usr --sysconfdir=/etc --libdir=/usr/lib --mandir=/usr/share/man \\
+        --with-vendor=Canopa --enable-release-build --disable-dependency-tracking \\
+        --with-parallelism="$CPS_BUILD_JOBS" --disable-ccache \\
+        --with-external-tar="$CPS_SOURCES" --disable-fetch-external \\
+        --with-help=html --without-fonts --without-myspell-dicts --with-system-dicts \\
+        --with-external-dict-dir=/usr/share/hunspell \\
+        --with-external-hyph-dir=/usr/share/hyphen \\
+        --with-external-thes-dir=/usr/share/mythes \\
+        --enable-gtk3 --enable-gio --enable-dbus --enable-cups --enable-gstreamer-1-0 \\
+        --enable-python=system --without-java --disable-odk \\
+        --disable-avahi --disable-dconf --disable-skia --disable-kf5 --disable-kf6 \\
+        --disable-qt5 --disable-qt6 --disable-gtk4 \\
+        --disable-mariadb-sdbc --disable-postgresql-sdbc \\
+        --enable-openssl --enable-nss \\
+        --with-system-abseil --with-system-altlinuxhyph --with-system-argon2 \\
+        --with-system-bluez --with-system-boost --with-system-cairo --with-system-curl \\
+        --with-system-epoxy --with-system-expat --with-system-glm --with-system-gpgmepp \\
+        --with-system-graphite --with-system-harfbuzz --with-system-hunspell \\
+        --with-system-icu --with-system-jpeg --with-system-lcms2 \\
+        --with-system-libpng --with-system-libtiff --with-system-libwebp --with-system-libxml \\
+        --with-system-md4c --with-system-nss --with-system-odbc --with-system-openjpeg \\
+        --with-system-openldap --with-system-openssl --with-system-poppler \\
+        --with-system-sane --with-system-zlib --with-system-zstd
+    env -u DESTDIR make build
+    # ooinstall empties DESTDIR with rm -rf first, which fails on the /out
+    # mount point, so install to a staging directory and copy it over.
+    DESTDIR=/build/libreoffice-dest make distro-pack-install
+    cp -a /build/libreoffice-dest/. "$DESTDIR/"
+    rm -rf /build/libreoffice-dest
+
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libreoffice/COPYING"
+
+    mkdir -p /build/libreoffice-smoke
+    printf '%s\\n' 'Canopa LibreOffice' > /build/libreoffice-smoke/writer.txt
+    "$DESTDIR/usr/lib/libreoffice/program/soffice" \\
+        -env:UserInstallation=file:///build/libreoffice-smoke/profile \\
+        --headless --convert-to pdf --outdir /build/libreoffice-smoke \\
+        /build/libreoffice-smoke/writer.txt
+    test "$(head -c 5 /build/libreoffice-smoke/writer.pdf)" = '%PDF-'
+    """
+}

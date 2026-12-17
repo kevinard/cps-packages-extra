@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: MuJS, Artifex's embeddable JavaScript interpreter (libmujs and mujs).
+build architecture="x86_64" epoch=1792437560 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/readline"
+    }
+    version "1.3.11-1" upstream-version="1.3.11"
+    manifest "package.kdl" sha256="151ff7991856b1d59713fa502f6baa3f84eab0173316f7aa86aa05b385481246"
+    manifest "apps-mujs.kdl" sha256="b3f2bf12688969afc8e4eb0605a043be0a4dc3200f6223cc64b5414248b91985"
+    source "mujs-1.3.11.tar.gz" size=455037 sha256="456a395769daf110a30f9bf6f793044261e261481d5dca33b63cdc8714774ca4" {
+        url "https://mujs.com/downloads/mujs-1.3.11.tar.gz"
+    }
+    script """
+    tar -xf /sources/mujs-1.3.11.tar.gz
+    cd mujs-1.3.11
+    # Upstream links the shared library without a SONAME; give it the
+    # unversioned name mupdf links against (NOTES.md).
+    sed -i 's/-fPIC -shared -o $@ one.c -lm/-fPIC -shared -Wl,-soname,libmujs.so -o $@ one.c -lm/' Makefile
+    grep -q 'soname,libmujs.so -o' Makefile
+    make prefix=/usr release
+    make prefix=/usr DESTDIR="$DESTDIR" install-shared
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/mujs/COPYING"
+    """
+}

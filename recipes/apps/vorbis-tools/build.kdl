@@ -1,0 +1,56 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/vorbis-tools 1.4.3-1 (BLFS 13.1-systemd,
+// batch media-codec-extensions).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/vorbistools.html#vorbistools
+build architecture="x86_64" epoch=1744524709 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/curl"
+        package "apps/curl"
+        package "library/flac"
+        package "apps/flac"
+        package "library/libao"
+        package "library/libnsl"
+        package "library/libogg"
+        package "library/libvorbis"
+        package "library/speex"
+        package "apps/speex"
+    }
+    version "1.4.3-3" upstream-version="1.4.3"
+    manifest "package.kdl" sha256="548d9930e442127e9e9bef6ea407ecaae9e1df7a183bd111333ff8bf281b4313"
+    source "vorbis-tools-1.4.3.tar.gz" size=1804238 sha256="a1fe3ddc6777bdcebf6b797e7edfe0437954b24756ffcc8c6b816b63e0460dde" {
+        url "https://downloads.xiph.org/releases/vorbis/vorbis-tools-1.4.3.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/vorbis-tools
+    mkdir -p "$build"
+    tar -xf /sources/vorbis-tools-1.4.3.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --enable-vcut
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/vorbis-tools/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

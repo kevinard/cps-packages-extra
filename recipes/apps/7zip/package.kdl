@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/7zip" publisher="canopa-extra" summary="7-Zip archive creation and extraction tools" license="LGPL-2.1-or-later AND BSD-3-Clause AND BSD-2-Clause AND LicenseRef-UnRAR" homepage="https://www.7-zip.org/" {
+    require "system/glibc"
+    require "system/bash"
+    collect "usr/**"
+}

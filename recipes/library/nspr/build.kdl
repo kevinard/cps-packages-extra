@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/nspr 4.40-1 (BLFS 13.1-systemd,
+// batch extended-libraries).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/nspr.html#nspr
+build architecture="x86_64" epoch=1795024824 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "4.41-2" upstream-version="4.41"
+    manifest "package.kdl" sha256="47ff781c4adb9ddf57dc6232dd899285fe10a3e6c2fccec5cae098d2d5785e33"
+    source "nspr-4.41.tar.gz" size=1012978 sha256="c562b8ddfe93704b7dc077be013f01448fdc6c124b1821c0f10471a71cb2e9e6" {
+        url "https://archive.mozilla.org/pub/nspr/releases/v4.41/src/nspr-4.41.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/nspr
+    mkdir -p "$build"
+    tar -xf nspr-4.41.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    cd nspr
+    sed -i '/^RELEASE/s|^|#|' pr/src/misc/Makefile.in
+    sed -i 's|$(LIBRARY) ||' config/rules.mk
+    options=(--prefix=/usr --with-mozilla --with-pthreads)
+    if [[ $(uname -m) == x86_64 ]]; then options+=(--enable-64bit); fi
+    ./configure "${options[@]}"
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

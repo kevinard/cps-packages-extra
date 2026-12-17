@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: vdpauinfo, which prints a VDPAU device's capabilities.
+build architecture="x86_64" epoch=1655982929 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "library/libvdpau"
+        package "library/libx11"
+    }
+    version "1.5-1" upstream-version="1.5"
+    manifest "package.kdl" sha256="573319767f6c8831426bc970dcab4d584d01e276a2f92ac1a3ef455f1e2307b6"
+    source "vdpauinfo-1.5.tar.bz2" size=11851 sha256="b8eb3fafc3b0ecabd2a58d4d843d80f83e10b3a89625ee1f6467d58fa9c8882c" {
+        url "https://gitlab.freedesktop.org/vdpau/vdpauinfo/-/archive/1.5/vdpauinfo-1.5.tar.bz2"
+    }
+    script """
+    tar -xf /sources/vdpauinfo-1.5.tar.bz2
+    cd vdpauinfo-1.5
+    autoreconf -fi
+    ./configure --prefix=/usr
+    make
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/vdpauinfo/COPYING"
+    """
+}

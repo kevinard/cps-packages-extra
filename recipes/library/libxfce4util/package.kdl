@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/libxfce4util" publisher="canopa-extra" summary="Basic utility non-GUI functions for Xfce" license="LGPL-2.0-or-later" homepage="https://docs.xfce.org/xfce/libxfce4util/start" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/vala/**" facet="devel"
+    collect "usr/share/gtk-doc/**" facet="doc"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/licenses/libxfce4util/**"
+}

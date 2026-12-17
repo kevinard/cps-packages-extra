@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-cryptography" publisher="canopa-extra" summary="Cryptographic recipes and primitives for Python" license="Apache-2.0 AND BSD-3-Clause AND MIT AND Unicode-3.0" homepage="https://cryptography.io/" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-cffi"
+    collect "usr/**"
+}

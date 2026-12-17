@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/zathura-cb" publisher="canopa-extra" summary="Comic book archive support for zathura" license="Zlib" homepage="https://pwmt.org/projects/zathura-cb/" {
+    require "apps/zathura"
+    collect "usr/**"
+}

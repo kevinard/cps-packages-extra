@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/jfsutils" publisher="canopa-extra" summary="JFS filesystem creation, checking and maintenance tools" license="GPL-3.0-or-later" homepage="https://jfs.sourceforge.net/" {
+    require "system/glibc"
+    collect "usr/**"
+}

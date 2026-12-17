@@ -1,0 +1,87 @@
+schema-version 1 kind="build-recipe"
+// Curated from canopa-linux system/stunnel 5.82-1 (BLFS 13.1-systemd,
+// batch security-services).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/stunnel.html#stunnel
+build architecture="x86_64" epoch=1789663219 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/systemd"
+        package "library/libnsl"
+        package "library/openssl"
+        package "system/openssl"
+        package "devel/python"
+        package "library/python-cryptography"
+    }
+    // The tests connect stunnel, its peers and an OCSP responder over loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "5.82-3" upstream-version="5.82"
+    manifest "package.kdl" sha256="39352edfc207524954e48bcdf519b1510dda77890194b1efda26cbaebac970bf"
+    source "stunnel-5.82.tar.gz" size=963237 sha256="8e7438ccd6b3a2ab05182d0846e112a56a7f557ecdee40de07bf67820008bef7" {
+        url "https://www.stunnel.org/downloads/stunnel-5.82.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/stunnel.html#stunnel
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/stunnel
+    mkdir -p "$build"
+    tar -xf /sources/stunnel-5.82.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var
+    make
+    make check
+    make DESTDIR="$DESTDIR" docdir=/usr/share/doc/stunnel-5.82 install
+    install -Dm644 tools/stunnel.service "$DESTDIR/usr/lib/systemd/system/stunnel.service"
+    printf '%s\\n' 'disable stunnel.service' > stunnel.preset
+    install -Dm644 stunnel.preset "$DESTDIR/usr/lib/systemd/system-preset/90-canopa-stunnel.preset"
+    install -dm755 "$DESTDIR/etc/stunnel" "$DESTDIR/usr/lib/sysusers.d" "$DESTDIR/usr/lib/tmpfiles.d"
+    cat > "$DESTDIR/usr/lib/sysusers.d/stunnel.conf" <<'EOF'
+    g stunnel 51
+    u stunnel 51:51 "stunnel Daemon" /var/lib/stunnel /bin/false
+    EOF
+    cat > "$DESTDIR/usr/lib/tmpfiles.d/stunnel.conf" <<'EOF'
+    d /var/lib/stunnel 0750 stunnel stunnel -
+    d /var/lib/stunnel/run 0750 stunnel stunnel -
+    EOF
+    cat > "$DESTDIR/etc/stunnel/stunnel.conf" <<'EOF'
+    ; Canopa BLFS stunnel configuration. Service sections are configured per host.
+    pid = /run/stunnel.pid
+    chroot = /var/lib/stunnel
+    client = no
+    setuid = stunnel
+    setgid = stunnel
+    cert = /etc/stunnel/stunnel.pem
+    ; Install a host-specific certificate before enabling configured services.
+    ;[https]
+    ;accept = 443
+    ;connect = 80
+    EOF
+    # Certificates are host secrets, so none is shipped.
+    rm -rf "$DESTDIR/var"
+
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/stunnel/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

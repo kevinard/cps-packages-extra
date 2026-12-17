@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/sane" publisher="canopa-extra" summary="SANE command-line frontends: scanimage, sane-find-scanner, saned" license="GPL-2.0-or-later" homepage="https://sane-project.gitlab.io/website/" {
+    require "system/glibc"
+    require "library/sane" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+    collect "usr/share/man/man8/**"
+}

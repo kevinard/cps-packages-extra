@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: wev, a Wayland event viewer (the xev of Wayland).
+build architecture="x86_64" epoch=1747882389 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/wayland"
+        package "library/libxkbcommon"
+        package "devel/scdoc"
+    }
+    version "1.1.0-1" upstream-version="1.1.0"
+    manifest "package.kdl" sha256="d808c3c898f8e6632f2cb80b9dd8cb95955c17c6afbe1b825516cecab8755ce8"
+    source "wev-1.1.0.tar.gz" size=11163 sha256="89b8d9bc756631795ee91c99a0d5b0877c9f5c3acfe81f77a2b69ecfc15daf16" {
+        url "https://git.sr.ht/~sircmpwn/wev/archive/1.1.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/wev-1.1.0.tar.gz -C /build
+    cd /build/wev-1.1.0
+    make CFLAGS=-O2
+    make PREFIX=/usr DESTDIR="$DESTDIR" install
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/wev" LICENSE
+    """
+}

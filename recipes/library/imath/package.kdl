@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/imath" publisher="canopa-extra" summary="C++ 2D and 3D vector, matrix and math library for computer graphics" license="BSD-3-Clause" homepage="https://imath.readthedocs.io/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

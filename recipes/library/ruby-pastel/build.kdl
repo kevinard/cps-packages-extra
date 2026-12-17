@@ -1,0 +1,40 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/tidy-html5's regression tests, written for this tree.
+build architecture="x86_64" epoch=1593872029 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+        package "library/ruby-tty-color"
+        package "library/ruby-rspec"
+        package "system/util-linux"
+    }
+    version "0.8.0-2" upstream-version="0.8.0"
+    manifest "package.kdl" sha256="11ad98b46823fc285685aef318aee5188a0793b7857125c64780e731785b1f7d"
+    source "pastel-0.8.0.gem" size=15872 sha256="481da9fb7d2f6e6b1a08faf11fa10363172dc40fd47848f096ae21209f805a75" {
+        url "https://rubygems.org/downloads/pastel-0.8.0.gem"
+    }
+    source "pastel-0.8.0.tar.gz" size=49560 sha256="9dfeef7d9aa91592aa48efb4644ec8dd70dcb61c0868707c24da9dd6f0d268c3" {
+        url "https://github.com/piotrmurach/pastel/archive/refs/tags/v0.8.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/pastel-0.8.0.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    install -Dm644 "$DESTDIR"/usr/lib/ruby/gems/*/gems/pastel-0.8.0/LICENSE.txt "$DESTDIR/usr/share/licenses/ruby-pastel/LICENSE.txt"
+
+    # The specs are not in the gem: they run from the tag's tree, whose lib/
+    # must be what was installed.
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    build=/build/ruby-pastel
+    mkdir -p "$build"
+    tar -xf /sources/pastel-0.8.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    diff -r lib "$gemdir/gems/pastel-0.8.0/lib"
+    # Three ColorParser specs use Pastel.new, which enables colors only on
+    # a color terminal: the specs run under script(1) with TERM=xterm.
+    TERM=xterm script -qec rspec /dev/null
+    """
+}

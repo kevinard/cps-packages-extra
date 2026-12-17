@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libsm" publisher="canopa-extra" summary="Xorg libsm library collection member" license="MIT AND MIT-open-group" homepage="https://www.x.org/" {
+    require "devel/xorgproto"
+    collect "usr/**"
+}

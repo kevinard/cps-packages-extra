@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/grim" publisher="canopa-extra" summary="Screenshot utility for Wayland" license="MIT" homepage="https://gitlab.freedesktop.org/emersion/grim" {
+    require "system/glibc"
+    collect "usr/**"
+}

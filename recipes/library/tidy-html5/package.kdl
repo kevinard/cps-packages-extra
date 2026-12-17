@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/tidy-html5" publisher="canopa-extra" summary="HTML cleanup library, command and tab conversion utility (library)" license="HTMLTIDY" homepage="https://www.html-tidy.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

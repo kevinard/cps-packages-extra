@@ -1,0 +1,86 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/wlroots 0.20.2-1 (BLFS 13.1-systemd,
+// batch wayland-compositor-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/wlroots.html#wlroots
+build architecture="x86_64" epoch=1783460769 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/cairo"
+        package "apps/cairo"
+        package "library/glslang"
+        package "devel/glslang"
+        package "system/hwdata"
+        package "library/lcms2"
+        package "library/libdisplay-info"
+        package "apps/libdisplay-info-tools"
+        package "library/libdrm"
+        package "library/libinput"
+        package "apps/libinput-tools"
+        package "library/libliftoff"
+        package "library/libxcb"
+        package "library/libxkbcommon"
+        package "apps/libxkbcommon-tools"
+        package "library/mesa"
+        package "apps/mesa"
+        package "library/pixman"
+        package "library/pkgconf"
+        package "library/seatd"
+        package "library/systemd"
+        package "system/systemd"
+        package "devel/vulkan-headers"
+        package "library/vulkan-loader"
+        package "library/wayland"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/xcb-util"
+        package "library/xcb-util-errors"
+        package "library/xcb-util-image"
+        package "library/xcb-util-keysyms"
+        package "library/xcb-util-renderutil"
+        package "library/xcb-util-wm"
+        package "apps/xkbcomp"
+        package "apps/xwayland"
+    }
+    version "0.20.2-3" upstream-version="0.20.2"
+    manifest "package.kdl" sha256="e1191b485df4c612101ab7467a1108d1f473f75679847f6e25a1b8d0bcdf72f0"
+    source "wlroots-0.20.2.tar.bz2" size=525240 sha256="20c37b521dc3054b6e9627b79bdd45fc716db9ebc58bdf97e57e84d04b04610f" {
+        url "https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.20.2/wlroots-0.20.2.tar.bz2"
+    }
+    script """
+    set -o pipefail
+    # BLFS 13.1-systemd wlroots-0.20.2, built against the selected system dependencies.
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+
+    archive=wlroots-0.20.2.tar.bz2
+    build=/build/wlroots
+    cd /sources
+    printf '%s  %s\\n' '20c37b521dc3054b6e9627b79bdd45fc716db9ebc58bdf97e57e84d04b04610f' "$archive" | sha256sum -c -
+    mkdir "$build"
+    tar -xf "/sources/$archive" -C "$build" --strip-components=1
+    cd "$build"
+
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nofallback
+    ninja -j "$CPS_BUILD_JOBS" -C build
+    # The book says this package has no test suite.
+    DESTDIR="$DESTDIR" ninja -j "$CPS_BUILD_JOBS" -C build install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/wlroots/LICENSE"
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

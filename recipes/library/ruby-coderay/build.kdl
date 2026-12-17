@@ -1,0 +1,47 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/ruby-rspec, written for this tree.
+build architecture="x86_64" epoch=1590823489 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+        package "library/ruby-rspec" bootstrap=#true
+    }
+    version "1.1.3-2" upstream-version="1.1.3"
+    manifest "package.kdl" sha256="23862f41aa55b0acad06b2eb395b830735315626733bcefb13e0d9bd670d9991"
+    source "coderay-1.1.3.gem" size=92672 sha256="dc530018a4684512f8f38143cd2a096c9f02a1fc2459edcfe534787a7fc77d4b" {
+        url "https://rubygems.org/downloads/coderay-1.1.3.gem"
+    }
+    source "coderay-1.1.3.tar.gz" size=229139 sha256="b69aa65951e5381fa807f347780030cfe557910427b5d26b9e0a309682186c8a" {
+        url "https://github.com/rubychan/coderay/archive/refs/tags/v1.1.3.tar.gz"
+    }
+    source "0001-fix-tests-for-ruby-3-array-subclasses.patch" size=1252 sha256="80ac4704be403acd8c174299766d0782eae3c464d9efdac68b180d9883f66bac"
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/coderay-1.1.3.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    install -Dm644 "$gemdir/gems/coderay-1.1.3/MIT-LICENSE" "$DESTDIR/usr/share/licenses/ruby-coderay/MIT-LICENSE"
+
+    # The tests are not in the gem: they run from the tag's tree, whose lib/
+    # must be what was installed.
+    build=/build/ruby-coderay
+    mkdir -p "$build"
+    tar -xf /sources/coderay-1.1.3.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    diff -r lib "$gemdir/gems/coderay-1.1.3/lib"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-fix-tests-for-ruby-3-array-subclasses.patch
+    # Every suite loads SimpleCov, which the tree does not package.
+    grep -rlZ "require 'simplecov'" test spec | xargs -0 sed -i "/require 'simplecov'/d"
+    # Upstream's test task without Rake. NOTES.md says why the executable
+    # tests do not run. RSpec needs this gem, so it is a bootstrap request,
+    # and the specs run only when the toolchain has it.
+    ruby test/functional/suite.rb
+    ruby test/unit/suite.rb
+    if command -v rspec > /dev/null; then
+        rspec spec
+    fi
+    """
+}

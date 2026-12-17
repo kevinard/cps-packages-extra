@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Hunspell, the spell checker library and tools.
+build architecture="x86_64" epoch=1793032199 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/gettext"
+        package "library/ncurses"
+        package "library/readline"
+    }
+    version "1.7.6-1" upstream-version="1.7.6"
+    manifest "package.kdl" sha256="cff8829669bdb7de67ee03c33aaeb3466cc24a1cf6f4e915abc26f6b07ebf53d"
+    manifest "apps-hunspell.kdl" sha256="2b965fefc6e24c30b51a9bcd537a8d3ad772d0f44c371a1f1723e57a34e29583"
+    source "hunspell-1.7.6.tar.gz" size=1167432 sha256="9c650ace31d4d8cc1da925a9507c3de1d50f1a54857af2f72429f517d5d53467" {
+        url "https://github.com/hunspell/hunspell/releases/download/v1.7.6/hunspell-1.7.6.tar.gz"
+    }
+    script """
+    tar -xf /sources/hunspell-1.7.6.tar.gz
+    cd hunspell-1.7.6
+    ./configure --prefix=/usr --disable-static --with-ui --with-readline
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # As Arch: an unversioned link for programs that link -lhunspell.
+    ln -s libhunspell-1.7.so "$DESTDIR/usr/lib/libhunspell.so"
+    install -Dm644 COPYING COPYING.LESSER COPYING.MPL -t "$DESTDIR/usr/share/licenses/hunspell"
+    """
+}

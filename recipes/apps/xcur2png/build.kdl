@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: xcur2png, which converts X cursors to PNG images.
+build architecture="x86_64" epoch=1243412868 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libpng"
+        package "library/libxcursor"
+    }
+    version "0.7.1-1" upstream-version="0.7.1"
+    manifest "package.kdl" sha256="bd3a581c6678d0db793c9995b13cf49cc4e9e9a036fa19a7a36a200b28433c85"
+    source "xcur2png-0.7.1.tar.gz" size=99826 sha256="bc6a062fdb48615a7159ed56ef3d2011168cd8a9decaf1d8a4e316d3064132c9" {
+        url "https://github.com/eworm-de/xcur2png/releases/download/0.7.1/xcur2png-0.7.1.tar.gz"
+    }
+    source "0001-fix-wrong-math.patch" size=1191 sha256="2115cdd6a4b233abed751da1e282057664d339603088df9861ad84a785ff0c04"
+    source "0002-fix-gcc-14-build.patch" size=1081 sha256="c2136955766abd9825d6cb162bba3be3a14f56272f127b263602dcbb7e8e96f5"
+    script """
+    tar -xf /sources/xcur2png-0.7.1.tar.gz -C /build
+    cd /build/xcur2png-0.7.1
+    for patch in 0001-fix-wrong-math 0002-fix-gcc-14-build; do
+        patch --batch --forward --fuzz=0 -p1 -i "/sources/$patch.patch"
+    done
+    ./configure --prefix=/usr
+    make
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/xcur2png" COPYING
+    """
+}

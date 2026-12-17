@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libbs2b" publisher="canopa-extra" summary="Bauer stereophonic-to-binaural DSP library" license="MIT" homepage="https://bs2b.sourceforge.net/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

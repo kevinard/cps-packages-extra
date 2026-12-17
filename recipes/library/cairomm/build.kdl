@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: C++ bindings for Cairo (cairomm-1.0 API).
+build architecture="x86_64" epoch=1780493946 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/dejavu-fonts"
+        package "library/boost"
+        package "library/cairo"
+        package "library/fontconfig"
+        package "library/libsigc2"
+    }
+    version "1.14.6-1" upstream-version="1.14.6"
+    manifest "package.kdl" sha256="e9a55c30a8e35013e9e99e899d6d9c24f525bc4549303c2981fda4fa1c00ff07"
+    source "cairomm-1.14.6.tar.xz" size=632112 sha256="7e0d5c7f29175d573a03ab5c45aef63f48dd91a5caf335a404cd763e4b7cea4a" {
+        url "https://www.cairographics.org/releases/cairomm-1.14.6.tar.xz"
+    }
+    script """
+    tar -xf /sources/cairomm-1.14.6.tar.xz
+    cd cairomm-1.14.6
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -D build-tests=true
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    # The FreeType font tests match a font through fontconfig; there is no
+    # font cache in the toolchain.
+    XDG_CACHE_HOME=/build/cache meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/cairomm/COPYING"
+    """
+}

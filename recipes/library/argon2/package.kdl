@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/argon2" publisher="canopa-extra" summary="Argon2 password-hashing library" license="Apache-2.0 OR CC0-1.0" homepage="https://github.com/P-H-C/phc-winner-argon2" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

@@ -1,0 +1,66 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: ImageMagick, the image conversion and editing suite (libraries, coders and magick).
+build architecture="x86_64" epoch=1794855064 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/dejavu-fonts"
+        package "apps/ghostscript"
+        package "apps/gsfonts"
+        package "library/bzip2"
+        package "library/cairo"
+        package "library/fftw"
+        package "library/fontconfig"
+        package "library/freetype"
+        package "library/glib"
+        package "library/lcms2"
+        package "library/libheif"
+        package "library/libjpeg"
+        package "library/libjxl"
+        package "library/liblqr"
+        package "library/libltdl"
+        package "library/libpng"
+        package "library/libraqm"
+        package "library/libraw"
+        package "library/librsvg"
+        package "library/libwebp"
+        package "library/libx11"
+        package "library/libxext"
+        package "library/libxml2"
+        package "library/openexr"
+        package "library/openjpeg2"
+        package "library/pango"
+        package "library/tiff"
+        package "library/xz"
+        package "library/zlib"
+        package "library/zstd"
+    }
+    version "7.1.2.36-1" upstream-version="7.1.2-36"
+    manifest "package.kdl" sha256="82eb3673fde59f6eeb7167879c77eb2b7b503dae1812c82ae33bfc97b2ceb83b"
+    manifest "apps-imagemagick.kdl" sha256="6f97351e4ac799f4f0e5ce725b785018fd57def9ca871e7b18166b6c7e01fc75"
+    source "ImageMagick-7.1.2-36.tar.gz" size=14778126 sha256="5ba807e38a6bcb7c3c96a166485e270c5017aaa6b166f0440dc4b2badf6e6167" {
+        url "https://github.com/ImageMagick/ImageMagick/archive/refs/tags/7.1.2-36.tar.gz"
+    }
+    script """
+    tar -xf /sources/ImageMagick-7.1.2-36.tar.gz
+    cd ImageMagick-7.1.2-36
+    ./configure --prefix=/usr --sysconfdir=/etc --enable-shared --disable-static --enable-hdri \\
+        --with-modules --with-dejavu-font-dir=/usr/share/fonts/dejavu --with-gs-font-dir=/usr/share/fonts/gsfonts \\
+        PSDelegate=/usr/bin/gs --without-gslib --with-fftw --with-jxl --with-lqr --with-openexr --with-openjp2 \\
+        --with-rsvg --with-webp --with-xml --with-heic --with-raw --without-djvu --without-wmf --without-zip \\
+        --without-jbig --without-uhdr --without-perl --without-autotrace --without-dps --without-fpx \\
+        --without-gcc-arch --without-gvc
+    make
+    # The suite opens many files at once.
+    (ulimit -n 4096 && make check)
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # Font maps for fonts the tree does not ship (Arch removes them too).
+    rm "$DESTDIR"/etc/ImageMagick-7/type-{apple,urw-base35,windows}.xml
+    # ImageMagick reads its configuration from /usr/share/ImageMagick-7
+    # before /etc/ImageMagick-7, so the defaults live under /usr.
+    mv "$DESTDIR"/etc/ImageMagick-7/* "$DESTDIR/usr/share/ImageMagick-7/"
+    rmdir "$DESTDIR/etc/ImageMagick-7" "$DESTDIR/etc"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/imagemagick" LICENSE NOTICE
+    """
+}

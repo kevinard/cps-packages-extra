@@ -1,0 +1,56 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libdvdread 7.1.1-1 (BLFS 13.1-systemd,
+// batch media-codec-foundation).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libdvdread.html#libdvdread
+build architecture="x86_64" epoch=1784529398 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/libdvdcss"
+    }
+    version "7.1.1-3" upstream-version="7.1.1"
+    manifest "package.kdl" sha256="235416591a94a131c814dca07942568263c58972403cc44d6dd569b0d2760df7"
+    source "libdvdread-7.1.1.tar.xz" size=102460 sha256="a0d47876548bec806774bbf8dbf20bb19ba139464383156b32eb8e59915b90a9" {
+        url "https://get.videolan.org/libdvdread/7.1.1/libdvdread-7.1.1.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libdvdread.html#libdvdread
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libdvdread
+    mkdir -p "$build"
+    tar -xf /sources/libdvdread-7.1.1.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    sed -i "/get_option/s/libdvdread/&-7.1.1/" meson.build
+    mkdir build
+    cd build
+    meson setup --prefix=/usr --buildtype=release --default-library=shared ..
+    ninja
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libdvdread/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

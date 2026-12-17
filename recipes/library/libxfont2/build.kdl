@@ -1,0 +1,62 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libxfont2 2.0.9-1 (BLFS 13.1-systemd,
+// batch xorg-libraries).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
+build architecture="x86_64" epoch=1794963448 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/bzip2"
+        package "library/freetype"
+        package "library/libfontenc"
+        package "devel/util-macros"
+        package "devel/xorg-build-config"
+        package "devel/xorgproto"
+        package "devel/xtrans"
+        package "library/zlib"
+    }
+    version "2.0.10-2" upstream-version="2.0.10"
+    manifest "package.kdl" sha256="9b46701916a00cc1a4d5d24d3df293394dadff621628e90d63439e64e478cbbc"
+    source "libXfont2-2.0.10.tar.xz" size=479120 sha256="cef1f4ad9cd69f439bb1ac484bdc8f9d7f8e70215b92d8ca86b96e31513e5f9c" {
+        url "https://xorg.freedesktop.org/archive/individual/lib/libXfont2-2.0.10.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    source /etc/profile.d/xorg.sh
+    cd /sources
+    build=/build/libxfont2
+    mkdir -p "$build"
+    tar -xf /sources/libXfont2-2.0.10.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libXfont2-2.0.10" --disable-devel-docs
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libxfont2/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

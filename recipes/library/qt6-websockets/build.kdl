@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Qt 6 WebSockets module and its QML bindings.
+build architecture="x86_64" epoch=1794865637 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/qt6-base"
+        package "library/qt6-declarative"
+    }
+    version "6.12.1-1" upstream-version="6.12.1"
+    // The tests run a WebSocket server on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="b9ea5b33b701418423c3a79801893fdf8a929d633edb304b5ded87cb38857d89"
+    source "qtwebsockets-everywhere-src-6.12.1.tar.xz" size=458532 sha256="a8d91e4649b22e9f606eb1f363a10f77ac82d1c22945d5ff3c88a8f7410a0d8e" {
+        url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtwebsockets-everywhere-src-6.12.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/qtwebsockets-everywhere-src-6.12.1.tar.xz
+    cd qtwebsockets-everywhere-src-6.12.1
+    # Qt's toolchain file, as qt-cmake passes it: the module_includes test
+    # needs it to find Qt6 (see library/qt6-svg).
+    cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\
+        -DCMAKE_TOOLCHAIN_FILE=/usr/lib/cmake/Qt6/qt.toolchain.cmake \\
+        -DQT_BUILD_TESTS=ON
+    cmake --build build
+    export HOME=$PWD/home XDG_RUNTIME_DIR=$PWD/runtime
+    mkdir -p "$HOME" && install -dm700 "$XDG_RUNTIME_DIR"
+    # tst_qmlwebsockets imports the QtWebSockets module from the build tree.
+    QML_IMPORT_PATH="$PWD/build/lib/qt6/qml" QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --timeout 600 -j4
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qt6-websockets" LICENSES/*
+    """
+}

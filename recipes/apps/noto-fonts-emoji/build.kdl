@@ -1,0 +1,20 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Noto Color Emoji font.
+build architecture="x86_64" epoch=1790271300 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "20260924-1" upstream-version="20260924"
+    manifest "package.kdl" sha256="b6c99c2252cd94d6bcf086fbe1f3ee6cf42582f2d8e801d2ab6423f30f3d1a62"
+    source "NotoColorEmoji-20260924.ttf" size=10730124 sha256="15671215ab769fdc7162a045d56fd7d7e477c51b04e6b3c761d914d8fdd6cc44" {
+        url "https://github.com/googlefonts/noto-emoji/raw/refs/tags/v2026-09-24-unicode18_0/2D/fonts/NotoColorEmoji.ttf"
+    }
+    source "noto-emoji-LICENSE-20260924" size=4330 sha256="500bb1ccf43df7bbb522112f9133a52b16e1c35e809632f5d8609b179152de5b" {
+        url "https://github.com/googlefonts/noto-emoji/raw/refs/tags/v2026-09-24-unicode18_0/LICENSE"
+    }
+    script """
+    install -Dm644 /sources/NotoColorEmoji-20260924.ttf "$DESTDIR/usr/share/fonts/noto/NotoColorEmoji.ttf"
+    install -Dm644 /sources/noto-emoji-LICENSE-20260924 "$DESTDIR/usr/share/licenses/noto-fonts-emoji/LICENSE"
+    """
+}

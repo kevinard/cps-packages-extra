@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/double-conversion" publisher="canopa-extra" summary="Binary and decimal floating-point conversions" license="BSD-3-Clause" homepage="https://github.com/google/double-conversion" {
+    collect "usr/**"
+}

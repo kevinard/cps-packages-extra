@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/wildmidi" publisher="canopa-extra" summary="wildmidi, a software MIDI player" license="GPL-3.0-or-later" homepage="https://github.com/Mindwerks/wildmidi" {
+    require "system/glibc"
+    require "library/wildmidi" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

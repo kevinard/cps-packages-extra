@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libmpeg2-tools" publisher="canopa-extra" summary="MPEG1 and MPEG2 video decoder library and utility (tools)" license="GPL-2.0-or-later" homepage="https://libmpeg2.sourceforge.net/" {
+    require "system/glibc"
+    require "library/libmpeg2" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libobjc2" publisher="canopa-extra" summary="GNUstep Objective-C runtime" license="MIT" homepage="https://github.com/gnustep/libobjc2" {
+    collect "usr/**"
+}

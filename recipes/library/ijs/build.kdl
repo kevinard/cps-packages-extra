@@ -1,0 +1,27 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: IJS, the raster page transport library Ghostscript uses for IJS printer drivers.
+build architecture="x86_64" epoch=1076500323 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+    }
+    version "0.35-1" upstream-version="0.35"
+    manifest "package.kdl" sha256="68915c2574bc206dcddb97e5e3c17ea9d7d8284b55c186c3fce38cdea4ecaf87"
+    manifest "apps-ijs.kdl" sha256="2450ba49a7dba983cf42ff97f195e67edc7b103547e2f9489df2746677f1692e"
+    source "ijs-0.35.tar.bz2" size=257476 sha256="11a5f5084488c480f3ff5a24d64d7147bb64272bf60a0ba51330a56c5b50cab9" {
+        url "https://www.openprinting.org/download/ijs/download/ijs-0.35.tar.bz2"
+    }
+    script """
+    tar -xf /sources/ijs-0.35.tar.bz2
+    cd ijs-0.35
+    # The 2004 release ships an old libtool; regenerate it, as Arch does.
+    autoreconf -fi
+    ./configure --prefix=/usr --disable-static --enable-shared
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # The license is the MIT banner at the top of each source file.
+    install -d "$DESTDIR/usr/share/licenses/ijs"
+    head -n 23 ijs.c > "$DESTDIR/usr/share/licenses/ijs/LICENSE"
+    """
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-tty-prompt" publisher="canopa-extra" summary="Interactive command-line prompts" license="MIT" homepage="https://ttytoolkit.org/" {
+    require "devel/ruby"
+    require "library/ruby-pastel"
+    require "library/ruby-tty-reader"
+    collect "usr/**"
+}

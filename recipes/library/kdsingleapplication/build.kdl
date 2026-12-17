@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: KDSingleApplication, single-instance support for Qt applications.
+build architecture="x86_64" epoch=1776859706 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/qt6-base"
+    }
+    version "1.2.1-1" upstream-version="1.2.1"
+    manifest "package.kdl" sha256="418e20f41bd6ead79fb248bd298aada842cb3b5c028885c7c329c0cbe65d13a6"
+    source "kdsingleapplication-1.2.1.tar.gz" size=87731 sha256="e3254ce9dc5ecf6d61ef83264bc61d486a307f0e3c9ed1bb2176f068cdbcbe09" {
+        url "https://github.com/KDAB/KDSingleApplication/releases/download/v1.2.1/kdsingleapplication-1.2.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/kdsingleapplication-1.2.1.tar.gz
+    cd KDSingleApplication-1.2.1
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DKDSingleApplication_QT6=ON -DKDSingleApplication_EXAMPLES=OFF \\
+        -DKDSingleApplication_TESTS=ON
+    cmake --build build
+    QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/kdsingleapplication/LICENSE.txt"
+    """
+}

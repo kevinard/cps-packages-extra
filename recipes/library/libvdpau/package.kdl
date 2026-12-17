@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libvdpau" publisher="canopa-extra" summary="VDPAU wrapper library: loads a VDPAU driver" license="MIT" homepage="https://gitlab.freedesktop.org/vdpau/libvdpau" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

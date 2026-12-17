@@ -1,0 +1,89 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1795490073 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "apps/unzip"
+        package "apps/which"
+        package "apps/zip"
+        package "build/rust"
+        package "devel/cbindgen"
+        package "devel/llvm"
+        package "devel/nasm"
+        package "devel/nodejs"
+        package "devel/python"
+        package "library/alsa-lib"
+        package "library/aom"
+        package "library/dav1d"
+        package "library/dbus"
+        package "library/gtk3"
+        package "library/libevent"
+        package "library/libffi"
+        package "library/libjpeg"
+        package "library/libpng"
+        package "library/libpulse"
+        package "library/libvpx"
+        package "library/libwebp"
+        package "library/libxt"
+        package "library/mesa"
+        package "library/nspr"
+        package "library/nss"
+        package "library/pixman"
+        package "library/zlib"
+    }
+    version "161.0-1" upstream-version="161.0"
+    manifest "package.kdl" sha256="daec60b70d6c538a9000b9cb44d93c9c40dcd49161d10f6134501f8a6be34306"
+    source "thunderbird-161.0.source.tar.xz" size=963344580 sha256="8b5c3b7757dd4ca60d1df67b7c3c047d8e171d6756a46c8bb7826aecd2429709" {
+        url "https://archive.mozilla.org/pub/thunderbird/releases/161.0/source/thunderbird-161.0.source.tar.xz"
+    }
+    source "org.mozilla.Thunderbird.desktop" size=227 sha256="9241e13c088ff4a938ea47a317ff343743c9a1cfd165014fc895e7d9db957f3f"
+    script """
+    set -euo pipefail
+    tar -xf /sources/thunderbird-161.0.source.tar.xz
+    cd thunderbird-161.0
+    export HOME=/build/home MOZBUILD_STATE_PATH=/build/mozbuild
+    export MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE=none CARGO_NET_OFFLINE=true
+    export MOZ_BUILD_DATE="$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y%m%d%H%M%S)"
+    export CC=clang CXX=clang++ LDFLAGS="-Wl,--build-id=sha1"
+    mkdir -p "$HOME" "$MOZBUILD_STATE_PATH"
+    cat > .mozconfig <<'EOF'
+    mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj
+    ac_add_options --prefix=/usr
+    ac_add_options --enable-application=comm/mail
+    ac_add_options --enable-release
+    ac_add_options --enable-hardening
+    ac_add_options --enable-optimize
+    ac_add_options --enable-rust-simd
+    ac_add_options --enable-alsa
+    ac_add_options --disable-bootstrap
+    ac_add_options --disable-crashreporter
+    ac_add_options --disable-debug-symbols
+    ac_add_options --disable-install-strip
+    ac_add_options --disable-necko-wifi
+    ac_add_options --disable-strip
+    ac_add_options --disable-tests
+    ac_add_options --disable-updater
+    ac_add_options --without-wasm-sandboxed-libraries
+    ac_add_options --enable-system-ffi
+    ac_add_options --enable-system-pixman
+    ac_add_options --with-system-av1
+    ac_add_options --with-system-jpeg
+    ac_add_options --with-system-libevent
+    ac_add_options --with-system-libvpx
+    ac_add_options --with-system-nspr
+    ac_add_options --with-system-nss
+    ac_add_options --with-system-png
+    ac_add_options --with-system-webp
+    ac_add_options --with-system-zlib
+    MOZ_APP_REMOTINGNAME=org.mozilla.Thunderbird
+    EOF
+    env -u DESTDIR ./mach build -j "$CPS_BUILD_JOBS"
+    env -u DESTDIR ./mach package
+    install -d "$DESTDIR/usr/bin" "$DESTDIR/usr/lib"
+    cp -a obj/dist/thunderbird "$DESTDIR/usr/lib/"
+    ln -s ../lib/thunderbird/thunderbird "$DESTDIR/usr/bin/thunderbird"
+    install -Dm644 /sources/org.mozilla.Thunderbird.desktop \\
+        "$DESTDIR/usr/share/applications/org.mozilla.Thunderbird.desktop"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/thunderbird/LICENSE"
+    timeout 90 "$DESTDIR/usr/bin/thunderbird" --version | grep -F '161.0'
+    """
+}

@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: qt6ct, the Qt 6 configuration tool and platform theme.
+build architecture="x86_64" epoch=1758983208 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/qt6-tools"
+        package "library/qt6-base"
+        package "library/qt6-svg"
+    }
+    version "0.11-1" upstream-version="0.11"
+    manifest "package.kdl" sha256="3a080eee5b4a75d02660de3fba5b82515863bbd7f84ded6178caae5c184b669d"
+    source "qt6ct-0.11.tar.gz" size=154383 sha256="32cd06cb4e801362676194ec6c3378498c81eb9484c57870fee3f7d5952ebe1f" {
+        url "https://www.opencode.net/trialuser/qt6ct/-/archive/0.11/qt6ct-0.11.tar.gz"
+    }
+    script """
+    tar -xf /sources/qt6ct-0.11.tar.gz
+    cd qt6ct-0.11
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/qt6ct/COPYING"
+    """
+}

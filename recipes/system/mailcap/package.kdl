@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/mailcap" publisher="canopa-extra" summary="System MIME type table (/etc/mime.types) and mailcap" license="LicenseRef-Public-Domain AND MIT" homepage="https://github.com/InfrastructureServices/mailcap" {
+    collect "etc/**" preserve=#true
+    collect "usr/**"
+}

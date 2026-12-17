@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: iniparser, a stand-alone INI file parser in C.
+build architecture="x86_64" epoch=1791046446 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/ruby"
+    }
+    // The tests run under AddressSanitizer, whose leak checker uses ptrace.
+    sandbox {
+        allow "syscall:ptrace"
+    }
+    version "4.3.2-1" upstream-version="4.3.2"
+    manifest "package.kdl" sha256="34940308b9e89edeb00a0498bd9539523a29af33d2f57813feda2235adca7f19"
+    source "iniparser-4.3.2.tar.gz" size=262602 sha256="e9eb6be555c30fbef87e5a07333fcff6ef8c5bbbdc5710321bbad7ebae0612a7" {
+        url "https://github.com/ndevilla/iniparser/archive/v4.3.2/iniparser-4.3.2.tar.gz"
+    }
+    // The test framework, which the test suite would clone with FetchContent.
+    source "Unity-2.6.1.tar.gz" size=316918 sha256="b41a66d45a6b99758fb3202ace6178177014d52fc524bf1f72687d93e9867292" {
+        url "https://github.com/ThrowTheSwitch/Unity/archive/v2.6.1/Unity-2.6.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/iniparser-4.3.2.tar.gz
+    tar -xf /sources/Unity-2.6.1.tar.gz
+    cd iniparser-4.3.2
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DBUILD_STATIC_LIBS=OFF -DBUILD_DOCS=OFF -DBUILD_EXAMPLES=OFF \\
+        -DBUILD_TESTING=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON \\
+        -DFETCHCONTENT_SOURCE_DIR_UNITY="$PWD/../Unity-2.6.1"
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/iniparser/LICENSE"
+    """
+}

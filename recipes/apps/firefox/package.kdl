@@ -1,0 +1,19 @@
+schema-version 1 kind="package-manifest"
+package "apps/firefox" publisher="canopa-extra" summary="Mozilla's Firefox browser, built from source" license="MPL-2.0" homepage="https://www.firefox.com/" {
+    require "system/glibc"
+    require "system/shared-mime-info"
+    require "apps/dejavu-fonts"
+    require "apps/hicolor-icon-theme"
+    // Firefox loads these when it starts the graphical and media backends.
+    require "library/ffmpeg"
+    require "library/gtk3"
+    require "library/libpulse"
+    require "library/libva"
+    require "library/mesa"
+    require "library/wayland"
+    collect "usr/bin/firefox"
+    collect "usr/lib/firefox/**"
+    collect "usr/share/applications/**"
+    collect "usr/share/icons/**"
+    collect "usr/share/licenses/**"
+}

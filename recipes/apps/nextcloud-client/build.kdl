@@ -1,0 +1,63 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Nextcloud desktop sync client.
+build architecture="x86_64" epoch=1796053743 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "apps/librsvg-tools"
+        package "devel/extra-cmake-modules"
+        package "devel/qt6-tools"
+        package "library/dbus"
+        package "library/glib"
+        package "library/karchive"
+        package "library/kdbusaddons"
+        package "library/kdsingleapplication"
+        package "library/kguiaddons"
+        package "library/libcanberra"
+        package "library/libcloudproviders"
+        package "library/libp11"
+        package "library/openssl"
+        package "library/qt6-5compat"
+        package "library/qt6-base"
+        package "library/qt6-declarative"
+        package "library/qt6-svg"
+        package "library/qt6-websockets"
+        package "library/qtkeychain"
+        package "library/sqlite"
+        package "library/xcb-util-cursor"
+        package "library/zlib"
+        package "apps/dejavu-fonts"
+        package "system/shared-mime-info"
+    }
+    // The push notification and account state tests run a WebSocket server
+    // on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "35.0.5-1" upstream-version="35.0.5"
+    manifest "package.kdl" sha256="e2f81469d14ebbaa3bd35f78477c93ee94cb6ca1f86dbe8cd4ec9a4559b0f52a"
+    source "nextcloud-desktop-35.0.5.tar.gz" size=10363214 sha256="52e256cf49c8f25f97122265a1dc70d7291ba2bac3e821ed3ea8f4fa0bda5483" {
+        url "https://github.com/nextcloud/desktop/archive/v35.0.5/nextcloud-desktop-35.0.5.tar.gz"
+    }
+    source "0001-include-QFileInfo-in-asyncimageresponse.patch" size=1301 sha256="7cd5aa803b888692a87d252afcec709816734a1fd67c6d9dc88f6a87f6954f0d"
+    source "0002-fixed-screen-for-TrayAccountMenuQtTest.patch" size=3214 sha256="3269c32b1ea00033fc44d60affcb3436d016b4cbbece3c3b6eacb8049d21e086"
+    script """
+    tar -xf /sources/nextcloud-desktop-35.0.5.tar.gz
+    cd desktop-35.0.5
+    patch --batch --forward --fuzz=0 -p1 < /sources/0001-include-QFileInfo-in-asyncimageresponse.patch
+    patch --batch --forward --fuzz=0 -p1 < /sources/0002-fixed-screen-for-TrayAccountMenuQtTest.patch
+    # As Arch: bulk upload stays off (nextcloud/desktop#5726), and so do the
+    # tests that exercise it.
+    sed -i -e '/bulkupload/s/return _.*;$/return false;/' src/libsync/capabilities.cpp
+    sed -i -e '/SyncEngine/s/^/#/' -e '/Capabilities/s/^/#/' -e '/SecureFileDrop/s/^/#/' test/CMakeLists.txt
+    # ECM picks lib64 on a distribution it does not recognize.
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DKDE_INSTALL_LIBDIR=lib -DBUILD_UPDATER=OFF -DBUILD_TESTING=ON -DPLUGINDIR=lib/qt6/plugins
+    cmake --build build
+    mkdir -p tmp home
+    HOME=$PWD/home TMPDIR=$PWD/tmp TZ=UTC QT_QPA_PLATFORM=offscreen \\
+        ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/nextcloud-client" COPYING LICENSES/*
+    """
+}

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-crack" publisher="canopa-extra" summary="Simple JSON and XML parsing for Ruby" license="MIT" homepage="https://github.com/jnunemaker/crack" {
+    require "devel/ruby"
+    collect "usr/**"
+}

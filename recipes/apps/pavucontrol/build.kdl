@@ -1,0 +1,34 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: pavucontrol, the PulseAudio volume control (GTK 4).
+build architecture="x86_64" epoch=1758121817 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "apps/tidy-html5"
+        package "devel/gettext"
+        package "library/glibmm-2.68"
+        package "library/gtk4"
+        package "library/gtkmm-4.0"
+        package "library/json-glib"
+        package "library/libcanberra"
+        package "library/libpulse"
+        package "library/libsigc3"
+    }
+    version "6.2-1" upstream-version="6.2"
+    manifest "package.kdl" sha256="65c7700d6e86220477b401fb7677eafafb26e912b770749828d6e8d7d93dc38b"
+    source "pavucontrol-6.2.tar.xz" size=198492 sha256="e93a7836c7307dcbc989e95fc7ec0878322514c475fabd90e89ed52fd4f15d32" {
+        url "https://freedesktop.org/software/pulseaudio/pavucontrol/pavucontrol-6.2.tar.xz"
+    }
+    script """
+    tar -xf /sources/pavucontrol-6.2.tar.xz -C /build
+    cd /build/pavucontrol-6.2
+    # lynx only renders README.html as a plain-text README; it is not in the tree.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Dlynx=disabled -Daudio-feedback=enabled
+    meson compile -C build
+    meson test -C build --print-errorlogs
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/pavucontrol/LICENSE"
+    """
+}

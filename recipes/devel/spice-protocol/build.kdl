@@ -1,0 +1,21 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the SPICE protocol headers.
+build architecture="x86_64" epoch=1746005810 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+    }
+    version "0.14.5-1" upstream-version="0.14.5"
+    manifest "package.kdl" sha256="7d40e213e5a391f4cc2d24341e19fb8052f38942b8a555a20678b1e1baa2ea7a"
+    source "spice-protocol-0.14.5.tar.xz" size=23592 sha256="baf58449f6e89d19f475899ad5fb9196fdc46c03cc53233f4e39cf2978f9cff7" {
+        url "https://www.spice-space.org/download/releases/spice-protocol-0.14.5.tar.xz"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/spice-protocol-0.14.5.tar.xz"
+    cd spice-protocol-0.14.5
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nofallback
+    meson compile -C build
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/spice-protocol"
+    """
+}

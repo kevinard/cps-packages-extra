@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: CUPS-PDF, a CUPS backend that prints to PDF files through Ghostscript.
+build architecture="x86_64" epoch=1778280536 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/cups"
+    }
+    version "3.0.3-1" upstream-version="3.0.3"
+    manifest "package.kdl" sha256="8538a158cc1b76974f2aec063f3af1aa3b92e745f3dcfe0a09c45766590e1acf"
+    source "cups-pdf_3.0.3.tar.gz" size=36473 sha256="4a66e16976b30f3c6df5ed113ed9d6e13f7f34617eab349f70b0382fce54e08b" {
+        url "https://www.cups-pdf.de/src/cups-pdf_3.0.3.tar.gz"
+    }
+    source "cups-pdf-tmpfiles.conf" size=39 sha256="ce5646266d9fe82876c307e01e02299d6e973222c1cab016c16d19587b802bcf"
+    script """
+    tar -xf /sources/cups-pdf_3.0.3.tar.gz
+    cd cups-pdf-3.0.3
+    gcc -O2 -Wl,--build-id -o src/cups-pdf src/cups-pdf.c -lcups
+    install -Dm700 src/cups-pdf "$DESTDIR/usr/lib/cups/backend/cups-pdf"
+    install -Dm644 -t "$DESTDIR/usr/share/cups/model" extra/CUPS-PDF_noopt.ppd extra/CUPS-PDF_opt.ppd
+    install -Dm644 extra/cups-pdf.conf "$DESTDIR/etc/cups/cups-pdf.conf"
+    install -Dm644 /sources/cups-pdf-tmpfiles.conf "$DESTDIR/usr/lib/tmpfiles.d/cups-pdf.conf"
+    install -Dm644 README "$DESTDIR/usr/share/doc/cups-pdf/README"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/cups-pdf/COPYING"
+    """
+}

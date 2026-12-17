@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-pastel" publisher="canopa-extra" summary="Terminal output styling" license="MIT" homepage="https://ttytoolkit.org/" {
+    require "devel/ruby"
+    require "library/ruby-tty-color"
+    collect "usr/**"
+}

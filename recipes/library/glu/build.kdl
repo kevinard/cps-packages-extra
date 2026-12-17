@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GLU, Mesa's OpenGL utility library.
+build architecture="x86_64" epoch=1689963862 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/mesa"
+    }
+    version "9.0.3-1" upstream-version="9.0.3"
+    manifest "package.kdl" sha256="c2e56075207750c90e6f2fa7866925663f621707598fe9fd8f358c2116ddff72"
+    source "glu-9.0.3.tar.xz" size=218968 sha256="bd43fe12f374b1192eb15fe20e45ff456b9bc26ab57f0eee919f96ca0f8a330f" {
+        url "https://archive.mesa3d.org/glu/glu-9.0.3.tar.xz"
+    }
+    script """
+    tar -xf /sources/glu-9.0.3.tar.xz
+    cd glu-9.0.3
+    # Mesa is built without libglvnd, so it provides gl.pc, not opengl.pc.
+    meson setup build --prefix=/usr --buildtype=release -Ddefault_library=shared -Dgl_provider=gl
+    ninja -C build
+    DESTDIR="$DESTDIR" ninja -C build install
+    # The sources carry SGI Free Software License B and MIT notices in their
+    # headers and no license file; record the expression as Arch does.
+    install -dm755 "$DESTDIR/usr/share/licenses/glu"
+    printf '%s\\n' 'SGI-B-2.0 AND MIT' > "$DESTDIR/usr/share/licenses/glu/LICENSE"
+    """
+}

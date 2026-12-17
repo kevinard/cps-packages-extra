@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: hyprpolkitagent, a polkit authentication agent built on hyprtoolkit.
+build architecture="x86_64" epoch=1788960496 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/hyprgraphics"
+        package "library/hyprlang"
+        package "library/hyprtoolkit"
+        // hyprtoolkit.pc lists wayland-protocols in Requires.private; without
+        // it pkg-config returns no flags for any module and pixman.h is missed.
+        package "devel/wayland-protocols"
+        package "library/hyprutils"
+        package "library/libdrm"
+        package "library/pixman"
+        package "library/sdbus-cpp"
+    }
+    version "0.2.0-1" upstream-version="0.2.0"
+    manifest "package.kdl" sha256="aaf2181e4595954c2278fe9c7960954f6e3c617909522a7d0612ed969fe1da17"
+    source "hyprpolkitagent-0.2.0.tar.gz" size=110232 sha256="dcb1147e28efe03f308513f9dad69ab54e3cb9eca38795c4498d968b4f5ec602" {
+        url "https://github.com/hyprwm/hyprpolkitagent/archive/v0.2.0/hyprpolkitagent-0.2.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/hyprpolkitagent-0.2.0.tar.gz
+    cd hyprpolkitagent-0.2.0
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBEXECDIR=lib/hyprpolkitagent \\
+        -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/hyprpolkitagent/LICENSE"
+    """
+}

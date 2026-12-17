@@ -1,0 +1,9 @@
+prefix=/usr
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: mupdf
+Description: Library for rendering PDF, XPS, EPUB and other documents
+Version: @VERSION@
+Libs: -L${libdir} -lmupdf
+Cflags: -I${includedir}

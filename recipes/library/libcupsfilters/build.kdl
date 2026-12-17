@@ -1,0 +1,40 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libcupsfilters, the OpenPrinting filter functions behind cups-filters and cups-browsed.
+build architecture="x86_64" epoch=1786444307 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/dejavu-fonts"
+        package "apps/ghostscript"
+        package "apps/poppler"
+        package "devel/gettext"
+        package "library/cups"
+        package "library/dbus"
+        package "library/fontconfig"
+        package "library/lcms2"
+        package "library/libexif"
+        package "library/libjpeg"
+        package "library/libjxl"
+        package "library/libpng"
+        package "library/pdfio"
+        package "library/tiff"
+    }
+    version "2.2.1-1" upstream-version="2.2.1"
+    manifest "package.kdl" sha256="81460a1e9da3ed0fb41bbc2f90e797116c1a203d47be8c70c14007335adc1b80"
+    source "libcupsfilters-2.2.1.tar.xz" size=4942432 sha256="0a22b849d5068c4c86b20fbb4192d3faa3dabcc9ee844c8fd73710ed821d4860" {
+        url "https://github.com/OpenPrinting/libcupsfilters/releases/download/2.2.1/libcupsfilters-2.2.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/libcupsfilters-2.2.1.tar.xz
+    cd libcupsfilters-2.2.1
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin \\
+        --disable-static --disable-mutool
+    make
+    # The overflow tests build under AddressSanitizer. LeakSanitizer needs
+    # ptrace, which the sandbox denies; the ASan checks still run.
+    ASAN_OPTIONS=detect_leaks=0 make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libcupsfilters" COPYING NOTICE
+    """
+}

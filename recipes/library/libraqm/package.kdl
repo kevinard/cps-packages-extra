@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libraqm" publisher="canopa-extra" summary="Complex text layout library" license="MIT" homepage="https://github.com/HOST-Oman/libraqm" {
+    collect "usr/**"
+}

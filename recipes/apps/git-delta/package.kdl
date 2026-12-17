@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/git-delta" publisher="canopa-extra" summary="Syntax-highlighting pager for git and diff output" license="MIT AND Apache-2.0 AND BSD-3-Clause AND CC0-1.0 AND ISC AND LGPL-3.0-or-later AND MPL-2.0 AND Unicode-3.0 AND Unicode-DFS-2016 AND Zlib AND GPL-2.0-only WITH GCC-exception-2.0" homepage="https://dandavison.github.io/delta/" {
+    require "system/glibc"
+    collect "usr/**"
+}

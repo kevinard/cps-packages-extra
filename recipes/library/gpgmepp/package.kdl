@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/gpgmepp" publisher="canopa-extra" summary="C++ interface to GnuPG cryptographic operations" license="LGPL-2.1-or-later" homepage="https://www.gnupg.org/software/gpgme/index.html" {
+    require "apps/gnupg2"
+    collect "usr/**"
+}

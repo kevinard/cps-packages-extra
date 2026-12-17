@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: additional completion definitions for Zsh.
+build architecture="x86_64" epoch=1773068079 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "0.36.0-1" upstream-version="0.36.0"
+    manifest "package.kdl" sha256="c36d103eb982dc7859a62a58efc5c9f5fabcd14e87b7a54f1249a22b49a7686b"
+    source "zsh-completions-0.36.0.tar.gz" size=401928 sha256="5aa68be2999a7be2eb56de8e4acff8f3bba4a66b9acbb233752536857408fb2e" {
+        url "https://github.com/zsh-users/zsh-completions/archive/refs/tags/0.36.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/zsh-completions-0.36.0.tar.gz -C /build
+    cd /build/zsh-completions-0.36.0
+    install -Dm644 -t "$DESTDIR/usr/share/zsh/site-functions" src/*
+    # tmuxp ships its own completion.
+    rm "$DESTDIR/usr/share/zsh/site-functions/_tmuxp"
+    install -Dm644 -t "$DESTDIR/usr/share/doc/zsh-completions" README.md
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/zsh-completions" LICENSE
+    """
+}

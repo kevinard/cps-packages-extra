@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libxfont2" publisher="canopa-extra" summary="Xorg libxfont2 library collection member" license="MIT AND MIT-open-group AND X11 AND HPND AND HPND-sell-variant AND BSD-2-Clause AND BSD-4-Clause-UC" homepage="https://www.x.org/" {
+    require "devel/xorgproto"
+    require "devel/xtrans"
+    collect "usr/**"
+}

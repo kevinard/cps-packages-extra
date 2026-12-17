@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/noto-fonts-cjk" publisher="canopa-extra" summary="Noto Sans CJK and Noto Serif CJK: Chinese, Japanese and Korean fonts" license="OFL-1.1" homepage="https://github.com/notofonts/noto-cjk" {
+    collect "usr/**"
+}

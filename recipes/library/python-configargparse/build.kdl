@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: ConfigArgParse, argparse with config files and environment variables.
+build architecture="x86_64" epoch=1795130928 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-wheel"
+        package "library/python-pytest"
+        package "library/python-yaml"
+    }
+    version "1.10.2-1" upstream-version="1.10.2"
+    manifest "package.kdl" sha256="8df040a731960a1348ae4cf18c34db3f730d75b170b3e012e1e4c434e0911299"
+    source "configargparse-1.10.2.tar.gz" size=106352 sha256="2deb0b3d6d46ff6e3218fcd350127507c5e3c11e21c8072a9fb24531dfc9bd4a" {
+        url "https://files.pythonhosted.org/packages/source/c/configargparse/configargparse-1.10.2.tar.gz"
+    }
+    script """
+    export PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/configargparse-1.10.2.tar.gz -C /build
+    cd /build/configargparse-1.10.2
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir .
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" ConfigArgParse==1.10.2
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    PYTHONPATH="$DESTDIR$site" python3 -m pytest -p no:cacheprovider
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/python-configargparse/LICENSE"
+    """
+}

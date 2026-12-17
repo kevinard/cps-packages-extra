@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/libva-utils" publisher="canopa-extra" summary="VA-API utilities: vainfo and sample decode, encode and processing programs" license="MIT" homepage="https://github.com/intel/libva-utils" {
+    require "system/glibc"
+    collect "usr/**"
+}

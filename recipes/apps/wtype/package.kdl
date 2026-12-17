@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/wtype" publisher="canopa-extra" summary="xdotool type for Wayland" license="MIT" homepage="https://github.com/atx/wtype" {
+    require "system/glibc"
+    collect "usr/**"
+}

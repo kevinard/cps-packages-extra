@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/libbs2b-tools" publisher="canopa-extra" summary="Bauer stereophonic-to-binaural converters: bs2bconvert, bs2bstream" license="MIT" homepage="https://bs2b.sourceforge.net/" {
+    require "system/glibc"
+    require "library/libbs2b" version="={version}"
+    collect "usr/bin/**"
+}

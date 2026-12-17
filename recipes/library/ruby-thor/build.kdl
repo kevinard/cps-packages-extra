@@ -1,0 +1,44 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/tidy-html5's regression tests, written for this tree.
+build architecture="x86_64" epoch=1767738756 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/git"
+        package "devel/ruby"
+        package "library/ruby-webmock"
+        package "library/ruby-rspec"
+    }
+    version "1.5.0-2" upstream-version="1.5.0"
+    manifest "package.kdl" sha256="92a0dd1cb85bd6953243317bc5200ded5b6b4600ebd98116ce9e1a21539770b1"
+    source "thor-1.5.0.gem" size=56832 sha256="e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73" {
+        url "https://rubygems.org/downloads/thor-1.5.0.gem"
+    }
+    source "thor-1.5.0.tar.gz" size=104507 sha256="d89489fdbcf1806c65acea16287557585a4ee4acfd9244883e35e78d4109be43" {
+        url "https://github.com/rails/thor/archive/refs/tags/v1.5.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/thor-1.5.0.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    install -Dm644 "$DESTDIR"/usr/lib/ruby/gems/*/gems/thor-1.5.0/LICENSE.md "$DESTDIR/usr/share/licenses/ruby-thor/LICENSE.md"
+
+    # The specs are not in the gem: they run from the tag's tree, whose lib/
+    # must be what was installed.
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    build=/build/ruby-thor
+    mkdir -p "$build"
+    tar -xf /sources/thor-1.5.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    diff -r lib "$gemdir/gems/thor-1.5.0/lib"
+    # The spec helper measures coverage with SimpleCov and Coveralls, which
+    # the tree does not package.
+    sed -i '/^require "simplecov"/,/^end$/d; /^require "coveralls"/d' spec/helper.rb
+    # The quality specs list the files with `git ls-files`.
+    git init -q
+    git add -A
+    rspec
+    """
+}

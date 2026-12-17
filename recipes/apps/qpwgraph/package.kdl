@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/qpwgraph" publisher="canopa-extra" summary="PipeWire graph manager" license="GPL-2.0-or-later" homepage="https://gitlab.freedesktop.org/rncbc/qpwgraph" {
+    require "system/glibc"
+    require "apps/hicolor-icon-theme"
+    collect "usr/**"
+}

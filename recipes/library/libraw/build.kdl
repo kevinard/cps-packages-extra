@@ -1,0 +1,59 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libraw 0.22.2-1 (BLFS 13.1-systemd,
+// batch device-data-foundation).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libraw.html#libraw
+build architecture="x86_64" epoch=1793012484 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/jasper"
+        package "apps/jasper"
+        package "library/lcms2"
+        package "library/libjpeg"
+        package "apps/libjpeg-tools"
+        package "library/zlib"
+    }
+    version "0.22.3-2" upstream-version="0.22.3"
+    manifest "package.kdl" sha256="676fb91d681cf28834503959f7a61d51db987ffa7c6206f73a681f117f81f2e9"
+    manifest "apps-libraw-tools.kdl" sha256="69d52500cf25ed016bbc39163e435cba325c64e68dbe1660b219256381f54cf8"
+    source "LibRaw-0.22.3.tar.gz" size=1689119 sha256="789f3c33466210a1a0907f747a97c715d21bbf4af712f257fcbbd90111b227e4" {
+        url "https://www.libraw.org/data/LibRaw-0.22.3.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libraw.html#libraw
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libraw
+    mkdir -p "$build"
+    tar -xf /sources/LibRaw-0.22.3.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --enable-jpeg --enable-jasper --enable-lcms --disable-static --docdir=/usr/share/doc/libraw-0.22.3
+    make
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libraw/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

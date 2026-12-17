@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/vpl-gpu-rt" publisher="canopa-extra" summary="Intel oneVPL runtime for Tiger Lake and newer GPUs" license="MIT" homepage="https://github.com/intel/vpl-gpu-rt" {
+    require "library/intel-media-driver"
+    collect "usr/**"
+}

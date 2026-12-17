@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/webp-pixbuf-loader" publisher="canopa-extra" summary="WebP image loader for GdkPixbuf" license="LGPL-2.0-or-later" homepage="https://github.com/aruiz/webp-pixbuf-loader" {
+    require "apps/gdk-pixbuf"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/thumbnailers/**"
+}

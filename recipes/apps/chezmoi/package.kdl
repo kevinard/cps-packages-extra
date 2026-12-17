@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/chezmoi" publisher="canopa-extra" summary="Manage your dotfiles across multiple machines" license="MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MPL-2.0" homepage="https://www.chezmoi.io/" {
+    require "system/glibc"
+    collect "usr/**"
+}

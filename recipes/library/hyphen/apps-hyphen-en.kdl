@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/hyphen-en" publisher="canopa-extra" summary="English hyphenation patterns" license="LicenseRef-hyph-en-US" homepage="https://github.com/hunspell/hyphen" {
+    collect "usr/share/hyphen/**"
+    collect "usr/share/licenses/hyphen-en/**"
+}

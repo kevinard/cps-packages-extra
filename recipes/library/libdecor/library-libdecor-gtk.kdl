@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libdecor-gtk" publisher="canopa-extra" summary="Client-side decorations library for Wayland clients (GTK 3 plugin)" license="MIT" homepage="https://gitlab.freedesktop.org/libdecor/libdecor" {
+    require "library/libdecor" version="={version}"
+    collect "usr/lib/libdecor/plugins-1/libdecor-gtk.so"
+}

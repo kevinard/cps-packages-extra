@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/xfconf" publisher="canopa-extra" summary="Command-line access to the Xfce configuration store (xfconf-query)" license="GPL-2.0-only" homepage="https://docs.xfce.org/xfce/xfconf/start" {
+    require "system/glibc"
+    require "library/xfconf" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/bash-completion/**"
+    collect "usr/share/licenses/xfconf-query/**"
+}

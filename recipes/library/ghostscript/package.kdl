@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/ghostscript" publisher="canopa-extra" summary="Ghostscript PostScript and PDF interpreter library (libgs) and its resources" license="AGPL-3.0-or-later" homepage="https://www.ghostscript.com/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/ghostscript/**"
+    collect "usr/share/licenses/**"
+}

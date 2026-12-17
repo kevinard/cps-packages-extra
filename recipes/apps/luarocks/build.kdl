@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: LuaRocks, the package manager for Lua modules.
+build architecture="x86_64" epoch=1766962916 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "library/lua"
+        package "devel/lua"
+        package "library/lua51"
+        package "devel/lua51"
+        // configure refuses to run without unzip.
+        package "apps/unzip"
+    }
+    version "3.13.0-1" upstream-version="3.13.0"
+    manifest "package.kdl" sha256="e2d0568a9a04035836f088c227772a45c82a95613ccd6d8e0be7796d133b8c4d"
+    source "luarocks-3.13.0.tar.gz" size=441909 sha256="245bf6ec560c042cb8948e3d661189292587c5949104677f1eecddc54dbe7e37" {
+        url "https://luarocks.org/releases/luarocks-3.13.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/luarocks-3.13.0.tar.gz -C /build
+    cd /build/luarocks-3.13.0
+    # The rockspec pins a git tag that is not this release (luarocks#1851).
+    sed -i -e '/tag = "3.12.2"/d' luarocks-3.13.0-1.rockspec
+    ./configure --prefix=/usr
+    make ./build/luarocks ./build/luarocks-admin ./build/config-5.5.lua
+    make LUA_VERSION=5.1 LUA=/usr/bin/lua5.1 LUA_INCDIR=/usr/include/lua5.1 ./build/config-5.1.lua
+    make DESTDIR="$DESTDIR" install
+    make DESTDIR="$DESTDIR" LUA_VERSION=5.1 install-config
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/luarocks/COPYING"
+    """
+}

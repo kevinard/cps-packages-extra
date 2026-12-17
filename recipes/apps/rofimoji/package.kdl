@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/rofimoji" publisher="canopa-extra" summary="Emoji, unicode and general character picker for rofi and rofi-likes" license="MIT" homepage="https://github.com/fdw/rofimoji" {
+    require "devel/python"
+    require "library/python-configargparse"
+    collect "usr/**"
+}

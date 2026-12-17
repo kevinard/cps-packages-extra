@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/poppler-data" publisher="canopa-extra" summary="Encoding data for the poppler PDF rendering library" license="BSD-3-Clause AND (GPL-2.0-only OR GPL-3.0-only)" homepage="https://poppler.freedesktop.org/" {
+    collect "usr/**"
+}

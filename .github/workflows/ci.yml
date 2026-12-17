@@ -1,0 +1,28 @@
+# Pin, build-order, and policy checks only; nothing is built or published here.
+name: checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          # A release branch's lint compares recipes with its track/NAME tag.
+          fetch-depth: 0
+      - name: Install build dependencies of CPS
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libsqlite3-dev libseccomp-dev pkg-config
+      - name: Cache the pinned CPS build
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: .cache/cps
+          key: cps-${{ hashFiles('cps.pin') }}
+      - name: Check pins, build order, and policy
+        run: |
+          cps=$(tools/cps.sh)
+          "$cps" tree check

@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Poppler, the PDF rendering library (core, C++ and GLib bindings) and its utilities.
+build architecture="x86_64" epoch=1793917371 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "apps/glib"
+        package "apps/openjpeg2"
+        package "apps/poppler-data"
+        package "library/boost"
+        package "library/brotli"
+        package "library/cairo"
+        package "library/curl"
+        package "library/fontconfig"
+        package "apps/noto-fonts"
+        package "apps/noto-fonts-cjk"
+        package "library/freetype"
+        package "library/glib"
+        package "library/gpgmepp"
+        package "library/harfbuzz"
+        package "library/lcms2"
+        package "library/libjpeg"
+        package "library/libpng"
+        package "library/nss"
+        package "library/openjpeg2"
+        package "library/tiff"
+        package "library/zlib"
+    }
+    version "26.11.0-1" upstream-version="26.11.0"
+    manifest "package.kdl" sha256="18b7209686d92d047caed187dd8b82649de7129a24cd0d31e8ef38d15566736f"
+    manifest "apps-poppler.kdl" sha256="48b20ff7b87354dfaca173343c46292a2ba36167dc847b7ecf4e464c6ef263de"
+    manifest "library-poppler-glib.kdl" sha256="fffc9eada50057f299a5dd8354de381a5d70cf2485915733a87b8a8fe0333882"
+    source "poppler-26.11.0.tar.xz" size=2059960 sha256="41c32680160addf5a8dd7a830e4869c01e9f6bee1abb91e44fabd1ba9d7828fb" {
+        url "https://poppler.freedesktop.org/poppler-26.11.0.tar.xz"
+    }
+    source "poppler-test-0ef006dca68d2206387eca1d36ae06733812e387.tar.gz" size=5984056 sha256="2e355a9de298e5ced4245258193c126e16ea5cfb0c937aeb276754e9fff249ac" {
+        url "https://gitlab.freedesktop.org/poppler/test/-/archive/0ef006dca68d2206387eca1d36ae06733812e387/test-0ef006dca68d2206387eca1d36ae06733812e387.tar.gz"
+    }
+    script """
+    tar -xf /sources/poppler-26.11.0.tar.xz
+    tar -xf /sources/poppler-test-0ef006dca68d2206387eca1d36ae06733812e387.tar.gz
+    mv test-0ef006dca68d2206387eca1d36ae06733812e387 test
+    cd poppler-26.11.0
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release \\
+        -DTESTDATADIR="$PWD/../test" -DENABLE_UNSTABLE_API_ABI_HEADERS=ON \\
+        -DENABLE_QT5=OFF -DENABLE_QT6=OFF -DENABLE_GTK_DOC=OFF
+    cmake --build build
+    LANG=C.UTF-8 ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/poppler" COPYING COPYING3 README-XPDF
+    """
+}

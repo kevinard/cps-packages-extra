@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "apps/xdg-desktop-portal-gnome" publisher="canopa-extra" summary="GNOME backend for xdg-desktop-portal" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/xdg-desktop-portal-gnome" {
+    require "system/glibc"
+    require "apps/gsettings-desktop-schemas"
+    require "apps/xdg-desktop-portal"
+    require "apps/xdg-desktop-portal-gtk"
+    collect "usr/lib/**"
+    collect "usr/libexec/**"
+    collect "usr/share/**"
+}

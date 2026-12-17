@@ -1,0 +1,75 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1795414527 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "apps/nerd-fonts-symbols-mono"
+        package "build/go"
+        package "devel/python"
+        package "devel/shader-slang"
+        package "devel/simde"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/cairo"
+        package "library/dbus"
+        package "library/fontconfig"
+        package "library/freetype"
+        package "library/harfbuzz"
+        package "library/lcms2"
+        package "library/libpng"
+        package "library/librsync"
+        package "library/libx11"
+        package "library/libxcursor"
+        package "library/libxi"
+        package "library/libxinerama"
+        package "library/libxkbcommon"
+        package "library/libxrandr"
+        package "library/mesa"
+        package "library/openssl"
+        package "library/wayland"
+        package "library/xxhash"
+        package "library/zlib"
+        package "system/ncurses-tools"
+    }
+    version "0.51.1-1" upstream-version="0.51.1"
+    manifest "package.kdl" sha256="335a450c5755750e467bf321c0f2c82feaf7d3eec40575b69ad098aa506e5fb0"
+    manifest "apps-kitty-terminfo.kdl" sha256="4f3906463d3ea7a5906d84b59fccd12d51d3452fb16142905fb2a47b5e2b6456"
+    source "kitty-0.51.1.tar.xz" size=12471416 sha256="d10050949feed8bfa584eb28c2a458996aa6e96d9c6b199f8f03980e37c42312" {
+        url "https://github.com/kovidgoyal/kitty/releases/download/v0.51.1/kitty-0.51.1.tar.xz"
+    }
+    source "kitty-0.51.1-vendor.tar.gz" size=4361737 sha256="8dbeca805ab294ebde07188822255f6940ed3f6a10c0950a1c8f332b624a995e"
+    script """
+    set -euo pipefail
+    tar -xf /sources/kitty-0.51.1.tar.xz
+    cd kitty-0.51.1
+    tar -xf /sources/kitty-0.51.1-vendor.tar.gz
+    export GOTOOLCHAIN=local GOPROXY=off GOFLAGS="-mod=vendor -trimpath" CGO_ENABLED=1
+    export GOCACHE=/build/gocache GOPATH=/build/gopath GOMAXPROCS="$CPS_BUILD_JOBS"
+    export HOME=/build/home XDG_RUNTIME_DIR=/build/runtime
+    install -dm700 "$HOME" "$XDG_RUNTIME_DIR"
+
+    # Keep debug data for CPS and emit a GNU build ID for kitten.
+    sed -i -e "s/ld_flags.append('-s')/ld_flags.append('-linkmode=external')/" \\
+        -e "/ld_flags.append('-w')/d" setup.py
+    font=SymbolsNerdFontMono-Regular.ttf
+    install -Dm644 "/usr/share/fonts/nerd-fonts/$font" "fonts/$font"
+    python3 setup.py linux-package --prefix "$DESTDIR/usr" --update-check-interval=0
+    ln -sfn "../../../share/fonts/nerd-fonts/$font" "$DESTDIR/usr/lib/kitty/fonts/$font"
+
+    kitty="$DESTDIR/usr/bin/kitty"
+    kitten="$DESTDIR/usr/bin/kitten"
+    "$kitty" --version | grep -F '0.51.1'
+    "$kitten" --version | grep -F '0.51.1'
+    # The packaged launcher imports from its private Python directory.
+    cp -a kitty_tests "$DESTDIR/usr/lib/kitty/"
+    "$kitty" +launch "$PWD/test.py" --module parser
+    rm -r "$DESTDIR/usr/lib/kitty/kitty_tests"
+    go test ./tools/cli
+
+    "$kitten" __complete__ setup bash | install -Dm644 /dev/stdin "$DESTDIR/usr/share/bash-completion/completions/kitty"
+    "$kitten" __complete__ setup fish | install -Dm644 /dev/stdin "$DESTDIR/usr/share/fish/vendor_completions.d/kitty.fish"
+    "$kitten" __complete__ setup zsh | install -Dm644 /dev/stdin "$DESTDIR/usr/share/zsh/site-functions/_kitty"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/kitty/LICENSE"
+    (cd vendor && find . -type f '(' -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname 'notice*' -o -iname 'patents*' ')' \\
+        -exec install -Dm644 {} "$DESTDIR/usr/share/licenses/kitty/vendor/{}" ';')
+    """
+}

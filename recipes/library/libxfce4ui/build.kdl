@@ -1,0 +1,41 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libxfce4ui, the Xfce widget library, and xfce4-about.
+build architecture="x86_64" epoch=1755155026 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/glib"
+        package "devel/gettext"
+        package "devel/perl"
+        package "devel/vala"
+        package "library/glib"
+        package "library/gtk3"
+        package "library/libepoxy"
+        package "library/libgudev"
+        package "library/libxfce4util"
+        package "library/xfconf"
+    }
+    version "4.20.2-1" upstream-version="4.20.2"
+    manifest "package.kdl" sha256="0625a9fba15f3607dd59679d2561e7afa350ce8fd70a58c29ae111a85893e472"
+    manifest "libxfce4ui-tools.kdl" sha256="184932daff04edcbebd1b1dd3bd33a6e3243f73616e78722a8ecbd448f3ef01f"
+    source "libxfce4ui-4.20.2.tar.bz2" size=1223663 sha256="5d3d67b1244a10cee0e89b045766c05fe1035f7938f0410ac6a3d8222b5df907" {
+        url "https://archive.xfce.org/src/xfce/libxfce4ui/4.20/libxfce4ui-4.20.2.tar.bz2"
+    }
+    script """
+    tar -xf /sources/libxfce4ui-4.20.2.tar.bz2 -C /build
+    cd /build/libxfce4ui-4.20.2
+    # libgtop (system details in xfce4-about) and glade are not in the tree.
+    ./configure --prefix=/usr --sysconfdir=/etc \\
+        --disable-static --disable-debug \\
+        --disable-x11 --enable-wayland \\
+        --disable-glibtop --disable-gladeui2 \\
+        --enable-introspection=yes --enable-vala=yes
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    for package in libxfce4ui libxfce4ui-tools; do
+        install -Dm644 COPYING "$DESTDIR/usr/share/licenses/$package/COPYING"
+    done
+    """
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/hyprtoolkit" publisher="canopa-extra" summary="Wayland GUI toolkit of the Hyprland projects" license="BSD-3-Clause" homepage="https://github.com/hyprwm/hyprtoolkit" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

@@ -1,0 +1,54 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Waybar, a Wayland bar for wlroots-style compositors and niri.
+build architecture="x86_64" epoch=1793904720 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "build/cmake"
+        package "apps/glib"
+        package "devel/scdoc"
+        package "devel/catch2"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/wayland"
+        package "library/fmt"
+        package "library/spdlog"
+        package "library/jsoncpp"
+        package "library/libsigc2"
+        package "library/glibmm"
+        package "library/gtkmm3"
+        package "library/gtk-layer-shell"
+        package "library/libdbusmenu-gtk3"
+        package "library/libxkbcommon"
+        package "library/libinput"
+        package "library/libevdev"
+        package "library/libnl"
+        package "library/systemd"
+        package "system/systemd"
+        package "library/upower"
+        package "library/pipewire"
+        package "library/pipewire-jack"
+        package "library/wireplumber"
+        package "library/libpulse"
+        package "library/playerctl"
+        package "library/modemmanager"
+    }
+    version "0.16.0-1" upstream-version="0.16.0"
+    manifest "package.kdl" sha256="f7bcaaeb83ad1b4f1f78e7623cb28830a0c86319e5884fc13db4f0a6ee2c115b"
+    source "Waybar-0.16.0.tar.gz" size=618159 sha256="ce74962053002c35e80f569298baebd6887088c80454d0ce9a2c9ca5e21e97c7" {
+        url "https://github.com/Alexays/Waybar/archive/0.16.0/Waybar-0.16.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/Waybar-0.16.0.tar.gz -C /build
+    cd /build/Waybar-0.16.0
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        --sysconfdir=/usr/share --auto-features=enabled -Dcpp_std=c++20 -Dexperimental=true -Dtests=enabled \\
+        -Dcava=disabled -Dmpd=disabled -Dsndio=disabled -Dgps=disabled
+    meson compile -C build
+    # The [netlink] case opens a generic netlink socket, which the sandbox
+    # does not allow (NOTES.md).
+    meson test -C build --print-errorlogs --no-rebuild --suite waybar --test-args '~[netlink]'
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/waybar" LICENSE
+    """
+}

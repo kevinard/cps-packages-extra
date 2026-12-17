@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/qt6-wayland" publisher="canopa-extra" summary="Qt 6 Wayland compositor module" license="LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only" homepage="https://www.qt.io/" {
+    require "system/glibc"
+    // Files only builds against Qt read.
+    collect "usr/lib/qt6/mkspecs/**" facet="devel"
+    collect "usr/lib/qt6/metatypes/**" facet="devel"
+    collect "usr/lib/qt6/modules/**" facet="devel"
+    collect "usr/**"
+}

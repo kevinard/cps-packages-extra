@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/libvterm-tools" publisher="canopa-extra" summary="Abstract VT220/xterm/ECMA-48 terminal emulator library (tools)" license="MIT" homepage="https://www.leonerd.org.uk/code/libvterm/" {
+    require "system/glibc"
+    require "library/libvterm" version="={version}"
+    collect "usr/bin/**"
+}

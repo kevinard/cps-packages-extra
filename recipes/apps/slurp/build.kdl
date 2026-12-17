@@ -1,0 +1,27 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: slurp, select a region in a Wayland compositor.
+build architecture="x86_64" epoch=1702551354 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/wayland"
+        package "devel/scdoc"
+        package "library/cairo"
+        package "library/libxkbcommon"
+    }
+    version "1.5.0-1" upstream-version="1.5.0"
+    manifest "package.kdl" sha256="b8c5ffc9beb76730c43eb6af22e9bcd2d515a45d6ae9cef76881da8a19d2687f"
+    source "slurp-1.5.0.tar.gz" size=18827 sha256="eeb282b2adc8db5614b852596340b69da6f3954cf6cfbdc4392da509c934208a" {
+        url "https://github.com/emersion/slurp/releases/download/v1.5.0/slurp-1.5.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/slurp-1.5.0.tar.gz -C /build
+    cd /build/slurp-1.5.0
+    meson setup build --prefix=/usr --buildtype=release -Dman-pages=enabled
+    meson compile -C build
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/slurp" LICENSE
+    """
+}

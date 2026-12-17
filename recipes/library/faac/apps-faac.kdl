@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/faac" publisher="canopa-extra" summary="AAC audio encoder library and command-line frontend (tools)" license="LGPL-2.1-or-later" homepage="https://github.com/knik0/faac" {
+    require "system/glibc"
+    require "library/faac" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

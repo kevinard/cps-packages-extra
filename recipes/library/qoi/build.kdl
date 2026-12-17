@@ -1,0 +1,19 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: qoi.h, the single-header Quite OK Image format codec.
+build architecture="x86_64" epoch=1746793566 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "0.0.350-1" upstream-version="r350.4461cc3"
+    manifest "package.kdl" sha256="b91b400eec70c07c6b9006eea4628e086f1ceb5f10f2c17af12ca69f5870ad11"
+    source "qoi-4461cc37ef08b24f157a5ab7c3f7d6c9e6caa6c0.tar.gz" size=16238 sha256="b1daf276b81b737de50ab3f49a17f6a0ae6b13ad6af9d38fa1be052a2e5c59c1" {
+        url "https://github.com/phoboslab/qoi/archive/4461cc37ef08b24f157a5ab7c3f7d6c9e6caa6c0.tar.gz"
+    }
+    script """
+    tar -xf /sources/qoi-4461cc37ef08b24f157a5ab7c3f7d6c9e6caa6c0.tar.gz
+    cd qoi-4461cc37ef08b24f157a5ab7c3f7d6c9e6caa6c0
+    install -Dm644 qoi.h "$DESTDIR/usr/include/qoi.h"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/qoi/LICENSE"
+    """
+}

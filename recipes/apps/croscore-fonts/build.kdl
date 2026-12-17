@@ -1,0 +1,62 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Chrome OS core fonts (Arimo, Cousine, Tinos).
+build architecture="x86_64" epoch=1660125792 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/python"
+    }
+    version "20220810-1" upstream-version="20220810"
+    manifest "package.kdl" sha256="d4e85914cb35dd418497fa8e3cfafe0eece2008fde11ef525eb41984aceadce6"
+    source "Arimo-Regular-20220810.ttf" size=315780 sha256="2d48f70ea7d53086a6a77130ca2e44d0a1d8a0f491f9f4b2d792474f6b76cee8" {
+        url "https://raw.githubusercontent.com/notofonts/noto-fonts/2725c70baa8b0176c7577093ba1fc6179aa79478/hinted/ttf/Arimo/Arimo-Regular.ttf"
+    }
+    source "Arimo-Bold-20220810.ttf" size=317144 sha256="2d0f3b54d526cc1dc1fe761eee2f004c383b9091981063c95538c2d7ec58db63" {
+        url "https://raw.githubusercontent.com/notofonts/noto-fonts/2725c70baa8b0176c7577093ba1fc6179aa79478/hinted/ttf/Arimo/Arimo-Bold.ttf"
+    }
+    source "Arimo-Italic-20220810.ttf" size=324764 sha256="b15e13035e73b1abc476e2cfa56550b4cba62be35417b197ee4223cbe4682b63" {
+        url "https://raw.githubusercontent.com/notofonts/noto-fonts/2725c70baa8b0176c7577093ba1fc6179aa79478/hinted/ttf/Arimo/Arimo-Italic.ttf"
+    }
+    source "Arimo-BoldItalic-20220810.ttf" size=324196 sha256="ca10b80fae2e271e09440cb72798a81b94cf7d85978023509e29153a67b628da" {
+        url "https://raw.githubusercontent.com/notofonts/noto-fonts/2725c70baa8b0176c7577093ba1fc6179aa79478/hinted/ttf/Arimo/Arimo-BoldItalic.ttf"
+    }
+    source "Cousine-Regular-20220810.ttf" size=296800 sha256="829e776e4929eb6467838b92c7b700085fac2073801e6b54b224661affb34688" {
+        url "https://raw.githubusercontent.com/notofonts/noto-fonts/2725c70baa8b0176c7577093ba1fc6179aa79478/hinted/ttf/Cousine/Cousine-Regular.ttf"
+    }
+    source "Cousine-Bold-20220810.ttf" size=298032 sha256="1f224341677c5ceaa717417d1cb94efbdb276801b3ab1ccea697eb3a8057b6ac" {
+        url "https://raw.githubusercontent.com/notofonts/noto-fonts/2725c70baa8b0176c7577093ba1fc6179aa79478/hinted/ttf/Cousine/Cousine-Bold.ttf"
+    }
+    source "Cousine-Italic-20220810.ttf" size=306828 sha256="64e8ed603232b28eceebe0d18838a5e62297605203b33720d775ed628cdc222b" {
+        url "https://raw.githubusercontent.com/notofonts/noto-fonts/2725c70baa8b0176c7577093ba1fc6179aa79478/hinted/ttf/Cousine/Cousine-Italic.ttf"
+    }
+    source "Cousine-BoldItalic-20220810.ttf" size=308612 sha256="82755a6d4b12067daabf89eb5bf48d52b9fea4073a59792d331651510a901728" {
+        url "https://raw.githubusercontent.com/notofonts/noto-fonts/2725c70baa8b0176c7577093ba1fc6179aa79478/hinted/ttf/Cousine/Cousine-BoldItalic.ttf"
+    }
+    source "Tinos-Regular-20220810.ttf" size=535480 sha256="cf264a22292950ca1679b2ade07e9e6ecb26c649ab70975d0e113f979efa827a" {
+        url "https://raw.githubusercontent.com/notofonts/noto-fonts/2725c70baa8b0176c7577093ba1fc6179aa79478/hinted/ttf/Tinos/Tinos-Regular.ttf"
+    }
+    source "Tinos-Bold-20220810.ttf" size=570480 sha256="971d6af5fcb3a0c05535a92a635fb63a86ea5eb935639c9b864be33f3bfaba80" {
+        url "https://raw.githubusercontent.com/notofonts/noto-fonts/2725c70baa8b0176c7577093ba1fc6179aa79478/hinted/ttf/Tinos/Tinos-Bold.ttf"
+    }
+    source "Tinos-Italic-20220810.ttf" size=539624 sha256="0f949a3fa0e23cd0ca94a0c4784bd8f9efb99c20070b9f73b5fd592b49c092ad" {
+        url "https://raw.githubusercontent.com/notofonts/noto-fonts/2725c70baa8b0176c7577093ba1fc6179aa79478/hinted/ttf/Tinos/Tinos-Italic.ttf"
+    }
+    source "Tinos-BoldItalic-20220810.ttf" size=552500 sha256="0cd67b90617a03a69a815e758d0649d00f2be48a0cb570615e94e8e5a13aae2e" {
+        url "https://raw.githubusercontent.com/notofonts/noto-fonts/2725c70baa8b0176c7577093ba1fc6179aa79478/hinted/ttf/Tinos/Tinos-BoldItalic.ttf"
+    }
+    source "croscore-LICENSE-20220810" size=4377 sha256="0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb" {
+        url "https://raw.githubusercontent.com/notofonts/noto-fonts/2725c70baa8b0176c7577093ba1fc6179aa79478/LICENSE"
+    }
+    source "set-weight-class.py" size=1105 sha256="f8c5f94639dc01a16e622a378f640951b5650352e04f00faa04dae7f781f465a"
+    script """
+    fonts="$DESTDIR/usr/share/fonts/croscore"
+    install -d "$fonts"
+    for font in /sources/*-20220810.ttf; do
+        name=${font##*/}
+        install -m644 "$font" "$fonts/${name%-20220810.ttf}.ttf"
+    done
+    # Arimo Bold Italic says it is weight 400; Arch fixes it the same way.
+    python3 /sources/set-weight-class.py "$fonts/Arimo-BoldItalic.ttf" 700
+    install -Dm644 /sources/croscore-LICENSE-20220810 "$DESTDIR/usr/share/licenses/croscore-fonts/LICENSE"
+    """
+}

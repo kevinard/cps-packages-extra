@@ -1,0 +1,64 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Weston, the reference Wayland compositor, and libweston.
+build architecture="x86_64" epoch=1777018557 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/mesa"
+        package "apps/xwayland"
+        package "devel/glslang"
+        package "devel/vulkan-headers"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/cairo"
+        package "library/fontconfig"
+        package "library/glib"
+        package "library/gst-plugins-base"
+        package "library/gstreamer"
+        package "library/lcms2"
+        package "library/libdisplay-info"
+        package "library/libdrm"
+        package "library/libevdev"
+        package "library/libinput"
+        package "library/libjpeg"
+        package "library/libpng"
+        package "library/libwebp"
+        package "library/libx11"
+        package "library/libxcb"
+        // xcursor.pc, for the Xwayland module.
+        package "library/libxcursor"
+        package "library/libxkbcommon"
+        package "library/lua"
+        package "library/mesa"
+        package "library/pango"
+        package "library/pipewire"
+        package "library/pixman"
+        package "library/seatd"
+        package "library/systemd"
+        package "library/vulkan-loader"
+        package "library/wayland"
+        package "library/xcb-util-cursor"
+    }
+    version "15.0.1-1" upstream-version="15.0.1"
+    manifest "package.kdl" sha256="3023d0ced1978f093edcadd9d44dc6b6f815ca60ae0d8f9a9a800723bad54b3e"
+    manifest "libweston.kdl" sha256="f55ce0be8705e0662dc5db7d1686d0b3097c0182c1b073a35044aefad2492f2f"
+    source "weston-15.0.1.tar.xz" size=3324344 sha256="551d039bfb0c837ba5a4d027cdb8ee16bded0eedb789821f8025d8a64b791f6d" {
+        url "https://gitlab.freedesktop.org/wayland/weston/-/releases/15.0.1/downloads/weston-15.0.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/weston-15.0.1.tar.xz -C /build
+    cd /build/weston-15.0.1
+    # FreeRDP and neatvnc are not in the tree: no RDP or VNC backends.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Dbackend-rdp=false -Dbackend-vnc=false
+    meson compile -C build
+    # The xwayland test binds an X11 socket in /tmp/.X11-unix, which the
+    # sandbox's fresh /tmp lacks.
+    mkdir -m 1777 /tmp/.X11-unix
+    XDG_RUNTIME_DIR=$(mktemp -d) meson test -C build --print-errorlogs
+    meson install -C build --destdir "$DESTDIR"
+    for package in weston libweston; do
+        install -Dm644 COPYING "$DESTDIR/usr/share/licenses/$package/COPYING"
+    done
+    """
+}

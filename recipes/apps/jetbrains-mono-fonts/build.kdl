@@ -1,0 +1,21 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the JetBrains Mono typeface.
+build architecture="x86_64" epoch=1673709602 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "apps/libarchive-tools"
+    }
+    version "2.304-1" upstream-version="2.304"
+    manifest "package.kdl" sha256="7f5f7170c97a579471ec04674cd54f57120d7367df1dba7754f6e8339610443c"
+    source "JetBrainsMono-2.304.zip" size=5622857 sha256="6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf" {
+        url "https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip"
+    }
+    script """
+    mkdir /build/jetbrains-mono
+    cd /build/jetbrains-mono
+    bsdtar -xf /sources/JetBrainsMono-2.304.zip
+    install -Dm644 -t "$DESTDIR/usr/share/fonts/jetbrains-mono" fonts/ttf/*.ttf
+    install -Dm644 OFL.txt "$DESTDIR/usr/share/licenses/jetbrains-mono-fonts/OFL.txt"
+    """
+}

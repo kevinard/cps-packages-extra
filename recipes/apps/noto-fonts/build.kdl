@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Google Noto fonts (hinted TrueType).
+build architecture="x86_64" epoch=1796008089 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "2026.12.01-1" upstream-version="2026.12.01"
+    manifest "package.kdl" sha256="ff11e6cc98bf64382cd0d22fe40644edac039a4d5dcc3466200a92f53cd199fe"
+    source "noto-fonts-2026.12.01.tar.gz" size=1098908694 sha256="d3b489b0caf5d94c3321946c927ad116275a64a018a82809491f23a2b4c5c43f" {
+        url "https://github.com/notofonts/notofonts.github.io/archive/refs/tags/noto-monthly-release-2026.12.01.tar.gz"
+    }
+    source "46-noto-sans.conf" size=205 sha256="83a8faf6a47954075f97a2d555048e2a6689c38603b2ca00150157bf645f4593"
+    source "46-noto-serif.conf" size=201 sha256="c94368b24506770767d003e5bcba589a8e402e489c240ee52453bf3ac7e9b5fa"
+    source "66-noto-sans.conf" size=203 sha256="52684bebf6447be22618d2a04ff37623ec92f9d8ccf6b6f972e5bcbcfee90d69"
+    source "66-noto-serif.conf" size=199 sha256="4459944b63dc083107280f5d7375c69746bf80a09416a4a4909a100e58e5a33a"
+    script """
+    # The archive is over 1 GB; only the hinted TrueType fonts are needed.
+    tar -xf /sources/noto-fonts-2026.12.01.tar.gz -C /build --wildcards \\
+        'notofonts.github.io-noto-monthly-release-2026.12.01/LICENSE' 'notofonts.github.io-noto-monthly-release-2026.12.01/fonts/*/hinted/ttf/*.tt[fc]'
+    cd /build/notofonts.github.io-noto-monthly-release-2026.12.01
+    fonts="$DESTDIR/usr/share/fonts/noto"
+    install -d "$fonts"
+    # The condensed, semi- and extra- weights are Arch's noto-fonts-extra.
+    find fonts -path 'fonts/*/hinted/ttf/*' -name '*.tt[fc]' \\
+        ! -name '*-Condensed*' ! -name '*-Semi*' ! -name '*-Extra*' \\
+        -exec install -m644 -t "$fonts" {} +
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/noto-fonts/LICENSE"
+    for conf in 46-noto-sans 46-noto-serif 66-noto-sans 66-noto-serif; do
+        install -Dm644 "/sources/$conf.conf" "$DESTDIR/usr/share/fontconfig/conf.avail/$conf.conf"
+        install -d "$DESTDIR/etc/fonts/conf.d"
+        ln -s "/usr/share/fontconfig/conf.avail/$conf.conf" "$DESTDIR/etc/fonts/conf.d/$conf.conf"
+    done
+    """
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/liburing" publisher="canopa-extra" summary="Helpers to set up and use the Linux io_uring interface" license="(GPL-2.0-only WITH Linux-syscall-note OR MIT) AND LGPL-2.1-or-later AND MIT" homepage="https://github.com/axboe/liburing" {
+    collect "usr/**"
+}

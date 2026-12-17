@@ -1,0 +1,59 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libsigc2 2.12.1-1 (BLFS 13.1-systemd,
+// batch graphics-build-support). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libsigc.html#libsigc
+build architecture="x86_64" epoch=1696147393 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/libxslt"
+        package "devel/libxslt-tools"
+    }
+    version "2.12.1-2" upstream-version="2.12.1"
+    manifest "package.kdl" sha256="e77061532908c177481a5851b78dfde2aecf14ccc5000757f1ad32e54d32c1bc"
+    source "libsigc++-2.12.1.tar.xz" size=5041732 sha256="a9dbee323351d109b7aee074a9cb89ca3e7bcf8ad8edef1851f4cf359bd50843" {
+        url "https://download.gnome.org/sources/libsigc++/2.12/libsigc++-2.12.1.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export CTEST_PARALLEL_LEVEL=1 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    cd /sources
+    build=/build/libsigc2
+    mkdir -p "$build"
+    tar -xf /sources/libsigc++-2.12.1.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    sed -i "s/'system',//" meson.build
+    mkdir bld
+    cd bld
+    meson setup --prefix=/usr --buildtype=release ..
+    ninja -j "$CPS_BUILD_JOBS"
+    run_test ninja test
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    for notice in COPYING COPYING.* COPYING-* LICENSE LICENSE.* LICENSE-*;do
+     [[ ! -f "$notice" ]] || install -Dm644 "$notice" "$DESTDIR/usr/share/licenses/libsigc2/${notice##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

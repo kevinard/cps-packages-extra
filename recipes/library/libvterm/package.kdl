@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libvterm" publisher="canopa-extra" summary="Abstract VT220/xterm/ECMA-48 terminal emulator library" license="MIT" homepage="https://www.leonerd.org.uk/code/libvterm/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

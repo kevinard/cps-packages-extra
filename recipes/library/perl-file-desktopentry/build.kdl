@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Perl File::DesktopEntry module.
+build architecture="x86_64" epoch=1768160196 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/perl"
+        package "library/perl-file-basedir"
+        package "library/perl-ipc-system-simple"
+        package "library/perl-uri"
+    }
+    version "0.23-1" upstream-version="0.23"
+    manifest "package.kdl" sha256="39d4a9e03d263409e6375b14229b57906d70171cf0f7fdecb1e333d24a17b367"
+    source "File-DesktopEntry-0.23.tar.gz" size=18251 sha256="63f95798d80b81ea8cea4848f342f26593c60f152dbd04d8981c846f979e6835" {
+        url "https://www.cpan.org/authors/id/M/MI/MICHIELB/File-DesktopEntry-0.23.tar.gz"
+    }
+    script """
+    tar -xf /sources/File-DesktopEntry-0.23.tar.gz
+    cd File-DesktopEntry-0.23
+    # *.3pm manual pages stay distinct from those of Perl's core modules.
+    perl Makefile.PL MAN3EXT=3pm
+    make
+    # The tests read the XDG directories of a fresh home.
+    mkdir -p home/.config
+    HOME="$PWD/home" make test
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" \\( -name perllocal.pod -o -name .packlist \\) -delete
+    install -Dm644 README.md -t "$DESTDIR/usr/share/licenses/perl-file-desktopentry"
+    """
+}

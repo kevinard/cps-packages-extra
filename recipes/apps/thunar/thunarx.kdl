@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/thunarx" publisher="canopa-extra" summary="Extension library for the Thunar file manager" license="LGPL-2.0-or-later" homepage="https://docs.xfce.org/xfce/thunar/start" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/gtk-doc/html/thunarx/**" facet="doc"
+    collect "usr/include/**"
+    collect "usr/lib/libthunarx-3.so*"
+    collect "usr/lib/girepository-1.0/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/licenses/thunarx/**"
+}

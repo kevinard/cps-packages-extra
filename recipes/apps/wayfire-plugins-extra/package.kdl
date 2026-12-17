@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/wayfire-plugins-extra" publisher="canopa-extra" summary="Extra plugins for the Wayfire compositor" license="MIT" homepage="https://github.com/WayfireWM/wayfire-plugins-extra" {
+    collect "usr/**"
+}

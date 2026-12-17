@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/mesa-utils" publisher="canopa-extra" summary="Mesa utilities: glxinfo, eglinfo, es2_info, glxgears, vkgears" license="MIT" homepage="https://gitlab.freedesktop.org/mesa/demos" {
+    require "system/glibc"
+    collect "usr/**"
+}

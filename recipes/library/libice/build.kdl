@@ -1,0 +1,58 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libice 1.1.2-1 (BLFS 13.1-systemd,
+// batch xorg-libraries).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
+build architecture="x86_64" epoch=1734126047 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/util-macros"
+        package "devel/xorg-build-config"
+        package "devel/xorgproto"
+        package "devel/xtrans"
+    }
+    version "1.1.2-2" upstream-version="1.1.2"
+    manifest "package.kdl" sha256="8780e327b12ddcd347c9cb53f567e221d3554a3de0fc01539b7d0710278e7662"
+    source "libICE-1.1.2.tar.xz" size=342900 sha256="974e4ed414225eb3c716985df9709f4da8d22a67a2890066bc6dfc89ad298625" {
+        url "https://xorg.freedesktop.org/archive/individual/lib/libICE-1.1.2.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    source /etc/profile.d/xorg.sh
+    cd /sources
+    build=/build/libice
+    mkdir -p "$build"
+    tar -xf /sources/libICE-1.1.2.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure $XORG_CONFIG --docdir="$XORG_PREFIX/share/doc/libICE-1.1.2"
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libice/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

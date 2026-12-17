@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/cliphist" publisher="canopa-extra" summary="Clipboard history manager for Wayland" license="GPL-3.0-only AND MIT AND BSD-3-Clause" homepage="https://github.com/sentriz/cliphist" {
+    require "system/glibc"
+    // It runs wl-paste and wl-copy (desk group: apps/wl-clipboard).
+    require "apps/wl-clipboard"
+    collect "usr/**"
+}

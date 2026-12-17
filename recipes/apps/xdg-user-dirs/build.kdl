@@ -1,0 +1,63 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/xdg-user-dirs 0.20-1 (BLFS 13.1-systemd,
+// batch glib-consumers).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/xdg-user-dirs.html#xdg-user-dirs
+build architecture="x86_64" epoch=1775675900 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "library/libxslt"
+        package "devel/libxslt-tools"
+    }
+    version "0.20-2" upstream-version="0.20"
+    manifest "package.kdl" sha256="98bc31b8ca7d86a9369107f4194e2ead08de3d246d5fd43f272ac04fd6ca4690"
+    source "xdg-user-dirs-v0.20.tar.gz" size=66822 sha256="988d3f3274cb2b69796ace22ddbb0abfc2c0157fff65258045f055cfba024d6e" {
+        url "https://gitlab.freedesktop.org/xdg/xdg-user-dirs/-/archive/v0.20/xdg-user-dirs-v0.20.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/xdg-user-dirs.html#xdg-user-dirs
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/xdg-user-dirs
+    mkdir -p "$build"
+    tar -xf /sources/xdg-user-dirs-v0.20.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # Build toolchains do not run docbook-xml's xml-catalog trigger, so
+    # point libxml2 at the catalog fragments directly.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -D docs=true
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" ninja -C build install
+    for license in LICENSE LICENSE.* LICENSES LICENCE COPYING COPYING.* Copyright COPYRIGHT README/LICENSE.md README/LICENSE.txt; do
+     [[ -e "$license" ]] || continue
+     if [[ -d "$license" ]]; then
+      install -dm755 "$DESTDIR/usr/share/licenses/xdg-user-dirs"
+      cp -a "$license" "$DESTDIR/usr/share/licenses/xdg-user-dirs/"
+     else
+      install -Dm644 "$license" "$DESTDIR/usr/share/licenses/xdg-user-dirs/${license##*/}"
+     fi
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

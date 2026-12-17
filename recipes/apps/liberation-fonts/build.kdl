@@ -1,0 +1,19 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Liberation fonts.
+build architecture="x86_64" epoch=1633023679 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "2.1.5-1" upstream-version="2.1.5"
+    manifest "package.kdl" sha256="0c9418eddaa8d1a0d9a92c8ccdedf739c5010babd59d48a75242147df402d791"
+    source "liberation-fonts-ttf-2.1.5.tar.gz" size=2385008 sha256="7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0" {
+        url "https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-2.1.5.tar.gz"
+    }
+    script """
+    tar -xf /sources/liberation-fonts-ttf-2.1.5.tar.gz -C /build
+    cd /build/liberation-fonts-ttf-2.1.5
+    install -Dm644 -t "$DESTDIR/usr/share/fonts/liberation" *.ttf
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/liberation-fonts" LICENSE
+    """
+}

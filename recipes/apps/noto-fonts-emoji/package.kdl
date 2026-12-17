@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/noto-fonts-emoji" publisher="canopa-extra" summary="Noto Color Emoji font" license="OFL-1.1" homepage="https://github.com/googlefonts/noto-emoji" {
+    collect "usr/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libdeflate" publisher="canopa-extra" summary="Fast DEFLATE, zlib and gzip compression library" license="MIT" homepage="https://github.com/ebiggers/libdeflate" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

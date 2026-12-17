@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pyotp" publisher="canopa-extra" summary="Python library for generating and verifying one-time passwords" license="MIT" homepage="https://github.com/pyauth/pyotp" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

@@ -1,0 +1,40 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: shtab, shell tab completion for Python argparse programs.
+build architecture="x86_64" epoch=1796322936 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-setuptools-scm"
+        package "library/python-pytest"
+        package "library/python-pytest-timeout"
+        package "system/bash"
+        package "apps/zsh"
+    }
+    version "1.14.1-1" upstream-version="1.14.1"
+    manifest "package.kdl" sha256="86e9b50ec1e88fa38bbea41c240420c8bd839677af3b7e40bc0f5034e54e3568"
+    source "shtab-1.14.1.tar.gz" size=71735 sha256="b05d36b83f4ac8887efae49c722f4feaa5b5529c700c365646ed78975cedd17b" {
+        url "https://files.pythonhosted.org/packages/source/s/shtab/shtab-1.14.1.tar.gz"
+    }
+    source "0001-wait-for-zsh-completion-setup.patch" size=747 sha256="73cf7be8bbf321f2565c8177ce0c10f18fb8f5073fa3b633256b46318b1a51d3"
+    script """
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/shtab-1.14.1.tar.gz -C /build
+    cd /build/shtab-1.14.1
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-wait-for-zsh-completion-setup.patch
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" shtab
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    # -P keeps the source tree in the working directory off sys.path.
+    PYTHONPATH="$DESTDIR$site" python3 -P -c 'import shtab, os, sys; assert shtab.__file__.startswith(os.environ["DESTDIR"]), shtab.__file__' 
+    # Upstream's addopts need pytest-cov; test_click needs click, which
+    # the tree does not package.
+    PYTHONPATH="$DESTDIR$site" python3 -P -m pytest -o addopts= --ignore=tests/test_click.py
+    # shtab's own completions, as Arch generates them.
+    PYTHONPATH="$DESTDIR$site" python3 -m shtab --print-own-completion bash > shtab.bash
+    PYTHONPATH="$DESTDIR$site" python3 -m shtab --print-own-completion zsh > shtab.zsh
+    install -Dm644 shtab.bash "$DESTDIR/usr/share/bash-completion/completions/shtab"
+    install -Dm644 shtab.zsh "$DESTDIR/usr/share/zsh/site-functions/_shtab"
+    install -Dm644 LICENCE "$DESTDIR/usr/share/licenses/python-shtab/LICENCE"
+    """
+}

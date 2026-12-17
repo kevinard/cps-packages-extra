@@ -1,0 +1,6 @@
+# Everything a build produces: the pinned cps binary (when not reused from
+# cps-packages), throwaway keys, downloaded sources, staged recipes, bundles,
+# the local repository, and scratch images. Nothing in here is ever committed.
+/.cache/
+# Python bytecode from running the tools.
+__pycache__/

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-tty-editor" publisher="canopa-extra" summary="Opens a file or text in the user's preferred editor" license="MIT" homepage="https://ttytoolkit.org/" {
+    require "devel/ruby"
+    require "library/ruby-tty-prompt"
+    collect "usr/**"
+}

@@ -1,0 +1,162 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1796080380 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/unzip"
+        package "devel/go"
+        package "devel/gperf"
+        package "devel/nasm"
+        package "devel/ninja"
+        package "devel/nodejs"
+        package "devel/python"
+        package "devel/vulkan-headers"
+        package "devel/wayland-protocols"
+        package "library/alsa-lib"
+        package "library/at-spi2-core"
+        package "library/cairo"
+        package "library/cups"
+        package "library/curl"
+        package "library/dbus"
+        package "library/expat"
+        package "library/fontconfig"
+        package "library/glib"
+        package "library/gtk3"
+        package "library/libcap"
+        package "library/libdrm"
+        package "library/libffi"
+        package "library/libgcrypt"
+        package "library/libpulse"
+        package "library/libva"
+        package "library/libx11"
+        package "library/libxcb"
+        package "library/libxcomposite"
+        package "library/libxcursor"
+        package "library/libxdamage"
+        package "library/libxext"
+        package "library/libxfixes"
+        package "library/libxi"
+        package "library/libxkbcommon"
+        package "library/libxkbfile"
+        package "library/libxpresent"
+        package "library/libxrandr"
+        package "library/libxrender"
+        package "library/libxscrnsaver"
+        package "library/libxshmfence"
+        package "library/libxtst"
+        package "library/mesa"
+        package "library/mitkrb"
+        package "library/nspr"
+        package "library/nss"
+        package "library/pango"
+        package "library/pciutils"
+        package "library/pipewire"
+        package "library/systemd"
+        package "library/wayland"
+    }
+    version "158.0.8127.107-1" upstream-version="158.0.8127.107"
+    manifest "package.kdl" sha256="eb8f87c25ccc99e850ededaa1b246fb7c92b426b4c7a48124ea5b345d2e70b47"
+    source "chromium-158.0.8127.107-lite.tar.xz" size=991016576 sha256="660ab903396da3b8fbcbf3a19cc14843ba50925aeb4a2ec9d7d0885cfa94d6a6" {
+        url "https://commondatastorage.googleapis.com/chromium-browser-official/chromium-158.0.8127.107-lite.tar.xz"
+    }
+    source "chromium-gn-938087829fcbcc8fd87835ee301dd522c7637685.tar.gz" size=1418969 sha256="4c95c37e5a750f8df137a6469422031c3e2e162617c32446a4781152c0f1ce49" {
+        url "https://gn.googlesource.com/gn/+archive/938087829fcbcc8fd87835ee301dd522c7637685.tar.gz"
+    }
+    source "chromium-clang-llvmorg-24-init-14453-ge063be79-1.tar.xz" size=58394648 sha256="0b76afc1a29b0583f7723e966b9b65a22b15d8fdcd38e7c567ae32343c68944d" {
+        url "https://commondatastorage.googleapis.com/chromium-browser-clang/Linux_x64/clang-llvmorg-24-init-14453-ge063be79-1.tar.xz"
+    }
+    source "chromium-rust-toolchain-8a9dd7abdf013ec10cfeaaa3685feba18ef1c90c-1-llvmorg-24-init-14453-ge063be79.tar.xz" size=287328068 sha256="3f62ea86b027923b1fce17ac2ef002d1788b608245003440b46558a8e735b83d" {
+        url "https://commondatastorage.googleapis.com/chromium-browser-clang/Linux_x64/rust-toolchain-8a9dd7abdf013ec10cfeaaa3685feba18ef1c90c-1-llvmorg-24-init-14453-ge063be79.tar.xz"
+    }
+    source "chromium-rust-libclang-8a9dd7abdf013ec10cfeaaa3685feba18ef1c90c-1-llvmorg-24-init-14453-ge063be79.tar.xz" size=23017532 sha256="505dfa0b8c6c7abb332437c83e1ba169595e53aa8eef8f0aa1ea7adce4576835" {
+        url "https://commondatastorage.googleapis.com/chromium-browser-clang/Linux_x64/rust-libclang-8a9dd7abdf013ec10cfeaaa3685feba18ef1c90c-1-llvmorg-24-init-14453-ge063be79.tar.xz"
+    }
+    source "chromium-typescript-linux-amd64-7.0.2.zip" size=10101448 sha256="848c8198d586273d0cd6f21c66d52510c27bdecd03954d9acc5a0c95894a0a71" {
+        url "https://chrome-infra-packages.appspot.com/dl/chromium/third_party/typescript/linux-amd64/+/version:2@7.0.2"
+    }
+    source "chromium-esbuild-linux-amd64-0.28.2.zip" size=9011094 sha256="784005c61a32e54c03514434e95e00816ad293fdaf88bd52f7b3bc916183bd08" {
+        url "https://chrome-infra-packages.appspot.com/dl/infra/3pp/tools/esbuild/linux-amd64/+/version:3@0.28.2.chromium.2"
+    }
+    source "chromium-138-nodejs-version-check.patch" size=1873 sha256="11a96ffa21448ec4c63dd5c8d6795a1998d8e5cd5a689d91aea4d2bdd13fb06e"
+    source "chromium-145-fix-SYS_SECCOMP.patch" size=278 sha256="4fc040a0656a0a524dd8ad090cd129fc5b6cb21adcc66be82080165789e8c13e"
+    source "chromium-153-hermetic-python.patch" size=592 sha256="ebf74154266d0b6d6cc957c413f845052c5fcfce7745befb8821595cdf3f7d49"
+    source "glibc-2.42-baud-rate-fix.patch" size=476 sha256="1c1898f263eaacbc069a8e1a3e732852350350d1dad4cb1a6bba430e3b796cd0"
+    script """
+    mkdir /build/gn
+    tar -xf /sources/chromium-gn-938087829fcbcc8fd87835ee301dd522c7637685.tar.gz -C /build/gn
+    cd /build/gn
+    env -u CFLAGS -u CXXFLAGS -u LDFLAGS CC=gcc CXX=g++ python3 build/gen.py --no-last-commit-position --allow-warnings --out-path=out
+    ninja -C out -j "$CPS_BUILD_JOBS" gn
+
+    tar -xf /sources/chromium-158.0.8127.107-lite.tar.xz -C /build
+    cd /build/chromium-158.0.8127.107
+    for patch in chromium-138-nodejs-version-check chromium-145-fix-SYS_SECCOMP \\
+        chromium-153-hermetic-python glibc-2.42-baud-rate-fix; do
+        patch -p1 -i "/sources/$patch.patch"
+    done
+    clang=third_party/llvm-build/Release+Asserts
+    rust=third_party/rust-toolchain
+    libclang=third_party/llvm-libclang
+    mkdir -p "$clang" "$rust" "$libclang"
+    tar -xf /sources/chromium-clang-llvmorg-24-init-14453-ge063be79-1.tar.xz -C "$clang"
+    tar -xf /sources/chromium-rust-toolchain-8a9dd7abdf013ec10cfeaaa3685feba18ef1c90c-1-llvmorg-24-init-14453-ge063be79.tar.xz -C "$rust"
+    tar -xf /sources/chromium-rust-libclang-8a9dd7abdf013ec10cfeaaa3685feba18ef1c90c-1-llvmorg-24-init-14453-ge063be79.tar.xz -C "$libclang"
+    unzip -oq /sources/chromium-typescript-linux-amd64-7.0.2.zip -d third_party/typescript/linux-amd64/src
+    unzip -oq /sources/chromium-esbuild-linux-amd64-0.28.2.zip esbuild \\
+        -d third_party/devtools-frontend/src/third_party/esbuild
+    chmod +x third_party/typescript/linux-amd64/src/lib/tsc third_party/devtools-frontend/src/third_party/esbuild/esbuild
+    mkdir -p third_party/node/linux/node-linux-x64/bin third_party/dawn/tools/golang/linux-amd64/bin \\
+        third_party/gperf/cipd/bin
+    ln -sfn /usr/bin/node third_party/node/linux/node-linux-x64/bin/node
+    ln -sfn /usr/bin/go third_party/dawn/tools/golang/linux-amd64/bin/go
+    ln -sfn /usr/bin/gperf third_party/gperf/cipd/bin/gperf
+
+    mkdir -p out/Release
+    cat > out/Release/args.gn <<'EOF'
+    is_official_build = true
+    is_component_build = false
+    is_cfi = false
+    use_thin_lto = false
+    chrome_pgo_phase = 0
+    symbol_level = 0
+    use_sysroot = false
+    use_system_libffi = true
+    treat_warnings_as_errors = false
+    fatal_linker_warnings = false
+    disable_fieldtrial_testing_config = true
+    blink_enable_generated_code_formatting = false
+    link_pulseaudio = true
+    rtc_use_pipewire = true
+    use_qt5 = false
+    use_qt6 = false
+    enable_widevine = false
+    EOF
+    /build/gn/out/gn gen out/Release --fail-on-unused-args
+    ninja -C out/Release -j "$CPS_BUILD_JOBS" chrome chrome_sandbox
+
+    install -Dm755 out/Release/chrome "$DESTDIR/usr/lib/chromium/chromium"
+    install -Dm755 out/Release/chrome_sandbox "$DESTDIR/usr/lib/chromium/chrome-sandbox"
+    install -m755 out/Release/chrome_crashpad_handler "$DESTDIR/usr/lib/chromium/"
+    install -m644 -t "$DESTDIR/usr/lib/chromium" out/Release/{chrome_100_percent.pak,chrome_200_percent.pak,icudtl.dat,resources.pak,v8_context_snapshot.bin}
+    cp -a out/Release/{libEGL.so,libGLESv2.so,libvk_swiftshader.so,libvulkan.so.1,vk_swiftshader_icd.json,locales} "$DESTDIR/usr/lib/chromium/"
+    install -d "$DESTDIR/usr/bin"
+    ln -s ../lib/chromium/chromium "$DESTDIR/usr/bin/chromium"
+    install -Dm644 chrome/installer/linux/common/desktop.template "$DESTDIR/usr/share/applications/chromium.desktop"
+    install -Dm644 chrome/app/resources/manpage.1.in "$DESTDIR/usr/share/man/man1/chromium.1"
+    sed -i -e 's/@@MENUNAME/Chromium/g' -e 's/@@PACKAGE/chromium/g' \\
+        -e 's/@@desktop_exec/chromium/g' -e 's/@@desktop_icon/chromium/g' \\
+        -e 's/@@startup_wm_class/chromium/g' -e 's|@@uri_scheme|x-scheme-handler/chromium;|g' \\
+        -e 's/@@extra_desktop_entries//g' \\
+        "$DESTDIR/usr/share/applications/chromium.desktop" "$DESTDIR/usr/share/man/man1/chromium.1"
+    for size in 24 48 64 128 256; do
+        install -Dm644 "chrome/app/theme/chromium/product_logo_$size.png" \\
+            "$DESTDIR/usr/share/icons/hicolor/${size}x${size}/apps/chromium.png"
+    done
+    for size in 16 32; do
+        install -Dm644 "chrome/app/theme/default_100_percent/chromium/product_logo_$size.png" \\
+            "$DESTDIR/usr/share/icons/hicolor/${size}x${size}/apps/chromium.png"
+    done
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/chromium/LICENSE"
+    "$DESTDIR/usr/bin/chromium" --version | grep -F '158.0.8127.107'
+    """
+}

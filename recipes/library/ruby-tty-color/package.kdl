@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-tty-color" publisher="canopa-extra" summary="Detects terminal color capabilities" license="MIT" homepage="https://ttytoolkit.org/" {
+    require "devel/ruby"
+    collect "usr/**"
+}

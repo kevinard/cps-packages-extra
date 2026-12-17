@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/vdpauinfo" publisher="canopa-extra" summary="Print the capabilities of a VDPAU device" license="MIT" homepage="https://gitlab.freedesktop.org/vdpau/vdpauinfo" {
+    require "system/glibc"
+    collect "usr/**"
+}

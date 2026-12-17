@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: I2C/SMBus tools (i2cdetect, i2cget, i2cset...) and libi2c.
+build architecture="x86_64" epoch=1728568725 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "4.4-1" upstream-version="4.4"
+    manifest "package.kdl" sha256="8bc9b5b35e1409c862d945a1ccddff141b839db3c2c132e5383b882f0edf092b"
+    source "i2c-tools-4.4.tar.xz" size=81392 sha256="8b15f0a880ab87280c40cfd7235cfff28134bf14d5646c07518b1ff6642a2473" {
+        url "https://www.kernel.org/pub/software/utils/i2c-tools/i2c-tools-4.4.tar.xz"
+    }
+    source "i2c-tools.sysusers" size=10 sha256="bf5ee4f9876505628c5ce84e84e918c70d66be70b766d62bb138e294608ffbae"
+    source "45-i2c-tools.rules" size=137 sha256="20b1e896ef95d5b2b585a9b5de98992e0d1f0bc3fb2fdf14618c46e6a8c7f511"
+    source "i2c-tools.modules" size=8 sha256="b5a53d747422f8b594e3e9615e238457d696732efce94050cdd72182a8645ef2"
+    script """
+    tar -xf /sources/i2c-tools-4.4.tar.xz
+    cd i2c-tools-4.4
+    make EXTRA=eeprog PREFIX=/usr BUILD_STATIC_LIB=0
+    make EXTRA=eeprog PREFIX=/usr sbindir=/usr/bin BUILD_STATIC_LIB=0 DESTDIR="$DESTDIR" install
+    install -Dm644 /sources/i2c-tools.sysusers "$DESTDIR/usr/lib/sysusers.d/i2c-tools.conf"
+    install -Dm644 /sources/45-i2c-tools.rules -t "$DESTDIR/usr/lib/udev/rules.d"
+    install -Dm644 /sources/i2c-tools.modules "$DESTDIR/usr/lib/modules-load.d/i2c-tools.conf"
+    install -Dm644 COPYING COPYING.LGPL -t "$DESTDIR/usr/share/licenses/i2c-tools"
+    """
+}

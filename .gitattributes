@@ -1,0 +1,5 @@
+# Multiline recipe scripts are pinned byte-for-byte. Retain their embedded
+# whitespace.
+recipes/**/build.kdl whitespace=-blank-at-eol
+# Unified patches require context whitespace and retain upstream formatting.
+recipes/**/*.patch -whitespace

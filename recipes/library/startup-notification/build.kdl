@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the freedesktop startup notification library.
+build architecture="x86_64" epoch=1305556226 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libx11"
+        package "library/libxcb"
+        package "library/xcb-util"
+    }
+    version "0.12-1" upstream-version="0.12"
+    manifest "package.kdl" sha256="bba826fb09356ffbd86dcb0afe53453024441382f5f3d62bc44633c5807a2c14"
+    source "startup-notification-0.12.tar.gz" size=355285 sha256="3c391f7e930c583095045cd2d10eb73a64f085c7fde9d260f2652c7cb3cfbe4a" {
+        url "https://www.freedesktop.org/software/startup-notification/releases/startup-notification-0.12.tar.gz"
+    }
+    script """
+    tar -xf /sources/startup-notification-0.12.tar.gz
+    cd startup-notification-0.12
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/startup-notification/COPYING"
+    """
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/kitty-terminfo" publisher="canopa-extra" summary="Kitty terminal definitions for local and remote hosts" license="GPL-3.0-only" homepage="https://sw.kovidgoyal.net/kitty/" {
+    collect "usr/share/terminfo/**"
+}

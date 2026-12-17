@@ -1,0 +1,34 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Construct, a declarative parser and builder for binary data.
+build architecture="x86_64" epoch=1701247473 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-arrow"
+        package "library/python-cryptography"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+        package "library/python-pytest"
+        package "library/python-pytest-benchmark"
+    }
+    version "2.10.70-1" upstream-version="2.10.70"
+    manifest "package.kdl" sha256="f96b35bed23fcaa9882f5a30a16e1fb67e0539808eed8607361a57ade573daf7"
+    source "construct-v2.10.70.tar.gz" size=1196623 sha256="ea468f7970fe425e2190016875a1f5955d45753d4560e84c5921e8d575b237c2" {
+        url "https://github.com/construct/construct/archive/refs/tags/v2.10.70.tar.gz"
+    }
+    script """
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/construct-v2.10.70.tar.gz -C /build
+    cd /build/construct-2.10.70
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" construct
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    # -P keeps the source tree in the working directory off sys.path.
+    PYTHONPATH="$DESTDIR$site" python3 -P -c 'import construct, os, sys; assert construct.__file__.startswith(os.environ["DESTDIR"]), construct.__file__' 
+    # Keep the functional checks in benchmarks, without timing samples.
+    # These cases need optional libraries that are outside this toolchain.
+    PYTHONPATH="$DESTDIR$site:$PWD" python3 -P -m pytest --benchmark-disable \\
+        -k 'not test_eq_numpy and not test_numpy and not test_class_numpy and not test_overall_ and not test_compiled_example_ and not test_compressedlz4 and not test_pickling_constructs and not test_exportksy'
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/python-construct/LICENSE"
+    """
+}

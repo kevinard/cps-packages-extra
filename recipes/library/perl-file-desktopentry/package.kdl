@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-file-desktopentry" publisher="canopa-extra" summary="Perl File::DesktopEntry module: read and run .desktop files" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/dist/File-DesktopEntry" {
+    require "devel/perl"
+    require "library/perl-file-basedir"
+    require "library/perl-uri"
+    collect "usr/**"
+}

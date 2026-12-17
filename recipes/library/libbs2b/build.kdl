@@ -1,0 +1,27 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libbs2b, the Bauer stereophonic-to-binaural DSP library.
+build architecture="x86_64" epoch=1244139440 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libsndfile"
+    }
+    version "3.1.0-1" upstream-version="3.1.0"
+    manifest "package.kdl" sha256="b51cb767a8cec23140526aaac9b7cf5394181448510be9ecea980fe3f89849d8"
+    manifest "apps-libbs2b-tools.kdl" sha256="eb1b103802a4710bedaa875be20492fe9c3ed32b91f77e0086fbf4b2f5ea10ea"
+    source "libbs2b-3.1.0.tar.lzma" size=489773 sha256="b97164dd98fda4b05722fd68ffed2427b980dfb8316bbbbcfc0cde3ae5238cd5" {
+        url "https://downloads.sourceforge.net/project/bs2b/libbs2b/3.1.0/libbs2b-3.1.0.tar.lzma"
+    }
+    source "0001-format-security.patch" size=664 sha256="3506a3189a381f19c606e7e95f87cde13091ef10b8e7fc7ac76ba98485787b66"
+    script """
+    tar -xf /sources/libbs2b-3.1.0.tar.lzma
+    cd libbs2b-3.1.0
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-format-security.patch
+    ./configure --prefix=/usr --disable-static
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libbs2b/COPYING"
+    """
+}

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/simdutf" publisher="canopa-extra" summary="SIMD Unicode validation and conversion (library)" license="MIT OR Apache-2.0" homepage="https://simdutf.github.io/simdutf/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+}

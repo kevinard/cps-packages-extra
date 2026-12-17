@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/nss-mdns" publisher="canopa-extra" summary="glibc NSS module for host name resolution through mDNS (Avahi)" license="LGPL-2.1-or-later" homepage="https://github.com/avahi/nss-mdns" {
+    require "system/avahi"
+    collect "usr/**"
+}

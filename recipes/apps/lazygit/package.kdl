@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/lazygit" publisher="canopa-extra" summary="Simple terminal UI for git commands" license="MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND Unlicense" homepage="https://github.com/jesseduffield/lazygit" {
+    require "system/glibc"
+    require "devel/git"
+    collect "usr/**"
+}

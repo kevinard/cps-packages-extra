@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Argon2 reference library, for cryptsetup's
+// LUKS2 key derivation.
+build architecture="x86_64" epoch=1558343880 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "20190702-1" upstream-version="20190702"
+    manifest "package.kdl" sha256="ce62ca485d498f13d4af382ba9b40120053b7699e26f1a9c64d611cc8da518d7"
+    manifest "apps-argon2.kdl" sha256="39e210e9ba2ee5a40ac801797c3e08a166bf2b504f6638821e272fe46ba1a4c5"
+    source "argon2-20190702.tar.gz" size=1505307 sha256="daf972a89577f8772602bf2eb38b6a3dd3d922bf5724d45e7f9589b5e830442c" {
+        url "https://github.com/P-H-C/phc-winner-argon2/archive/20190702/argon2-20190702.tar.gz"
+    }
+    script """
+    tar -xf /sources/argon2-20190702.tar.gz
+    cd phc-winner-argon2-20190702
+    # OPTTARGET=none builds portable code instead of -march=native.
+    flags=(ARGON2_VERSION=20190702 OPTTARGET=none LIBRARY_REL=lib PREFIX=/usr)
+    make "${flags[@]}"
+    make "${flags[@]}" test
+    make "${flags[@]}" DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR/usr/lib/libargon2.a"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/argon2/LICENSE"
+    """
+}

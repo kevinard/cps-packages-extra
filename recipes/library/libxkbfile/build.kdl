@@ -1,0 +1,58 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libxkbfile 1.2.0-1 (BLFS 13.1-systemd,
+// batch xorg-libraries).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
+build architecture="x86_64" epoch=1769385400 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/libx11"
+        package "devel/util-macros"
+        package "devel/xorg-build-config"
+        package "devel/xorgproto"
+    }
+    version "1.2.0-2" upstream-version="1.2.0"
+    manifest "package.kdl" sha256="7073c6f247fb4c72986e7bdf0443aa3fe4e21dddd1418ccae34cdae97733bd93"
+    source "libxkbfile-1.2.0.tar.xz" size=57856 sha256="7f71884e5faf56fb0e823f3848599cf9b5a9afce51c90982baeb64f635233ebf" {
+        url "https://xorg.freedesktop.org/archive/individual/lib/libxkbfile-1.2.0.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    source /etc/profile.d/xorg.sh
+    cd /sources
+    build=/build/libxkbfile
+    mkdir -p "$build"
+    tar -xf /sources/libxkbfile-1.2.0.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    meson setup --prefix="$XORG_PREFIX" --buildtype=release build
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    run_test ninja -C build test
+    DESTDIR="$DESTDIR" ninja -C build install
+    cd "$build"
+    for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libxkbfile/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

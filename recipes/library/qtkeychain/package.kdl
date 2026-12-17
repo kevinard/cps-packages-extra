@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/qtkeychain" publisher="canopa-extra" summary="Platform-independent Qt API for storing passwords securely" license="BSD-3-Clause" homepage="https://github.com/frankosterfeld/qtkeychain" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

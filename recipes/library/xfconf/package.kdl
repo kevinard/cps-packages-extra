@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "library/xfconf" publisher="canopa-extra" summary="D-Bus-based configuration storage for Xfce (library and xfconfd)" license="LGPL-2.0-or-later AND GPL-2.0-only" homepage="https://docs.xfce.org/xfce/xfconf/start" {
+    require "system/glibc"
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/vala/**" facet="devel"
+    collect "usr/share/gtk-doc/**" facet="doc"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/dbus-1/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/licenses/xfconf/**"
+}

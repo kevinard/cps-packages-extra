@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/zsh-completions" publisher="canopa-extra" summary="Additional completion definitions for Zsh" license="BSD-3-Clause" homepage="https://github.com/zsh-users/zsh-completions" {
+    require "apps/zsh"
+    collect "usr/**"
+}

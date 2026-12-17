@@ -1,0 +1,42 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: tumbler, the Xfce thumbnail service.
+build architecture="x86_64" epoch=1785346384 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/glib"
+        package "devel/gettext"
+        package "devel/perl"
+        package "library/curl"
+        package "library/ffmpegthumbnailer"
+        package "library/freetype"
+        package "library/gdk-pixbuf"
+        package "library/glib"
+        package "library/libgsf"
+        package "library/libjpeg"
+        package "library/libpng"
+        package "library/libxfce4util"
+    }
+    version "4.20.2-1" upstream-version="4.20.2"
+    manifest "package.kdl" sha256="bcc5bec6c54bdf47bd6994e33ba978b9fdb683b86d984a79d588327e88b4c163"
+    manifest "tumbler.kdl" sha256="2d4d5860dcbda659862956e2e913b9a58d25f05e0619391049417ca7cf3fe7d9"
+    source "tumbler-4.20.2.tar.bz2" size=711370 sha256="aa77fd90a88b83467cd8d2b39d80e4518ba2903d2e4ca50d32d1b96996685015" {
+        url "https://archive.xfce.org/src/xfce/tumbler/4.20/tumbler-4.20.2.tar.bz2"
+    }
+    script """
+    tar -xf /sources/tumbler-4.20.2.tar.bz2 -C /build
+    cd /build/tumbler-4.20.2
+    # The tree's poppler has no GLib binding, and libopenraw and libgepub
+    # are not in it; Arch also leaves the GStreamer thumbnailer out.
+    ./configure --prefix=/usr --sysconfdir=/etc \\
+        --disable-static --disable-debug \\
+        --disable-poppler-thumbnailer --disable-raw-thumbnailer \\
+        --disable-gepub-thumbnailer --disable-gstreamer-thumbnailer
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    for package in tumbler libtumbler; do
+        install -Dm644 COPYING "$DESTDIR/usr/share/licenses/$package/COPYING"
+    done
+    """
+}

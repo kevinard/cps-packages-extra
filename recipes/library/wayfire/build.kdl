@@ -1,0 +1,75 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/wayfire 0.11.0-1 (BLFS 13.1-systemd,
+// batch wayland-compositor-foundation).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/wayfire.html#wayfire
+build architecture="x86_64" epoch=1785140817 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/cairo"
+        package "apps/cairo"
+        package "library/freetype"
+        package "library/glib"
+        package "apps/glib"
+        package "devel/glm"
+        package "library/libdrm"
+        package "library/libevdev"
+        package "apps/libevdev-tools"
+        package "library/libinput"
+        package "apps/libinput-tools"
+        package "library/libjpeg"
+        package "apps/libjpeg-tools"
+        package "library/libpng"
+        package "apps/libpng-tools"
+        package "library/libxcb"
+        package "library/libxkbcommon"
+        package "apps/libxkbcommon-tools"
+        package "library/libxml2"
+        package "devel/libxml2-tools"
+        package "library/mesa"
+        package "apps/mesa"
+        package "devel/nlohmann-json"
+        package "library/pango"
+        package "apps/pango"
+        package "library/pixman"
+        package "library/pkgconf"
+        package "library/systemd"
+        package "system/systemd"
+        package "devel/vulkan-headers"
+        package "library/wayland"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/wlroots"
+        package "apps/xwayland"
+        package "library/yyjson"
+        package "devel/doctest"
+        package "devel/gettext"
+        package "devel/python"
+    }
+    version "0.11.0-2" upstream-version="0.11.0"
+    manifest "package.kdl" sha256="6cc6852f433da1c733e7fc650349f40328b539902cbd85fb7059d5b0b6d47735"
+    manifest "apps-wayfire.kdl" sha256="288ce17977e97434ba1260b58c3d0df692bb7d6ada6f71dcc68c1ec16631b681"
+    source "wayfire-0.11.0.tar.xz" size=1045204 sha256="29dc95468c4f954341c9ecbad889b661eb849bdb96fb47e19c9d6edc8d49640b" {
+        url "https://github.com/WayfireWM/wayfire/releases/download/v0.11.0/wayfire-0.11.0.tar.xz"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/wayfire-0.11.0.tar.xz"
+    cd wayfire-0.11.0
+    # wf-config's locale test needs a locale whose decimal point is a comma.
+    install -d test-locale
+    localedef --no-archive -i fr_FR -f UTF-8 "$PWD/test-locale/fr_FR.UTF-8"
+    meson setup out --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nofallback \\
+        -Duse_system_wlroots=enabled -Duse_system_wfconfig=disabled -Dxwayland=enabled \\
+        -Dtests=enabled -Dwf-config:tests=enabled -Dwf-config:locale_test=true -Dwf-touch:tests=enabled
+    ninja -C out -j "$CPS_BUILD_JOBS"
+    LOCPATH="$PWD/test-locale" meson test -C out --no-rebuild --print-errorlogs
+    DESTDIR="$DESTDIR" meson install -C out --no-rebuild
+    # Static helper archives that only the in-tree plugins link against.
+    rm "$DESTDIR/usr/lib/libwftouch.a" "$DESTDIR"/usr/lib/libwayfire-{move-drag-interface,workspace-wall}.a
+    install -Dm644 wayfire.ini "$DESTDIR/usr/share/wayfire/wayfire.ini"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/wayfire/LICENSE"
+    for sub in wf-config wf-json wf-touch wf-utils; do
+        install -Dm644 "subprojects/$sub/LICENSE" "$DESTDIR/usr/share/licenses/wayfire/LICENSE.$sub"
+    done
+    """
+}

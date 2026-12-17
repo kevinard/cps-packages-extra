@@ -1,0 +1,59 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/pdfio 1.6.4-1 (BLFS 13.1-systemd,
+// batch image-document-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/pdfio.html#pdfio
+build architecture="x86_64" epoch=1780685803 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libpng"
+        package "apps/libpng-tools"
+        package "library/zlib"
+    }
+    version "1.6.4-2" upstream-version="1.6.4"
+    manifest "package.kdl" sha256="b6a2323e98f6dd827ad0749b6372fbc67a3fbf8fb5fa519f9bf7c26b0228cfe4"
+    source "pdfio-1.6.4.tar.gz" size=6806435 sha256="1b5e5e945f4fc214b55d575554c1aec11d7ba91b397cef92ffe877462155af06" {
+        url "https://github.com/michaelrsweet/pdfio/releases/download/v1.6.4/pdfio-1.6.4.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/pdfio.html#pdfio
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/pdfio
+    mkdir -p "$build"
+    tar -xf /sources/pdfio-1.6.4.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static --enable-shared
+    make
+    # The book lists no suite, but make test runs testttf and testpdfio.
+    run_test env LD_LIBRARY_PATH="$build" make test
+    make BUILDROOT="$DESTDIR" install
+    mv "$DESTDIR/usr/share/doc/pdfio" "$DESTDIR/usr/share/doc/pdfio-1.6.4"
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/pdfio/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

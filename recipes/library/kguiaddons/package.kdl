@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/kguiaddons" publisher="canopa-extra" summary="Qt addon library with utilities for graphical user interfaces" license="LGPL-2.0-or-later" homepage="https://invent.kde.org/frameworks/kguiaddons" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/qlogging-categories6/**"
+    collect "usr/share/licenses/**"
+}

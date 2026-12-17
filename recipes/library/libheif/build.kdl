@@ -1,0 +1,48 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libheif, the HEIF and AVIF image library, and the heif-* tools.
+build architecture="x86_64" epoch=1793014551 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/aom"
+        package "apps/aom"
+        package "library/brotli"
+        package "library/dav1d"
+        package "library/libde265"
+        package "library/libjpeg"
+        package "library/libpng"
+        package "library/libwebp"
+        package "library/openjph"
+        package "library/rav1e"
+        package "library/svt-av1"
+        package "library/tiff"
+        package "library/x264"
+        package "library/x265"
+        package "library/zlib"
+    }
+    version "1.23.7-1" upstream-version="1.23.7"
+    manifest "package.kdl" sha256="1649cb263e506fcc4e2942a77ee9269bf98a3b33d0a1b77f31dda9a8359899b4"
+    manifest "apps-libheif-tools.kdl" sha256="beafce7a57bf3231445a639307161e6e298a12d36a5768f3959379efbc68d103"
+    source "libheif-1.23.7.tar.gz" size=2439383 sha256="f7483e818503ea6224c8863e4a56ac02c7089021a98472c811c12aa19faf2475" {
+        url "https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz"
+    }
+    script """
+    tar -xf /sources/libheif-1.23.7.tar.gz
+    cd libheif-1.23.7
+    # Every codec is built into the library rather than as a plugin.
+    codecs=()
+    for codec in LIBDE265 X265 X264 AOM_DECODER AOM_ENCODER DAV1D RAV1E SvtEnc OPENJPH_ENCODER; do
+        codecs+=("-DWITH_$codec=ON" "-DWITH_${codec}_PLUGIN=OFF")
+    done
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        "${codecs[@]}" \\
+        -DWITH_OpenH264_DECODER=OFF -DWITH_FFMPEG_DECODER=OFF \\
+        -DWITH_GDK_PIXBUF=OFF -DWITH_EXAMPLE_HEIF_THUMB=OFF -DWITH_EXAMPLE_HEIF_VIEW=OFF \\
+        -DBUILD_TESTING=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure --no-tests=error -j"$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libheif/COPYING"
+    install -Dm644 examples/COPYING "$DESTDIR/usr/share/licenses/libheif/COPYING.examples"
+    """
+}

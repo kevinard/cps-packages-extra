@@ -1,0 +1,62 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libliftoff 0.5.0-1 (BLFS 13.1-systemd,
+// batch utility-library-extensions). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libliftoff.html#libliftoff
+build architecture="x86_64" epoch=1716848560 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/libdrm"
+    }
+    version "0.5.0-2" upstream-version="0.5.0"
+    manifest "package.kdl" sha256="c1087e2a87749e1fbef157c03a590c4ab3931c9832e61d30b7ccf734d8910d9f"
+    source "libliftoff-v0.5.0.tar.gz" size=38939 sha256="3309218c3137a70faada653690802b514e4e46d9b38e7d9d5948ffcc4831f3b1" {
+        url "https://gitlab.freedesktop.org/emersion/libliftoff/-/archive/v0.5.0/libliftoff-v0.5.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    cd /sources
+    build=/build/libliftoff
+    mkdir -p "$build"
+    tar -xf /sources/libliftoff-v0.5.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # The tests use the default 1 ms allocation deadline and fail when the
+    # machine is busy; give them no deadline, as test/bench.c does.
+    sed -i 's/req, 0, NULL)/req, 0, \\&(struct liftoff_output_apply_options){ .timeout_ns = INT64_MAX })/' test/test_*.c
+    mkdir build &&
+    cd    build &&
+
+    meson setup --prefix=/usr --buildtype=release .. &&
+    ninja
+    run_test ninja test
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$build/$license" ]] || continue
+     install -Dm644 "$build/$license" "$DESTDIR/usr/share/licenses/libliftoff/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,48 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1796078386 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/python"
+        package "library/brotli"
+        package "library/c-ares"
+        package "library/icu"
+        package "library/libuv"
+        package "library/nghttp2"
+        package "library/openssl"
+        package "library/simdutf"
+        package "library/zlib"
+    }
+    version "26.14.0-2" upstream-version="26.14.0"
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="bb6e70f26d34520c4b2a86333335e5177d6a139cde2efd3e78545e8e1dc151e6"
+    manifest "devel-npm.kdl" sha256="582b0c372cb3118d710d4e844a669f7a5da083cc94386f3dbc89f111928947d2"
+    source "node-v26.14.0.tar.xz" size=63487460 sha256="41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622" {
+        url "https://nodejs.org/dist/v26.14.0/node-v26.14.0.tar.xz"
+    }
+    source "0001-ada-shared-simdutf.patch" size=950 sha256="2bdafb974ed4ab998520eafba690d18b0e23b577ad98c879a6cbce80ed0e37b3"
+    script """
+    set -euo pipefail
+    tar -xf /sources/node-v26.14.0.tar.xz
+    cd node-v26.14.0
+    patch -p1 -i /sources/0001-ada-shared-simdutf.patch
+    export CFLAGS="$CFLAGS -fno-lto" CXXFLAGS="$CXXFLAGS -fno-lto" LDFLAGS="$LDFLAGS -fno-lto"
+    ./configure --prefix=/usr --with-intl=system-icu --openssl-use-def-ca-store \\
+        --shared-brotli --shared-cares --shared-libuv --shared-nghttp2 \\
+        --shared-openssl --shared-simdutf --shared-zlib
+    make -j "$CPS_BUILD_JOBS"
+    env -u DESTDIR out/Release/node --test \\
+        test/parallel/test-assert.js test/parallel/test-crypto-hash.js \\
+        test/parallel/test-http-server.js test/parallel/test-icu-env.js \\
+        test/parallel/test-zlib.js
+    printf 'exports.answer = 42;\n' > /tmp/cjs-lexer-check.cjs
+    env -u DESTDIR out/Release/node --input-type=module -e \\
+        'const m = await import("/tmp/cjs-lexer-check.cjs"); if (m.answer !== 42) process.exit(1);'
+    make DESTDIR="$DESTDIR" install
+    PATH="$DESTDIR/usr/bin:$PATH" "$DESTDIR/usr/bin/npm" --version
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/nodejs/LICENSE"
+    install -Dm644 deps/npm/LICENSE "$DESTDIR/usr/share/licenses/npm/LICENSE"
+    """
+}

@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libva-utils, vainfo and the VA-API sample programs.
+build architecture="x86_64" epoch=1783579032 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/libva"
+        package "library/libdrm"
+        package "library/wayland"
+        package "devel/wayland"
+    }
+    version "2.24.0-1" upstream-version="2.24.0"
+    manifest "package.kdl" sha256="bfb9732430f7f463a368873c25e97cb01da7d1de7100c9b4faff1007cfd74b0f"
+    source "libva-utils-2.24.0.tar.gz" size=1281289 sha256="bf959a1ced3cde8176a7ff50ad358ee98e93301ac068581a8b2617c5b83afcb3" {
+        url "https://github.com/intel/libva-utils/archive/2.24.0/libva-utils-2.24.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/libva-utils-2.24.0.tar.gz
+    cd libva-utils-2.24.0
+    meson setup build --prefix=/usr --buildtype=release -Ddrm=true -Dx11=false -Dwayland=true
+    ninja -C build
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libva-utils/COPYING"
+    """
+}

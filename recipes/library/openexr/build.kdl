@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: OpenEXR, the high dynamic range image library, and its exr tools.
+build architecture="x86_64" epoch=1795206439 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/python"
+        package "library/imath"
+        package "library/libdeflate"
+        package "library/openjph"
+        package "library/zstd"
+    }
+    version "3.5.5-1" upstream-version="3.5.5"
+    manifest "package.kdl" sha256="0e609af5196dc63312e94f3af4074b4be3952313ae11e0f63a1ba7344904b3df"
+    manifest "apps-openexr.kdl" sha256="eda7406ca5de578f26acddc87abc30acdc36a5d608568a1d9b8b3eed4e1fcf44"
+    source "openexr-3.5.5.tar.gz" size=26497629 sha256="c31d62f76cec06f738d4521f4062b51977e3cf6fb2644a1d505de3d291d78e2d" {
+        url "https://github.com/AcademySoftwareFoundation/openexr/archive/v3.5.5/openexr-3.5.5.tar.gz"
+    }
+    script """
+    tar -xf /sources/openexr-3.5.5.tar.gz
+    cd openexr-3.5.5
+    # The tests write under a hardcoded /var/tmp, which the sandbox lacks.
+    sed -i 's|"/var/tmp/"|"/tmp/"|' src/test/OpenEXRTest/tmpDir.h src/test/OpenEXRCoreTest/main.cpp
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DOPENEXR_BUILD_PYTHON=OFF -DOPENEXR_BUILD_EXAMPLES=OFF
+    cmake --build build
+    ctest --test-dir build --output-on-failure --no-tests=error -j"$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE.md "$DESTDIR/usr/share/licenses/openexr/LICENSE.md"
+    """
+}

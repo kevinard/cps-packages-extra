@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/hyprgraphics" publisher="canopa-extra" summary="Image and text rendering library of the Hyprland projects" license="BSD-3-Clause" homepage="https://github.com/hyprwm/hyprgraphics" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

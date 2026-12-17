@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-wisper" publisher="canopa-extra" summary="Publish-subscribe for Ruby objects" license="MIT" homepage="https://github.com/krisleech/wisper" {
+    require "devel/ruby"
+    collect "usr/**"
+}

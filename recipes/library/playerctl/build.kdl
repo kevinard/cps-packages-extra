@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: playerctl, an MPRIS media player controller and library.
+build architecture="x86_64" epoch=1632227018 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "library/glib"
+    }
+    version "2.4.1-1" upstream-version="2.4.1"
+    manifest "package.kdl" sha256="c626d3c7c9552b6b1add6e955f54e2583d48b1ef5aab67711993f15ea40988aa"
+    manifest "apps-playerctl.kdl" sha256="5ef3d7ad0e567979dc50fb26ec70bbce6780aca730907b21b70facbb7cbe7788"
+    source "playerctl-2.4.1.tar.gz" size=77371 sha256="75957ad5071956f563542c7557af16a57e40b4a7f66bc9b6373d022ec5eef548" {
+        url "https://github.com/altdesktop/playerctl/archive/refs/tags/v2.4.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/playerctl-2.4.1.tar.gz
+    cd playerctl-2.4.1
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Dgtk-doc=false -Dintrospection=true -Dbash-completions=true -Dzsh-completions=true
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/playerctl/COPYING"
+    """
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/pangomm-2.48" publisher="canopa-extra" summary="C++ bindings for Pango (pangomm-2.48 API)" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/pangomm" {
+    collect "usr/**"
+}

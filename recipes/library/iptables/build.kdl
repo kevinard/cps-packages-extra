@@ -1,0 +1,37 @@
+schema-version 1 kind="build-recipe"
+// iptables with the nftables backend as the default and legacy beside it.
+build architecture="x86_64" epoch=1772581376 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libmnl"
+        package "library/libnftnl"
+    }
+    version "1.8.13-3" upstream-version="1.8.13"
+    manifest "package.kdl" sha256="9b72904b4940b9d6c57b91ff399063d98277f9d42d6274a8cd615775bb73f59f"
+    manifest "system-iptables.kdl" sha256="299ba1bc1577e32fcafd804ca81faf2fc77abee6433f23064a0c11ae0bf01627"
+    source "iptables-1.8.13.tar.xz" size=652632 sha256="1afcd33da9e8f913ace6a2126788162e207e26f5d5e29c6573c0e581ffc58b99" {
+        url "https://www.netfilter.org/projects/iptables/files/iptables-1.8.13.tar.xz"
+    }
+    script """
+    tar -xJf "$CPS_SOURCES/iptables-1.8.13.tar.xz"
+    cd iptables-1.8.13
+    ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc
+    make
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/iptables/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    cd "$DESTDIR/usr/bin"
+    # The nftables backend gets the plain names; the legacy backend keeps
+    # its iptables-legacy names.
+    for tool in iptables ip6tables; do
+        for suffix in '' -save -restore; do
+            test -L "$tool-legacy$suffix"
+            ln -sf xtables-nft-multi "$tool$suffix"
+        done
+    done
+    # iptables-xml exists only in the legacy multi-call binary; upstream
+    # links it by absolute path.
+    ln -sf xtables-legacy-multi iptables-xml
+    """
+}

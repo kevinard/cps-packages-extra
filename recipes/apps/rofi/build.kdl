@@ -1,0 +1,37 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: rofi, an application launcher and dmenu replacement.
+build architecture="x86_64" epoch=1795954396 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "devel/bison"
+        package "devel/flex"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/wayland"
+        package "library/glib"
+        package "library/cairo"
+        package "library/pango"
+        package "library/gdk-pixbuf"
+        package "library/libxkbcommon"
+        package "library/check"
+        package "system/shared-mime-info"
+    }
+    version "2.1.2-1" upstream-version="2.1.2"
+    manifest "package.kdl" sha256="70494c6420bec98f5702d4995b5356b6ee46e417502f9def09a3689eee08f208"
+    source "rofi-2.1.2.tar.xz" size=698984 sha256="c56efd8fa64c20c847d9cfeac6ffbc94190196e7c8b64104b90fe7b57c679555" {
+        url "https://github.com/davatorium/rofi/releases/download/2.1.2/rofi-2.1.2.tar.xz"
+    }
+    script """
+    tar -xf /sources/rofi-2.1.2.tar.xz -C /build
+    cd /build/rofi-2.1.2
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Dwayland=enabled -Dxcb=disabled -Dimdkit=false -Dcheck=enabled
+    meson compile -C build
+    meson test -C build --print-errorlogs
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm755 -t "$DESTDIR/usr/share/doc/rofi/examples" Examples/*.sh
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/rofi" COPYING
+    """
+}

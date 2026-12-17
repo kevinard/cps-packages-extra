@@ -1,0 +1,34 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: ALSA utilities (alsamixer, aplay, alsactl...).
+build architecture="x86_64" epoch=1780303417 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/gettext"
+        package "library/alsa-lib"
+        package "library/fftw"
+        package "library/libsamplerate"
+        package "library/ncurses"
+    }
+    version "1.2.16-1" upstream-version="1.2.16"
+    manifest "package.kdl" sha256="541ed3d980244b85840bdfb149b900a109ea214b63bcf179ac4548b7a4a91608"
+    source "alsa-utils-1.2.16.tar.bz2" size=1667642 sha256="092399d5e8749a1d5e188e393157521cec4b75693b60ebb79bbce728cff2232c" {
+        url "https://www.alsa-project.org/files/pub/utils/alsa-utils-1.2.16.tar.bz2"
+    }
+    source "alsa-utils.conf" size=33 sha256="567e8fa38ff69324f5a5f152b6a67244217aaa05fb6c9faddce9cdfc3c77e03a"
+    script """
+    tar -xf /sources/alsa-utils-1.2.16.tar.bz2
+    cd alsa-utils-1.2.16
+    ./configure --prefix=/usr --sbindir=/usr/bin --disable-alsaconf --disable-xmlto \\
+        --with-udev-rules-dir=/usr/lib/udev/rules.d \\
+        --with-systemdsystemunitdir=/usr/lib/systemd/system \\
+        --with-asound-state-dir=/var/lib/alsa
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    # alsactl keeps its state in /var/lib/alsa, which tmpfiles.d creates.
+    rm -rf "$DESTDIR/var"
+    install -Dm644 /sources/alsa-utils.conf "$DESTDIR/usr/lib/tmpfiles.d/alsa-utils.conf"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/alsa-utils/COPYING"
+    """
+}

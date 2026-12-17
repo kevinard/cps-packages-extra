@@ -1,0 +1,60 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/xcb-util-cursor 0.1.6-1 (BLFS 13.1-systemd,
+// batch xorg-utility-foundation).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xcb-utilities.html#xcb-utilities
+build architecture="x86_64" epoch=1756766686 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libxcb"
+        package "devel/util-macros"
+        package "library/xcb-util-image"
+        package "library/xcb-util-renderutil"
+        package "devel/xorg-build-config"
+        package "devel/m4"
+    }
+    version "0.1.6-2" upstream-version="0.1.6"
+    manifest "package.kdl" sha256="add29b715027674f3f2042994d028141a7b3c18d0345b89b9540cfc599cde5cb"
+    source "xcb-util-cursor-0.1.6.tar.xz" size=273084 sha256="fdeb8bd127873519be5cc70dcd0d3b5d33b667877200f9925a59fdcad8f7a933" {
+        url "https://xorg.freedesktop.org/archive/individual/lib/xcb-util-cursor-0.1.6.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    source /etc/profile.d/xorg.sh
+    cd /sources
+    build=/build/xcb-util-cursor
+    mkdir -p "$build"
+    tar -xf /sources/xcb-util-cursor-0.1.6.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure $XORG_CONFIG
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/xcb-util-cursor/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

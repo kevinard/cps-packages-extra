@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/nano" publisher="canopa-extra" summary="Nano terminal text editor with UTF-8 support" license="GPL-3.0-or-later" homepage="https://www.nano-editor.org/" {
+    require "system/glibc"
+    require "system/bash"
+    collect "usr/**"
+}

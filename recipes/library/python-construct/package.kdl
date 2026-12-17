@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-construct" publisher="canopa-extra" summary="Declarative parser and builder for binary data" license="MIT" homepage="https://construct.readthedocs.io/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

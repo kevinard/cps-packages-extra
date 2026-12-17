@@ -1,0 +1,46 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the GNOME desktop library for GTK 4.
+build architecture="x86_64" epoch=1789416700 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "apps/gsettings-desktop-schemas"
+        package "devel/gettext"
+        package "library/fontconfig"
+        package "library/gdk-pixbuf"
+        package "library/glib"
+        package "library/gtk4"
+        package "library/libseccomp"
+        package "library/libxkbcommon"
+        package "library/systemd"
+        package "system/bubblewrap"
+        package "system/dbus"
+        package "system/iso-codes"
+        package "system/xkeyboard-config"
+    }
+    version "51.0-1" upstream-version="51.0"
+    manifest "package.kdl" sha256="5bec06aa9814cb9e06684eca08343bb1a8ddfcf32e9a227a2a8aabafcd4e7ee6"
+    source "gnome-desktop-51.0.tar.xz" size=804624 sha256="9ebeb9f1769d3c310caeadd921ab34c8f264b92937740518b3bc859a579a6912" {
+        url "https://download.gnome.org/sources/gnome-desktop/51/gnome-desktop-51.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/gnome-desktop-51.0.tar.xz
+    cd gnome-desktop-51.0
+    # Only the GTK 4 libraries: nothing in the tree uses the GTK 3
+    # libgnome-desktop-3. The tarball carries the qrcodegen subproject.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D legacy_library=false \\
+        -D build_gtk4=true \\
+        -D desktop_docs=false \\
+        -D debug_tools=false \\
+        -D systemd=enabled \\
+        -D udev=enabled \\
+        -D qr=enabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    dbus-run-session -- meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gnome-desktop-4/COPYING"
+    install -Dm644 COPYING.LIB "$DESTDIR/usr/share/licenses/gnome-desktop-4/COPYING.LIB"
+    """
+}

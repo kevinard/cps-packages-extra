@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Qt 5 QML and Qt Quick modules.
+build architecture="x86_64" epoch=1764098738 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/python"
+        package "devel/vulkan-headers"
+        package "library/qt5-base"
+    }
+    version "5.15.19-1" upstream-version="5.15.19"
+    manifest "package.kdl" sha256="45713728ae5a2684c1961e908a4982c87276e4115e3fdffd20cd2b7da2f309c1"
+    source "qtdeclarative-everywhere-opensource-src-5.15.19.tar.xz" size=21589728 sha256="71ea562ac01b045f062df8d421120a3a52733b84f2ee3f526db106fabd70720d" {
+        url "https://download.qt.io/archive/qt/5.15/5.15.19/submodules/qtdeclarative-everywhere-opensource-src-5.15.19.tar.xz"
+    }
+    script """
+    tar -xf /sources/qtdeclarative-everywhere-opensource-src-5.15.19.tar.xz
+    cd qtdeclarative-everywhere-src-5.15.19
+    qmake
+    make
+    make INSTALL_ROOT="$DESTDIR" install
+    find "$DESTDIR/usr/lib" -type f -name '*.prl' -exec sed -i -e '/^QMAKE_PRL_BUILD_DIR/d' {} +
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qt5-declarative" LICENSE.*
+    """
+}

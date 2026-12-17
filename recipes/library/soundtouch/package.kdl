@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/soundtouch" publisher="canopa-extra" summary="Audio tempo, pitch and sample-rate processing (library)" license="LGPL-2.1-or-later" homepage="https://www.surina.net/soundtouch/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

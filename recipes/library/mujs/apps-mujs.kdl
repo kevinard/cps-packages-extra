@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/mujs" publisher="canopa-extra" summary="MuJS JavaScript shell and pretty-printer" license="ISC" homepage="https://mujs.com/" {
+    require "system/glibc"
+    collect "usr/bin/**"
+}

@@ -1,0 +1,41 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: KGuiAddons, the KDE Frameworks addons to QtGui.
+build architecture="x86_64" epoch=1794065120 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/extra-cmake-modules"
+        package "devel/qt6-tools"
+        package "library/qt6-base"
+        package "devel/plasma-wayland-protocols"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/libx11"
+        package "library/libxcb"
+        package "library/qt6-declarative"
+        package "library/wayland"
+        // For the tests: a session bus.
+        package "system/dbus"
+    }
+    version "6.32.0-1" upstream-version="6.32.0"
+    manifest "package.kdl" sha256="52553a0f2026ed21d3c4e12ce721137a7e7018b576c74e2e8b8c4f13d211c99e"
+    manifest "apps-kguiaddons.kdl" sha256="66d4b5c1db60c5cc2929df2d8c59e43a50ff78e28ffa31dd23703186d38d4c73"
+    source "kguiaddons-6.32.0.tar.xz" size=97672 sha256="ea1bf879d181e498d1786451234a0e58827f35cfb4c667661412cd551741e81a" {
+        url "https://download.kde.org/stable/frameworks/6.32/kguiaddons-6.32.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/kguiaddons-6.32.0.tar.xz
+    cd kguiaddons-6.32.0
+    # ECM picks lib64 on a distribution it does not recognize.
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DKDE_INSTALL_LIBDIR=lib \\
+        -DBUILD_TESTING=ON \\
+        -DBUILD_PYTHON_BINDINGS=OFF
+    cmake --build build
+    export HOME=$PWD/home XDG_RUNTIME_DIR=$PWD/runtime
+    mkdir -p "$HOME" && install -dm700 "$XDG_RUNTIME_DIR"
+    QT_QPA_PLATFORM=offscreen dbus-run-session -- ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/kguiaddons" LICENSES/*
+    """
+}

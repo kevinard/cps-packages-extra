@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: jbig2dec, the JBIG2 image decoder library and tool.
+build architecture="x86_64" epoch=1694695508 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/python"
+        package "library/libpng"
+    }
+    version "0.20-1" upstream-version="0.20"
+    manifest "package.kdl" sha256="694c8c4688d4a3babd7ce55f9afdb70eaec57d996e669fed44fecee6d29ae38d"
+    manifest "apps-jbig2dec.kdl" sha256="6cd4ad2815312c1ca97b54eb5bf81d2e17601e0424690ea6c0fb607501dff753"
+    source "jbig2dec-0.20.tar.gz" size=497524 sha256="7b63ff6470289547e7a3a0f145cb8ea6c2afffdd65645b7d87d3b7febc96fb3a" {
+        url "https://github.com/ArtifexSoftware/jbig2dec/releases/download/0.20/jbig2dec-0.20.tar.gz"
+    }
+    script """
+    tar -xf /sources/jbig2dec-0.20.tar.gz
+    cd jbig2dec-0.20
+    # The test script asks for "python"; the tree has python3.
+    sed -i '1s/python$/python3/' test_jbig2dec.py
+    ./configure --prefix=/usr --disable-static
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/jbig2dec" LICENSE COPYING
+    """
+}

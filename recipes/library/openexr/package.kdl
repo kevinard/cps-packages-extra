@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/openexr" publisher="canopa-extra" summary="High dynamic range image file format library" license="BSD-3-Clause" homepage="https://www.openexr.com/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

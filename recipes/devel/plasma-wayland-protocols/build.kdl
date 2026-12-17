@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Plasma Wayland protocols, the XML protocol definitions KDE uses.
+build architecture="x86_64" epoch=1790248342 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/extra-cmake-modules"
+        package "devel/wayland"
+        package "library/qt6-base"
+        package "library/wayland"
+    }
+    version "1.23.0-1" upstream-version="1.23.0"
+    manifest "package.kdl" sha256="91ce8811f6cc1eb8eaeb5fd3750d7117cf1cf0bcaf45fda0b080fb344902ef55"
+    source "plasma-wayland-protocols-1.23.0.tar.xz" size=50028 sha256="16c5ad917bde2ed795942dacba76654819ddc6a1566842325ef34e0b553ef138" {
+        url "https://download.kde.org/stable/plasma-wayland-protocols/plasma-wayland-protocols-1.23.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/plasma-wayland-protocols-1.23.0.tar.xz
+    cd plasma-wayland-protocols-1.23.0
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/plasma-wayland-protocols" LICENSES/*
+    """
+}

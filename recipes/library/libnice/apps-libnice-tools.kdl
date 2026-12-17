@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/libnice-tools" publisher="canopa-extra" summary="stunbdc and stund, STUN test client and server from libnice" license="MPL-1.1 OR LGPL-2.1-only" homepage="https://libnice.freedesktop.org/" {
+    require "system/glibc"
+    require "library/libnice" version="={version}"
+    collect "usr/bin/**"
+}

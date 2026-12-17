@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/ruby-addressable, written for this tree.
+build architecture="x86_64" epoch=1730679993 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+        package "library/ruby-rspec"
+    }
+    version "2.0.0-1" upstream-version="2.0.0"
+    manifest "package.kdl" sha256="b922a621f7e6e25a21f24119823f016b4b27d4e4f4519cbc038834702e58a52d"
+    source "rspec-its-2.0.0.gem" size=15360 sha256="a88e8bc38149f2835e93533591ec4f5c829aacbfd41269a2e6f9f5b82f5260df" {
+        url "https://rubygems.org/downloads/rspec-its-2.0.0.gem"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/rspec-its-2.0.0.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    install -Dm644 "$gemdir/gems/rspec-its-2.0.0/LICENSE.txt" "$DESTDIR/usr/share/licenses/ruby-rspec-its/LICENSE.txt"
+    # The specs ship in the gem and run in a copy of it. The Cucumber
+    # features do not run: the tree does not package Cucumber.
+    cp -r "$gemdir/gems/rspec-its-2.0.0" /build/rspec-its
+    cd /build/rspec-its
+    rspec
+    """
+}

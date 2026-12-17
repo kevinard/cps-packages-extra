@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/hyphen" publisher="canopa-extra" summary="Hyphenation and justification library (libhyphen) and the substrings.pl pattern tool" license="GPL-2.0-only OR LGPL-2.1-or-later OR MPL-1.1" homepage="https://github.com/hunspell/hyphen" {
+    require "devel/perl"
+    collect "usr/bin/**"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/hyphen/**"
+}

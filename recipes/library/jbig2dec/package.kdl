@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/jbig2dec" publisher="canopa-extra" summary="JBIG2 image decoder library" license="AGPL-3.0-or-later" homepage="https://jbig2dec.com/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

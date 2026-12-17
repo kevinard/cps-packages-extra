@@ -1,0 +1,88 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1790120804 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/glslang"
+        package "devel/python"
+        package "devel/spirv-headers"
+        package "devel/vulkan-headers"
+        package "library/glslang"
+        package "library/lz4"
+        package "library/spirv-tools"
+    }
+    version "2026.18.2-1" upstream-version="2026.18.2"
+    manifest "package.kdl" sha256="b2145baae4e2ca0cdacc7ac77a2c039a2e978bb3ac33fb79cce0c9812dfed2fe"
+    source "slang-2026.18.2.tar.gz" size=14043238 sha256="78baa79ce7c5d857d6dd2bb9cb1a8da085d8ce424eb1906184d4ba5fdfde0eba" {
+        url "https://github.com/shader-slang/slang/archive/refs/tags/v2026.18.2.tar.gz"
+    }
+    source "slang-cmark-924936d.tar.gz" size=308582 sha256="1c51659bd47c34df1c8976f893adc43ba039a98f6eac4fa95d53d1e08ba6072a" {
+        url "https://codeload.github.com/swiftlang/swift-cmark/tar.gz/924936d0427cb25a61169739a7660230bffa6ea6"
+    }
+    source "slang-fast-float-e0b53ea.tar.gz" size=135632 sha256="f6259a3543e75ae705ec80835d1568622b444d389922dcc314af7250c26e8643" {
+        url "https://codeload.github.com/fastfloat/fast_float/tar.gz/e0b53eaf63c6d00e0725788ef1dbb759aa321d79"
+    }
+    source "slang-lua-3fe7be9.tar.gz" size=463883 sha256="4776526f89abeea61cce41a056577859180dbb2d4cb6c1dad00955872a1007bb" {
+        url "https://codeload.github.com/lua/lua/tar.gz/3fe7be956f23385aa1950dc31e2f25127ccfc0ea"
+    }
+    source "slang-miniz-6ef6c68.tar.gz" size=287133 sha256="d9ef3c09f98b0dba3aa60e520284ed54042b0baa86116312be3f36e26393ae27" {
+        url "https://codeload.github.com/richgel999/miniz/tar.gz/6ef6c68f4fcbb8287aa8edf9c6670804932f41c6"
+    }
+    source "slang-unordered-dense-73f3cbb.tar.gz" size=900659 sha256="16188ed4804a670f6b00637a53e135190668dddc12b10f5233e20b403b9df9e2" {
+        url "https://codeload.github.com/martinus/unordered_dense/tar.gz/73f3cbb237e84d483afafc743f1f14ec53e12314"
+    }
+    script """
+    set -euo pipefail
+    tar -xf /sources/slang-2026.18.2.tar.gz
+    cd slang-2026.18.2
+    unpack_submodule() {
+        mkdir -p "external/$1"
+        tar -xf "/sources/$2" --strip-components=1 -C "external/$1"
+    }
+    unpack_submodule cmark slang-cmark-924936d.tar.gz
+    unpack_submodule fast_float slang-fast-float-e0b53ea.tar.gz
+    unpack_submodule lua slang-lua-3fe7be9.tar.gz
+    unpack_submodule miniz slang-miniz-6ef6c68.tar.gz
+    unpack_submodule unordered_dense slang-unordered-dense-73f3cbb.tar.gz
+
+    # The system LZ4 exports pkg-config metadata.
+    sed -i -e 's/find_package(lz4 REQUIRED)/include(FindPkgConfig)\\npkg_check_modules(lz4 REQUIRED IMPORTED_TARGET GLOBAL liblz4)/' \\
+        -e 's/LZ4::lz4/PkgConfig::lz4/' CMakeLists.txt
+    # Use the targets and include layout exported by the system libraries.
+    sed -i '/find_package(SPIRV-Tools REQUIRED)/a    find_package(SPIRV-Tools-opt REQUIRED)\\n    find_package(SPIRV-Tools-link REQUIRED)' CMakeLists.txt
+    sed -i 's/LINK_WITH_PRIVATE glslang SPIRV /LINK_WITH_PRIVATE glslang glslang::SPIRV /' source/slang-glslang/CMakeLists.txt
+    sed -i 's|"SPIRV/GlslangToSpv.h"|<glslang/SPIRV/GlslangToSpv.h>|' source/slang-glslang/slang-glslang.cpp
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DCMAKE_INSTALL_LIBDIR=lib -DFETCHCONTENT_FULLY_DISCONNECTED=ON \\
+        -DSLANG_VERSION_NUMERIC=2026.18.2 -DSLANG_VERSION_FULL=v2026.18.2 \\
+        -DSLANG_USE_SYSTEM_LZ4=ON -DSLANG_USE_SYSTEM_VULKAN_HEADERS=ON \\
+        -DSLANG_USE_SYSTEM_SPIRV_HEADERS=ON -DSLANG_USE_SYSTEM_SPIRV_TOOLS=ON \\
+        -DSLANG_USE_SYSTEM_GLSLANG=ON -DSLANG_SLANG_LLVM_FLAVOR=DISABLE \\
+        -DSLANG_ENABLE_DXIL=OFF -DSLANG_ENABLE_GFX=OFF -DSLANG_ENABLE_SLANG_RHI=OFF \\
+        -DSLANG_ENABLE_SLANG_GLSLANG=ON -DSLANG_ENABLE_SLANGD=OFF -DSLANG_ENABLE_SLANGI=OFF \\
+        -DSLANG_ENABLE_SLANGRT=OFF -DSLANG_ENABLE_REPLAYER=OFF -DSLANG_ENABLE_SLANG_PROXY=OFF \\
+        -DSLANG_ENABLE_EXAMPLES=OFF -DSLANG_ENABLE_TESTS=OFF -DSLANG_INSTALL_USER_SKILLS=OFF \\
+        -DSLANG_ENABLE_RELEASE_DEBUG_INFO=OFF -DSLANG_ENABLE_SPLIT_DEBUG_INFO=OFF
+    cmake --build build --parallel "$CPS_BUILD_JOBS"
+    cmake --install build
+
+    cat > test.slang <<'EOF'
+    [shader("vertex")]
+    float4 main(float4 position : POSITION) : SV_Position
+    {
+        return position;
+    }
+    EOF
+    export LD_LIBRARY_PATH="$DESTDIR/usr/lib"
+    "$DESTDIR/usr/bin/slangc" test.slang -entry main -target glsl -o test.glsl
+    "$DESTDIR/usr/bin/slangc" test.slang -entry main -target spirv -o test.spv
+    grep -q '^#version' test.glsl
+    test "$(od -An -tx4 -N4 test.spv | tr -d ' ')" = 07230203
+
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/shader-slang/LICENSE"
+    install -Dm644 external/cmark/COPYING "$DESTDIR/usr/share/licenses/shader-slang/cmark-COPYING"
+    install -Dm644 external/fast_float/LICENSE-MIT "$DESTDIR/usr/share/licenses/shader-slang/fast-float-LICENSE"
+    install -Dm644 external/miniz/LICENSE "$DESTDIR/usr/share/licenses/shader-slang/miniz-LICENSE"
+    install -Dm644 external/unordered_dense/LICENSE "$DESTDIR/usr/share/licenses/shader-slang/unordered-dense-LICENSE"
+    """
+}

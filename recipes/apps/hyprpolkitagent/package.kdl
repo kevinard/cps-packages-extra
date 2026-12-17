@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/hyprpolkitagent" publisher="canopa-extra" summary="Polkit authentication agent for Wayland desktops" license="BSD-3-Clause" homepage="https://github.com/hyprwm/hyprpolkitagent" {
+    require "system/glibc"
+    // polkitd, and the polkit-agent-helper-1 that checks the password.
+    require "system/polkit"
+    collect "usr/**"
+}

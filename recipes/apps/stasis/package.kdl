@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/stasis" publisher="canopa-extra" summary="Wayland idle manager" license="GPL-3.0-only AND AGPL-3.0-only AND GPL-3.0-or-later AND MIT AND Apache-2.0 AND MPL-2.0 AND Unicode-3.0 AND Unlicense AND Zlib" homepage="https://github.com/saltnpepper97/stasis" {
+    require "system/glibc"
+    collect "usr/**"
+}

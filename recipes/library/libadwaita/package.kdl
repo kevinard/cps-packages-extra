@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/libadwaita" publisher="canopa-extra" summary="Building blocks for modern adaptive GNOME applications" license="LGPL-2.1-or-later" homepage="https://gnome.pages.gitlab.gnome.org/libadwaita/" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/vala/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+}

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/simple-scan" publisher="canopa-extra" summary="Document Scanner, GNOME's simple scanning application" license="GPL-3.0-or-later" homepage="https://apps.gnome.org/SimpleScan/" {
+    require "system/glibc"
+    collect "usr/**"
+}

@@ -1,0 +1,64 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/certifi 2026.10.19-1 (BLFS 13.1-systemd,
+// batch python-locale-foundation).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-dependencies.html#certifi
+build architecture="x86_64" epoch=1792462300 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+    }
+    version "2026.10.19-3" upstream-version="2026.10.19"
+    manifest "package.kdl" sha256="ca1392686752eac79bc4659addef1bbb9c2b73eca60175c148ff5a6d88737665"
+    source "certifi-2026.10.19.tar.gz" size=137598 sha256="035c1e85572b141bf1c3a3eff0e33a8eb74917522f2559075ff8d2fea780a1ae" {
+        url "https://files.pythonhosted.org/packages/a6/bd/1436c50cc46699de0230fbaacc1d1de7bfec413176099949e9d5112e88f2/certifi-2026.10.19.tar.gz"
+    }
+    source "0001-certifi-2026-10-19-emsign-distrust-1.patch" size=3500 sha256="17b65731f5b44834879e987a05a1194c26cc40cc4b4bcec6f1346e81b97c1ee0"
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    cd /sources
+    build=/build/certifi
+    mkdir -p "$build"
+    tar -xf /sources/certifi-2026.10.19.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-certifi-2026-10-19-emsign-distrust-1.patch
+    printf '%s\\n' '2ef52ad56b4803e264045c915e55c236cbfa045b84b81efefc218a19eb44bd2b  certifi/cacert.pem' | sha256sum -c -
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" certifi
+    for license in LICENSE LICENSE.* LICENSES LICENCE COPYING COPYING.* NOTICE NOTICE.* Copyright COPYRIGHT; do
+     [[ -e "$license" ]] || continue
+     if [[ -d "$license" ]]; then
+      install -dm755 "$DESTDIR/usr/share/licenses/certifi"
+      cp -r --no-preserve=ownership "$license" "$DESTDIR/usr/share/licenses/certifi/"
+     else
+      install -Dm644 "$license" "$DESTDIR/usr/share/licenses/certifi/${license##*/}"
+     fi
+    done
+    # The tests are not in the wheel: run a copy against the built wheel
+    # from outside the source tree, so that they import the installed
+    # bundle.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    mkdir -p "$build/test-home" "$build/tests"
+    cp certifi/tests/test_certify.py "$build/tests/"
+    cd "$build/tests"
+    env HOME="$build/test-home" "$build/testenv/bin/python3" -m pytest test_certify.py
+    cd "$build"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-cffi" publisher="canopa-extra" summary="Foreign function interface for Python calling C code" license="MIT-0" homepage="https://cffi.readthedocs.io/" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-pycparser"
+    collect "usr/**"
+}

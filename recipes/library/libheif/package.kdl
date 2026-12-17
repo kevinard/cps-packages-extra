@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libheif" publisher="canopa-extra" summary="HEIF and AVIF image file format decoder and encoder library" license="LGPL-3.0-or-later" homepage="https://github.com/strukturag/libheif" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

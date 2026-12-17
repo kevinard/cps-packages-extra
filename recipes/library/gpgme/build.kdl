@@ -1,0 +1,62 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/gpgme 2.1.2-1 (BLFS 13.1-systemd,
+// batch security-tools). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/gpgme.html#gpgme
+build architecture="x86_64" epoch=1795108178 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/gnupg2"
+        package "library/libassuan"
+        package "library/libgpg-error"
+        package "apps/libgpg-error-tools"
+        package "devel/texinfo"
+    }
+    version "2.3.1-1" upstream-version="2.3.1"
+    manifest "package.kdl" sha256="c825ee960d71dab5694a3eaaa2d8114ee5dde17b62541c00332f389db07c4b95"
+    manifest "devel-gpgme.kdl" sha256="d76a721532052534202ad70dc2ebce539c5c2df9d89a6dcdbc6378970649fb35"
+    source "gpgme-2.3.1.tar.bz2" size=1427150 sha256="2bf94e0e677e5a8fc31f79dd323f91c5416b36fb851058bc1e8bce39f2642434" {
+        url "https://www.gnupg.org/ftp/gcrypt/gpgme/gpgme-2.3.1.tar.bz2"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/gpgme.html#gpgme
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/gpgme
+    mkdir -p "$build"
+    tar -xf /sources/gpgme-2.3.1.tar.bz2 -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    ../configure --prefix=/usr --disable-static
+    make
+    run_test make -k check
+    make DESTDIR="$DESTDIR" install
+    cd ..
+    for license in LICENSE LICENSES LICENSE.* LICENCE COPYING COPYING.* Copyright COPYRIGHT; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/gpgme/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

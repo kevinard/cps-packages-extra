@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/sound-theme-freedesktop" publisher="canopa-extra" summary="Freedesktop event and channel test sound theme" license="GPL-2.0-only AND GPL-2.0-or-later AND CC-BY-3.0 AND CC-BY-SA-3.0" homepage="https://www.freedesktop.org/wiki/Specifications/sound-theme-spec/" {
+    collect "usr/**"
+}

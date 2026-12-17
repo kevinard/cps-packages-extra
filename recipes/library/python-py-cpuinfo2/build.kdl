@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/python-pytest-benchmark, written for this tree.
+build architecture="x86_64" epoch=1774475380 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hatchling"
+        package "library/python-pytest"
+    }
+    version "10.1.1-1" upstream-version="10.1.1"
+    manifest "package.kdl" sha256="1e8219d0a9f32e4a4e961b8255713d8daf25819be116af6ce960fb283b01fc93"
+    source "py_cpuinfo2-10.1.1.tar.gz" size=100840 sha256="7861133863663f16e06eca63b12904ef100b5760415e92372dac0162799a4771" {
+        url "https://files.pythonhosted.org/packages/dc/97/a8b1ddada14c8280a047c0746f95cb05d94a31b1a331cea22bcdc2b2a82d/py_cpuinfo2-10.1.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/py-cpuinfo2
+    mkdir -p "$build/test-home"
+    tar -xf /sources/py_cpuinfo2-10.1.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" py-cpuinfo2
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/py-cpuinfo2/LICENSE"
+    # The tests run against the built wheel.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    env HOME="$build/test-home" TZ=UTC "$build/testenv/bin/python3" -m pytest tests
+    """
+}

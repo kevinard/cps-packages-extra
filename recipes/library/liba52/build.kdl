@@ -1,0 +1,53 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/liba52 0.8.0-1 (BLFS 13.1-systemd,
+// batch media-codec-extensions). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/liba52.html#liba52
+build architecture="x86_64" epoch=1667640334 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "0.8.0-2" upstream-version="0.8.0"
+    manifest "package.kdl" sha256="cf78e7d766ca83f5fbbf6702810f8cef3d7d7a50f4a8296b9ea44d7b9f8d0fa9"
+    manifest "apps-liba52-tools.kdl" sha256="d0251c6e2d2ad7935c7c60c4c31747199cf7e0409dbd8d3ba05944fe53ed8a89"
+    source "a52dec-0.8.0.tar.gz" size=456192 sha256="03c181ce9c3fe0d2f5130de18dab9bd8bc63c354071515aa56983c74a9cffcc9" {
+        url "https://distfiles.adelielinux.org/source/a52dec/a52dec-0.8.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/liba52
+    mkdir -p "$build"
+    tar -xf /sources/a52dec-0.8.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --mandir=/usr/share/man --enable-shared --disable-static CFLAGS="${CFLAGS:--g -O3} -fPIC"
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    install -m644 liba52/a52_internal.h "$DESTDIR/usr/include/a52dec/"
+    install -Dm644 doc/liba52.txt "$DESTDIR/usr/share/doc/liba52-0.8.0/liba52.txt"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/liba52/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

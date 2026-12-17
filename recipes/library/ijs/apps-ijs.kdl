@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/ijs" publisher="canopa-extra" summary="IJS example client and server" license="MIT" homepage="https://www.openprinting.org/download/ijs/" {
+    require "system/glibc"
+    require "library/ijs" version="={version}"
+    collect "usr/bin/ijs_*_example"
+}

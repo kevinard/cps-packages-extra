@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/jasper" publisher="canopa-extra" summary="JPEG2000 image codec library and tools (tools)" license="JasPer-2.0" homepage="https://jasper-software.github.io/jasper/" {
+    require "system/glibc"
+    require "library/jasper" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

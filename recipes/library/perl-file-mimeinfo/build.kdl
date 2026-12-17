@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Perl File::MimeInfo module.
+build architecture="x86_64" epoch=1779223806 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/perl"
+        package "library/perl-file-basedir"
+        package "library/perl-file-desktopentry"
+        package "library/perl-ipc-system-simple"
+        package "library/perl-uri"
+        package "library/perl-encode-locale"
+        package "system/shared-mime-info"
+    }
+    version "0.37-1" upstream-version="0.37"
+    manifest "package.kdl" sha256="337a8f17c3b8e7e2cbbacafcfe77d030df4c1dfcc57e2b544e54fbae86f606ab"
+    source "File-MimeInfo-0.37.tar.gz" size=37763 sha256="13e5bbfdd36da8af198913a94ab067312947239020906577b6bf938219b2d06b" {
+        url "https://www.cpan.org/authors/id/M/MI/MICHIELB/File-MimeInfo-0.37.tar.gz"
+    }
+    script """
+    tar -xf /sources/File-MimeInfo-0.37.tar.gz
+    cd File-MimeInfo-0.37
+    # *.3pm manual pages stay distinct from those of Perl's core modules.
+    perl Makefile.PL MAN3EXT=3pm
+    make
+    # The tests read the XDG directories of a fresh home.
+    mkdir -p home/.config
+    HOME="$PWD/home" make test
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" \\( -name perllocal.pod -o -name .packlist \\) -delete
+    install -Dm644 README.md -t "$DESTDIR/usr/share/licenses/perl-file-mimeinfo"
+    """
+}

@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libdecor, client-side decorations for Wayland.
+build architecture="x86_64" epoch=1765876909 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/cairo"
+        package "library/dbus"
+        package "library/gtk3"
+        package "library/pango"
+        package "library/wayland"
+    }
+    version "0.2.5-1" upstream-version="0.2.5"
+    manifest "package.kdl" sha256="3df0b62e143c46bdf656a3f6bddbb16cdd75e70811af09350138ba4e7c897eec"
+    manifest "library-libdecor-gtk.kdl" sha256="a343361fe24bc9938f9ed2433c556dde76b14f543c5a8d3163e275026e8dd860"
+    source "libdecor-0.2.5.tar.gz" size=64236 sha256="39c109a9a7eae943ba34d18a282c447d5729f9c486c8bc05ea305e4acd341522" {
+        url "https://gitlab.freedesktop.org/libdecor/libdecor/-/archive/0.2.5/libdecor-0.2.5.tar.gz"
+    }
+    script """
+    tar -xf /sources/libdecor-0.2.5.tar.gz
+    cd libdecor-0.2.5
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D demo=false \\
+        -D dbus=enabled \\
+        -D gtk=enabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/libdecor/LICENSE"
+    """
+}

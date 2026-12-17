@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/gpgme" publisher="canopa-extra" summary="GnuPG Made Easy library and tools (library)" license="LGPL-2.1-or-later AND GPL-2.0-or-later AND MIT" homepage="https://www.gnupg.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/aclocal/**"
+    collect "usr/share/common-lisp/**"
+    collect "usr/share/info/**"
+    collect "usr/share/licenses/**"
+}

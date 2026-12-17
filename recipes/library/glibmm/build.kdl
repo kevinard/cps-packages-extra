@@ -1,0 +1,55 @@
+schema-version 1 kind="build-recipe"
+// Curated from canopa-linux system/glibmm 2.66.10-1 (BLFS 13.1-systemd,
+// batch wayfire-plugins-extra). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/glibmm.html#glibmm
+build architecture="x86_64" epoch=1785542400 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/glib"
+        package "apps/glib"
+        package "apps/glib-networking"
+        package "library/gnutls"
+        package "apps/gnutls"
+        package "library/libsigc2"
+        package "library/pkgconf"
+    }
+    version "2.66.10-2" upstream-version="2.66.10"
+    manifest "package.kdl" sha256="6de8e2e5dd84361ed1ff033a4e1ddf6d77055f3e52a19dc7afb5835305bc1248"
+    source "glibmm-2.66.10.tar.xz" size=9751244 sha256="2b61780203aed98e701d3ea57c8f353e7c8ada9706a79be782f6c5153dd035c0" {
+        url "https://download.gnome.org/sources/glibmm/2.66/glibmm-2.66.10.tar.xz"
+    }
+    script """
+    set -o pipefail
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/glibmm.html#glibmm
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    build=/build/glibmm
+    mkdir -p "$build"
+    tar -xf /sources/glibmm-2.66.10.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    # The TLS client test resolves and connects to www.gnome.org.
+    sed -i "/'giomm_tls_client'/d" tests/meson.build
+    meson setup build --prefix=/usr --buildtype=release
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    run_test ninja -C build test
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/glibmm/COPYING"
+    install -Dm644 COPYING.tools "$DESTDIR/usr/share/licenses/glibmm/COPYING.tools"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

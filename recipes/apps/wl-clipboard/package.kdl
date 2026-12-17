@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/wl-clipboard" publisher="canopa-extra" summary="Command-line copy/paste utilities for Wayland" license="GPL-3.0-or-later" homepage="https://github.com/bugaevc/wl-clipboard" {
+    require "system/glibc"
+    collect "usr/**"
+}

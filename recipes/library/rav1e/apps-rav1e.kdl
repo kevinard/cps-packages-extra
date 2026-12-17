@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/rav1e" publisher="canopa-extra" summary="AV1 encoder command-line tool" license="BSD-2-Clause" homepage="https://github.com/xiph/rav1e" {
+    require "system/glibc"
+    collect "usr/bin/**"
+}

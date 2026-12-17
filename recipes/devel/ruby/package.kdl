@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/ruby" publisher="canopa-extra" summary="Ruby interpreter, standard library and bundled gems" license="Ruby OR BSD-2-Clause" homepage="https://www.ruby-lang.org/" {
+    require "system/glibc"
+    collect "usr/**"
+}

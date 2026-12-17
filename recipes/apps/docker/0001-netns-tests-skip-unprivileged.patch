@@ -1,0 +1,18 @@
+Skip the tests that create a network namespace when not root. Without
+CAP_SYS_ADMIN, SetupTestOSContextEx fails while holding osContextLock and
+every later test in the package hangs on it. Not upstream.
+
+--- a/internal/testutil/netnsutils/context_unix.go
++++ b/internal/testutil/netnsutils/context_unix.go
+@@ -65,6 +65,11 @@
+ //	c := SetupTestOSContext(t)
+ //	defer c.Cleanup(t)
+ func SetupTestOSContextEx(t *testing.T, opts ...func(*OSContext)) *OSContext {
++	// Creating a network namespace needs CAP_SYS_ADMIN: skip rather than
++	// fail while holding osContextLock, which hangs the next test.
++	if unix.Geteuid() != 0 {
++		t.Skip("requires root to create a network namespace")
++	}
+ 	c := OSContext{
+ 		setNsHandles: true,
+ 	}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/tree-sitter-vim" publisher="canopa-extra" summary="Vimscript grammar for tree-sitter" license="MIT" homepage="https://github.com/tree-sitter-grammars/tree-sitter-vim" {
+    collect "usr/**"
+}

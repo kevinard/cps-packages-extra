@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Simple Scan (Document Scanner), GNOME's scanning application.
+build architecture="x86_64" epoch=1775159947 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "devel/gettext"
+        package "devel/vala"
+        package "library/cairo"
+        package "library/libcolord"
+        package "library/gdk-pixbuf"
+        package "library/glib"
+        package "library/gtk4"
+        package "library/libadwaita"
+        package "library/libgusb"
+        package "library/libwebp"
+        package "library/sane"
+        package "library/zlib"
+    }
+    version "50.0-1" upstream-version="50.0"
+    manifest "package.kdl" sha256="c99141bfe0c0ca31caf6d56aa2f173ab46a8011328d0175b27b10090032b828c"
+    source "simple-scan-50.0.tar.xz" size=1233228 sha256="cc32b561ae227182d31a94466632e311723756e3ac90538c3c7e2a2c9aaa4a09" {
+        url "https://download.gnome.org/sources/simple-scan/50/simple-scan-50.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/simple-scan-50.0.tar.xz
+    cd simple-scan-50.0
+    # The Mallard help needs itstool, which the tree does not have, and
+    # Yelp to be read (NOTES.md).
+    sed -i -e "/find_program  *('itstool')/d" -e "/subdir *('help')/d" meson.build
+    meson setup build --prefix=/usr --buildtype=release
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/simple-scan/COPYING"
+    """
+}

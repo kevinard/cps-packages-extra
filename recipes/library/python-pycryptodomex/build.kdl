@@ -1,0 +1,27 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: PyCryptodomex, low-level cryptographic primitives for Python (Cryptodome namespace).
+build architecture="x86_64" epoch=1747493513 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+    }
+    version "3.23.0-1" upstream-version="3.23.0"
+    manifest "package.kdl" sha256="93adbcc292e852df281f337107ab005521242a18b3af68c1bf88ebbb5c817810"
+    source "pycryptodomex-3.23.0.tar.gz" size=4922157 sha256="71909758f010c82bc99b0abf4ea12012c98962fbf0583c2164f8b84533c2e4da" {
+        url "https://files.pythonhosted.org/packages/source/p/pycryptodomex/pycryptodomex-3.23.0.tar.gz"
+    }
+    script """
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/pycryptodomex-3.23.0.tar.gz -C /build
+    cd /build/pycryptodomex-3.23.0
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pycryptodomex
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+    PYTHONPATH="$DESTDIR$site" python3 -c 'import Cryptodome, os, sys; assert Cryptodome.__file__.startswith(os.environ["DESTDIR"]), Cryptodome.__file__' 
+    # The self test is upstream's suite; it ships inside the package.
+    (cd / && PYTHONPATH="$DESTDIR$site" python3 -m Cryptodome.SelfTest)
+    install -Dm644 LICENSE.rst "$DESTDIR/usr/share/licenses/python-pycryptodomex/LICENSE.rst"
+    """
+}

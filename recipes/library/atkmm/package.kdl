@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/atkmm" publisher="canopa-extra" summary="C++ bindings for ATK (atkmm-1.6 API)" license="LGPL-2.1-or-later" homepage="https://gitlab.gnome.org/GNOME/atkmm" {
+    collect "usr/**"
+}

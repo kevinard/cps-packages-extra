@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/librist-tools" publisher="canopa-extra" summary="RIST tools: ristsender, ristreceiver, rist2rist, ristsrppasswd" license="BSD-2-Clause" homepage="https://code.videolan.org/rist/librist" {
+    require "system/glibc"
+    require "library/librist" version="={version}"
+    collect "usr/bin/**"
+}

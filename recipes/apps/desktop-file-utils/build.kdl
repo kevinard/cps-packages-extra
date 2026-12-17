@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/desktop-file-utils 0.28-1 (BLFS 13.1-systemd,
+// batch documentation-glib). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/desktop-file-utils.html#desktop-file-utils
+build architecture="x86_64" epoch=1794168621 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/glib"
+        package "apps/glib"
+    }
+    version "0.29-1" upstream-version="0.29"
+    manifest "package.kdl" sha256="b8794053f65aa53fa6b8d816c582998a61886fa4ec38922f310843da11b9ce03"
+    source "desktop-file-utils-0.29.tar.xz" size=85296 sha256="661f225be4c667abc4962f075717db4252b63c84480f6d37b26050d029da8fa0" {
+        url "https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-utils-0.29.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/desktop-file-utils.html#desktop-file-utils
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/desktop-file-utils
+    mkdir -p "$build"
+    tar -xf /sources/desktop-file-utils-0.29.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    run_test ninja -C build test
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -dm755 "$DESTDIR/usr/share/applications"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/desktop-file-utils/COPYING"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

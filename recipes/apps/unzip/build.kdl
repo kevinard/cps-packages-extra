@@ -1,0 +1,71 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: UnZip, the Info-ZIP extraction tools, with the fixes Arch applies.
+build architecture="x86_64" epoch=1240192822 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/bzip2"
+    }
+    version "6.0-1" upstream-version="6.0"
+    manifest "package.kdl" sha256="961b2281ee678841f0db26529d762abce5a4c9d0dc03578a5ff6930270b735c9"
+    source "unzip60.tar.gz" size=1376845 sha256="036d96991646d0449ed0aa952e4fbe21b476ce994abc276e49d30e686708bd37" {
+        url "https://downloads.sourceforge.net/infozip/unzip60.tar.gz"
+    }
+    source "0001-exec-shield.patch" size=635 sha256="f56ede72a4c2af2866e77e0b7214722d839125d76dae28815ae6bb82d08fc1c3"
+    source "0002-close.patch" size=6763 sha256="58a7a68889fae8be2084fb749aad9268e2312498509031c88f8ab93be358afb8"
+    source "0003-attribs-overflow.patch" size=867 sha256="a562e41257d86e91a919107c4d84b1e6d3d9cbaf2e7700a04170a69e2cecfe74"
+    source "0004-symlink.patch" size=776 sha256="5b43d6077e70986df9a6155b98e515b33963c0e73b89a13756c9904ecd73b622"
+    source "0005-format-secure.patch" size=4682 sha256="36f471d2a122bdcf333d6dd4fb6368f6bec9b83c2bbfd071eb872fb99d5d7b1c"
+    source "0006-valgrind.patch" size=1424 sha256="408d77411a49d478b53be0a93d489387bada0d67d0c61271f3feab61cea4659d"
+    source "0007-x-option.patch" size=1590 sha256="6f80a13c1f3600b0aea4932dc083f611fbb8d716b4c5cb8d260a29b6342d3dc9"
+    source "0008-overflow.patch" size=1320 sha256="4d422171361258ad1f4365022f02b0b9fb7b280ec9d5b7b6a3f468a37fecf323"
+    source "CVE-2014-8139.patch" size=3684 sha256="ee693ebcc9dcb40f3c1807a64ebcfd78d3d5a561feb8eb11111b7a66be24f483"
+    source "CVE-2014-8140.patch" size=1631 sha256="db88c2db61082d6b28f976403be8798c00f9549b1e31efcba0da84ee7ad4ed5c"
+    source "CVE-2014-8141.patch" size=5422 sha256="afb3ccd80df7df06c38593b5d9c55fbfba33c5b3dc32eeeacaa415fd1d113d94"
+    source "0012-overflow-long-fsize.patch" size=1813 sha256="52896e9c7f055f26d2616ef0fc50ea7469a633d1c34edaa820dc078d5dc0eea1"
+    source "0013-heap-overflow-infloop.patch" size=2536 sha256="d90736dde9a7c4e5976330e3f928cc29873b99539f7ae72849a1510c8fb560c9"
+    source "0014-alt-iconv-utf8.patch" size=14664 sha256="708e7110589a3b0578a56e480bab265fa8f0f45a492e6a77f5b3e2ca28a1aa66"
+    source "0015-alt-iconv-utf8-print.patch" size=12905 sha256="934a3c31cc1b0dada76e94f6d3a11bddb48a952edf4f5c8c07fad9bcfad148d8"
+    source "CVE-2016-9844.patch" size=1341 sha256="48a84fd0f8c938e8da50ad25d5d56655f3d9bef2b4f63d522accd2a8d21ee07f"
+    source "0017-timestamp.patch" size=2077 sha256="243c43901e3af5c3d2d4f387aa0d170076f7ed087191998b804951eb2f226dab"
+    source "CVE-2018-1000035.patch" size=1759 sha256="97b494b4e80b19c3256e6adc152d82c70851178008775f8fb3e819a43546342b"
+    source "CVE-2018-18384.patch" size=2025 sha256="d245ebd06d6c9ff7c94f67cb4bba1e165a5ad249589cf5cd4ba0fe5abe7b4bc5"
+    source "0020-covscan-unterminated-string.patch" size=4857 sha256="10d54222c42fee0521a37327eece159134cc0ef85ee98758a6fa63f51b767a31"
+    source "0021-zipbomb-part1.patch" size=1016 sha256="b7523bc4ece31248b787567f935aa4c550facd262d5c57e62c53795130727874"
+    source "0022-zipbomb-part2.patch" size=12033 sha256="0720c7af0317a00fc8ed12f37c7e28c2b8a8843cb5d097b71c54c830234daa81"
+    source "0023-zipbomb-part3.patch" size=4790 sha256="6b50208874f241125aca18217f6adde8a7ca1285a08e5b25a4a9063cc1896cb4"
+    source "0024-zipbomb-manpage.patch" size=789 sha256="b5560078ae67247a331579d9124ecded27ae7ae634d780f2e5f25236cf18f23b"
+    source "0025-zipbomb-part4.patch" size=687 sha256="e86ba1433c4f6a01d51709b8c1974223175df426dd60b9510b8ec4e15337aef9"
+    source "0026-zipbomb-part5.patch" size=727 sha256="2ea290082d3a404e878d99a5e0cab111ac304ae8d793b4d46a8eeb8597ebec4c"
+    source "0027-zipbomb-part6.patch" size=3167 sha256="09a57d8ece4c5c763a41130bbd94790c1ebc2805fa539b44caa9c515161d6d13"
+    source "0028-zipbomb-part7.patch" size=9453 sha256="77b491f60037d435e2f7455b39938d953542a53c053f46051d824a9b73088453"
+    source "0029-zipbomb-switch.patch" size=5541 sha256="b645682115a3062d5409c007772f32a4a60b87a790566843d9a1ef46613cc0dd"
+    source "CVE-2021-4217.patch" size=913 sha256="06b4e8c69782dbbc25644fa80419b54c41f14b5ee67ae97f3e0843e18e07128b"
+    source "CVE-2022-0529.patch" size=6879 sha256="f591d9412de6729404c3a7f103cc7ea977132ce16c6083caf8d3aea42d1d866c"
+    script """
+    tar -xf /sources/unzip60.tar.gz
+    cd unzip60
+    # The patches are Fedora's and Arch's, in Arch's order (NOTES.md).
+    for p in \\
+        0001-exec-shield.patch 0002-close.patch 0003-attribs-overflow.patch 0004-symlink.patch \\
+        0005-format-secure.patch 0006-valgrind.patch 0007-x-option.patch 0008-overflow.patch \\
+        CVE-2014-8139.patch CVE-2014-8140.patch CVE-2014-8141.patch \\
+        0012-overflow-long-fsize.patch 0013-heap-overflow-infloop.patch 0014-alt-iconv-utf8.patch \\
+        0015-alt-iconv-utf8-print.patch CVE-2016-9844.patch 0017-timestamp.patch \\
+        CVE-2018-1000035.patch CVE-2018-18384.patch 0020-covscan-unterminated-string.patch \\
+        0021-zipbomb-part1.patch 0022-zipbomb-part2.patch 0023-zipbomb-part3.patch \\
+        0024-zipbomb-manpage.patch 0025-zipbomb-part4.patch 0026-zipbomb-part5.patch \\
+        0027-zipbomb-part6.patch 0028-zipbomb-part7.patch 0029-zipbomb-switch.patch \\
+        CVE-2021-4217.patch CVE-2022-0529.patch
+    do
+        patch --batch --forward --fuzz=0 -p1 -i "/sources/$p"
+    done
+    sed -i '/MANDIR =/s#)/#)/share/#' unix/Makefile
+    defines='-DACORN_FTYPE_NFS -DWILD_STOP_AT_DIR -DLARGE_FILE_SUPPORT -DUNICODE_SUPPORT -DUNICODE_WCHAR -DUTF8_MAYBE_NATIVE -DNO_LCHMOD -DDATE_FORMAT=DF_YMD -DUSE_BZIP2 -DNOMEMCPY -DNO_WORKING_ISPRINT'
+    make -f unix/Makefile prefix=/usr D_USE_BZ2=-DUSE_BZIP2 L_BZ2=-lbz2 \\
+        LF2="${LDFLAGS:-}" CF="${CFLAGS:-} ${CPPFLAGS:-} -O2 -I. $defines -std=gnu17" unzips
+    make -f unix/Makefile check
+    make -f unix/Makefile prefix="$DESTDIR/usr" install
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/unzip"
+    """
+}

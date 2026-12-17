@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: WildMIDI, a software MIDI synthesizer library and player.
+build architecture="x86_64" epoch=1784880624 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/alsa-lib"
+    }
+    version "0.5.0-1" upstream-version="0.5.0"
+    manifest "package.kdl" sha256="a2c036b0b1520a2a2a45e1339e85f4d2b5224da138256b5ee74e2e624530df05"
+    manifest "apps-wildmidi.kdl" sha256="100c9f85441bc90361600186e673d35c64f36a106a0b956d4b00da27dae28d43"
+    source "wildmidi-0.5.0.tar.gz" size=297802 sha256="84a0d75fa2ea818995a57a7ccbfdda8c1042a39f388d5561b767a2c275b1b1eb" {
+        url "https://github.com/Mindwerks/wildmidi/releases/download/wildmidi-0.5.0/wildmidi-0.5.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/wildmidi-0.5.0.tar.gz
+    cd wildmidi-0.5.0
+    cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DWANT_ALSA=ON -DWANT_OSS=OFF
+    cmake --build build -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" cmake --install build
+    # Arch also installs the mixed-case name that some users look up.
+    ln -s wildmidi.pc "$DESTDIR/usr/lib/pkgconfig/WildMIDI.pc"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/wildmidi" COPYING docs/license/*
+    """
+}

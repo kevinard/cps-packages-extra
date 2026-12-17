@@ -1,0 +1,70 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/nlohmann-json 3.12.0-1 (BLFS 13.1-systemd,
+// batch numeric-device-runtime). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/nlohmann-json.html#nlohmann-json
+build architecture="x86_64" epoch=1744360948 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/git"
+    }
+    version "3.12.0-2" upstream-version="3.12.0"
+    manifest "package.kdl" sha256="6b792a9df133b392604c1fb13a79b22733596ba21a1af497db711b9d3a83f746"
+    source "json-3.12.0.tar.gz" size=9678593 sha256="4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187" {
+        url "https://github.com/nlohmann/json/archive/v3.12.0/json-3.12.0.tar.gz"
+    }
+    source "json-test-data-a1375cea09d2.tar.gz" size=115036099 sha256="f3cdfcc5d58f9e44d8dedbe287bac64410318f8843d1b330ff075838749d1c86" {
+        url "https://github.com/nlohmann/json_test_data/archive/a1375cea09d27cc1c4cadb8d00470375b421ac37/json-test-data-a1375cea09d2.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/nlohmann-json.html#nlohmann-json
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/nlohmann-json
+    mkdir -p "$build"
+    tar -xf /sources/json-3.12.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    private=/build/blfs-private/nlohmann-json-test-data
+    test ! -e "$private"
+    mkdir -p "$private"
+    tar -xf /sources/json-test-data-a1375cea09d2.tar.gz -C "$private" --strip-components=1
+    # Four original CMake integration tests clone the local source as a Git repo.
+    # Supply only private Git fixture metadata; all release source files stay intact.
+    export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+    git init -q -b blfs-test-source
+    git add -f .
+    GIT_AUTHOR_DATE=2026-11-17T00:00:00Z GIT_COMMITTER_DATE=2026-11-17T00:00:00Z git -c user.name='Canopa source test fixture' -c user.email=builder@example.invalid -c commit.gpgsign=false commit -q -m 'Exact locked release source for local FetchContent tests'
+    cmake -S . -B build -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D JSON_TestDataDirectory="$private"
+    ninja -j "$CPS_BUILD_JOBS" -C build
+    run_test env CTEST_OUTPUT_ON_FAILURE=1 ninja -j "$CPS_BUILD_JOBS" -C build test
+    DESTDIR="$DESTDIR" ninja -j "$CPS_BUILD_JOBS" -C build install
+    install -Dm644 "LICENSE.MIT" "$DESTDIR/usr/share/licenses/nlohmann-json/LICENSE.MIT"
+    install -Dm644 "LICENSES/Apache-2.0.txt" "$DESTDIR/usr/share/licenses/nlohmann-json/LICENSES/Apache-2.0.txt"
+    install -Dm644 "LICENSES/BSD-3-Clause.txt" "$DESTDIR/usr/share/licenses/nlohmann-json/LICENSES/BSD-3-Clause.txt"
+    install -Dm644 "LICENSES/GPL-3.0-only.txt" "$DESTDIR/usr/share/licenses/nlohmann-json/LICENSES/GPL-3.0-only.txt"
+    install -Dm644 "LICENSES/MIT.txt" "$DESTDIR/usr/share/licenses/nlohmann-json/LICENSES/MIT.txt"
+    install -Dm644 "docs/mkdocs/docs/home/license.md" "$DESTDIR/usr/share/licenses/nlohmann-json/docs/mkdocs/docs/home/license.md"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "system/spice-vdagent" publisher="canopa-extra" summary="SPICE guest agent: clipboard sharing and display resizing in SPICE virtual machines" license="GPL-3.0-or-later" homepage="https://www.spice-space.org/" {
+    require "system/glibc"
+    require "system/dbus"
+    file "usr/lib/tmpfiles.d/spice-vdagentd.conf" mode="0644"
+    tmpfiles "spice-vdagentd.conf"
+    collect "etc/xdg/autostart/**" preserve=#true
+    collect "usr/**"
+}

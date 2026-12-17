@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/python-configargparse" publisher="canopa-extra" summary="Drop-in replacement for argparse with config files and environment variables" license="MIT" homepage="https://github.com/bw2/ConfigArgParse" {
+    require "devel/python"
+    collect "usr/**"
+}

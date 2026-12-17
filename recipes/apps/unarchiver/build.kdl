@@ -1,0 +1,45 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1696970662 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/llvm"
+        package "library/bzip2"
+        package "library/gnustep-base"
+        package "library/icu"
+        package "library/libobjc2"
+        package "library/wavpack"
+        package "library/zlib"
+    }
+    version "1.10.8-1" upstream-version="1.10.8"
+    manifest "package.kdl" sha256="ccaea33b64a975d3b2f87d4ae7773dc5013fead41801b6b37a75ff1fe3db3d67"
+    source "XADMaster-1.10.8.tar.gz" size=2072715 sha256="652953d7988b3c33f4f52b61c357afd1a7c2fc170e5e6e2219f4432b0c4cd39f" {
+        url "https://codeload.github.com/MacPaw/XADMaster/tar.gz/refs/tags/v1.10.8"
+    }
+    source "UniversalDetector-1.1.tar.gz" size=196274 sha256="8e8532111d0163628eb828a60d67b53133afad3f710b1967e69d3b8eee28a811" {
+        url "https://codeload.github.com/MacPaw/universal-detector/tar.gz/refs/tags/1.1"
+    }
+    script """
+    tar -xf /sources/XADMaster-1.10.8.tar.gz -C /build
+    tar -xf /sources/UniversalDetector-1.1.tar.gz -C /build
+    ln -s universal-detector-1.1 /build/UniversalDetector
+    cd /build/XADMaster-1.10.8
+    make -f Makefile.linux CC=clang CXX=clang++ OBJCC=clang OBJCFLAGS=-fobjc-runtime=gnustep-2.0
+
+    mkdir test-input
+    printf '%s\\n' 'Canopa archive test' > test-input/hello.txt
+    tar -czf fixture.tar.gz -C test-input hello.txt
+    ./lsar fixture.tar.gz | grep -Fx hello.txt
+    ./unar -quiet -output-directory test-output fixture.tar.gz
+    cmp test-input/hello.txt test-output/hello.txt
+
+    install -Dm755 unar "$DESTDIR/usr/bin/unar"
+    install -Dm755 lsar "$DESTDIR/usr/bin/lsar"
+    for tool in lsar unar; do
+        install -Dm644 "Extra/$tool.1" "$DESTDIR/usr/share/man/man1/$tool.1"
+        install -Dm644 "Extra/$tool.bash_completion" "$DESTDIR/usr/share/bash-completion/completions/$tool"
+    done
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/unarchiver/LICENSE"
+    install -m644 /build/UniversalDetector/LICENSE "$DESTDIR/usr/share/licenses/unarchiver/UniversalDetector"
+    """
+}

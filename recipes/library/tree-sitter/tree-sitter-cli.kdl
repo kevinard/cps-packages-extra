@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "apps/tree-sitter-cli" publisher="canopa-extra" summary="CLI for developing, testing and using tree-sitter parsers" license="MIT AND Apache-2.0 AND ISC AND LGPL-3.0-or-later AND Unicode-3.0 AND Zlib" homepage="https://tree-sitter.github.io/" {
+    require "system/glibc"
+    collect "usr/bin/**"
+    collect "usr/share/bash-completion/**"
+    collect "usr/share/elvish/**"
+    collect "usr/share/fish/**"
+    collect "usr/share/nushell/**"
+    collect "usr/share/zsh/**"
+    collect "usr/share/licenses/tree-sitter-cli/**"
+}

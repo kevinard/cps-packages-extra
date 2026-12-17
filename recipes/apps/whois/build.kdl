@@ -1,0 +1,53 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/whois 5.6.6-1 (BLFS 13.1-systemd,
+// batch system-network-utilities).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/whois.html#whois
+build architecture="x86_64" epoch=1771206419 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/gettext"
+        package "library/libidn"
+        package "apps/libidn-tools"
+        package "library/libidn2"
+        package "apps/libidn2-tools"
+        package "library/libxcrypt"
+    }
+    version "5.6.6-2" upstream-version="5.6.6"
+    manifest "package.kdl" sha256="afb64cd3405cfa3fe2a1dea2b455fc9941746f85eb51e1094a04c04c26397f5d"
+    source "whois-5.6.6.tar.gz" size=110330 sha256="43d3b3cc64c75e8bd10aee6feff3906e9488ed335076d206e70f3b25bf644969" {
+        url "https://github.com/rfc1036/whois/archive/v5.6.6/whois-5.6.6.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/whois
+    mkdir -p "$build"
+    tar -xf /sources/whois-5.6.6.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    make
+    make prefix=/usr DESTDIR="$DESTDIR" install-whois
+    make prefix=/usr DESTDIR="$DESTDIR" install-mkpasswd
+    make prefix=/usr DESTDIR="$DESTDIR" install-pos
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/whois/COPYING"
+    install -Dm644 debian/copyright "$DESTDIR/usr/share/licenses/whois/debian/copyright"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

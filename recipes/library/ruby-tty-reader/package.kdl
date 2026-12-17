@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-tty-reader" publisher="canopa-extra" summary="Reads keyboard input with line editing and key events" license="MIT" homepage="https://ttytoolkit.org/" {
+    require "devel/ruby"
+    require "library/ruby-tty-cursor"
+    require "library/ruby-tty-screen"
+    require "library/ruby-wisper"
+    collect "usr/**"
+}

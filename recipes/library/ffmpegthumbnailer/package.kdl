@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/ffmpegthumbnailer" publisher="canopa-extra" summary="FFmpeg thumbnail generation library" license="GPL-2.0-or-later" homepage="https://github.com/dirkvdb/ffmpegthumbnailer" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

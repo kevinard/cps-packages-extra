@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libxtst" publisher="canopa-extra" summary="Xorg libxtst library collection member" license="MIT-open-group AND HPND-sell-variant AND X11 AND HPND-doc AND HPND-doc-sell" homepage="https://www.x.org/" {
+    require "devel/xorgproto"
+    collect "usr/**"
+}

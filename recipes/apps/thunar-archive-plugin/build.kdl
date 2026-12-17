@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: thunar-archive-plugin, archive actions in Thunar's context menu.
+build architecture="x86_64" epoch=1747750895 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "library/glib"
+        package "library/gtk3"
+        package "library/libxfce4util"
+        package "library/thunarx"
+    }
+    version "0.6.0-1" upstream-version="0.6.0"
+    manifest "package.kdl" sha256="1ee44e1466852686a94a18cdd947a873d63ff82085638a4e6625236a89a9ed00"
+    source "thunar-archive-plugin-0.6.0.tar.xz" size=51560 sha256="692708cd047c7a552f2f85fe2ee32f19c7d5be5bf695d0288e8cadf50289db06" {
+        url "https://archive.xfce.org/src/thunar-plugins/thunar-archive-plugin/0.6/thunar-archive-plugin-0.6.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/thunar-archive-plugin-0.6.0.tar.xz -C /build
+    cd /build/thunar-archive-plugin-0.6.0
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
+    meson compile -C build
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/thunar-archive-plugin/COPYING"
+    """
+}

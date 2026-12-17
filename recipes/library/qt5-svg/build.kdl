@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Qt 5 SVG module.
+build architecture="x86_64" epoch=1764098735 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/qt5-base"
+        package "library/zlib"
+        package "apps/dejavu-fonts"
+    }
+    version "5.15.19-1" upstream-version="5.15.19"
+    manifest "package.kdl" sha256="71abd42ff9e6dd3b12be021aeeebce84ecee37ca286b1fcd8709d7bf27377b8d"
+    source "qtsvg-everywhere-opensource-src-5.15.19.tar.xz" size=1867700 sha256="cabc95fc12fa84c92e95f08660742a0ce297e6db3deadbefbe7fbec4769b8c13" {
+        url "https://download.qt.io/archive/qt/5.15/5.15.19/submodules/qtsvg-everywhere-opensource-src-5.15.19.tar.xz"
+    }
+    script """
+    tar -xf /sources/qtsvg-everywhere-opensource-src-5.15.19.tar.xz
+    cd qtsvg-everywhere-src-5.15.19
+    qmake
+    make
+    # The module's own tests, offscreen (the cmake ones need an installed Qt).
+    for test in qicon_svg qsvgdevice qsvggenerator qsvgplugin qsvgrenderer; do
+        (cd tests/auto/$test && qmake && make && QT_QPA_PLATFORM=offscreen make check)
+    done
+    make INSTALL_ROOT="$DESTDIR" install
+    find "$DESTDIR/usr/lib" -type f -name '*.prl' -exec sed -i -e '/^QMAKE_PRL_BUILD_DIR/d' {} +
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qt5-svg" LICENSE.*
+    """
+}

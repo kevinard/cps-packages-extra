@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "library/libidn" publisher="canopa-extra" summary="Internationalized domain name library (library)" license="LGPL-2.1-or-later AND GPL-3.0-or-later" homepage="https://www.gnu.org/software/libidn/" {
+    dir "usr/share/doc/libidn-1.44/cyclo" mode="0755"
+    dir "usr/share/doc/libidn-1.44/java" mode="0755"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/emacs/**"
+    collect "usr/share/info/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/man/man3/**"
+}

@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/exo" publisher="canopa-extra" summary="Application library for the Xfce desktop environment" license="LGPL-2.1-or-later" homepage="https://docs.xfce.org/xfce/exo/start" {
+    collect "usr/share/gtk-doc/**" facet="doc"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/pixmaps/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/licenses/exo/**"
+}

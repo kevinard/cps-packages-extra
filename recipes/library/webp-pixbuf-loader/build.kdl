@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the WebP loader module for GdkPixbuf.
+build architecture="x86_64" epoch=1707919800 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/gdk-pixbuf"
+        package "library/gdk-pixbuf"
+        package "library/glib"
+        package "library/libwebp"
+        package "system/shared-mime-info"
+    }
+    version "0.2.7-1" upstream-version="0.2.7"
+    manifest "package.kdl" sha256="ed5a1aa1ab95ff0f6c891362eacedfb08c39b18c2fec75de6442a88858214c4b"
+    source "webp-pixbuf-loader-0.2.7.tar.gz" size=9137358 sha256="61ce5e8e036043f9d0e78c1596a621788e879c52aedf72ab5e78a8c44849411a" {
+        url "https://github.com/aruiz/webp-pixbuf-loader/archive/0.2.7/webp-pixbuf-loader-0.2.7.tar.gz"
+    }
+    script """
+    tar -xf /sources/webp-pixbuf-loader-0.2.7.tar.gz
+    cd webp-pixbuf-loader-0.2.7
+    # apps/gdk-pixbuf's trigger rebuilds loaders.cache on installed systems.
+    meson setup build --prefix=/usr --buildtype=release -D update_cache=false
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    # GdkPixbuf picks a loader by MIME type; the tests need a private
+    # shared-mime-info database, since toolchains run no triggers.
+    mkdir -p xdg/mime
+    cp -r /usr/share/mime/packages xdg/mime/
+    update-mime-database xdg/mime
+    XDG_DATA_DIRS="$PWD/xdg:/usr/share" meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 LICENSE.LGPL-2 "$DESTDIR/usr/share/licenses/webp-pixbuf-loader/LICENSE.LGPL-2"
+    """
+}

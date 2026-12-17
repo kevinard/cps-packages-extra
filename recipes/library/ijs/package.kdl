@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/ijs" publisher="canopa-extra" summary="IJS raster page image transport library" license="MIT" homepage="https://www.openprinting.org/download/ijs/" {
+    collect "usr/bin/ijs-config" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/man/**"
+    collect "usr/share/licenses/**"
+}

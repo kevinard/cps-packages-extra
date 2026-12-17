@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/sdbus-cpp" publisher="canopa-extra" summary="High-level C++ D-Bus library built on sd-bus" license="LGPL-2.1-only WITH LGPL-exception" homepage="https://github.com/Kistler-Group/sdbus-cpp" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/licenses/**"
+}

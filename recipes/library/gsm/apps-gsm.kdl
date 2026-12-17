@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/gsm" publisher="canopa-extra" summary="GSM 06.10 speech compression tools: toast, untoast, tcat" license="TU-Berlin-2.0" homepage="https://www.quut.com/gsm/" {
+    require "system/glibc"
+    require "library/gsm" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

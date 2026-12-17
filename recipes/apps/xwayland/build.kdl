@@ -1,0 +1,103 @@
+schema-version 1 kind="build-recipe"
+// Curated from canopa-linux system/xwayland 24.1.13-1 (BLFS 13.1-systemd,
+// batch xwayland-original).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/xwayland.html#xwayland
+build architecture="x86_64" epoch=1794322482 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/git"
+        package "library/python-jinja2"
+        package "library/libdrm"
+        package "library/libepoxy"
+        package "library/libevdev"
+        package "apps/libevdev-tools"
+        package "library/libgcrypt"
+        package "apps/libgcrypt-tools"
+        package "library/libinput"
+        package "apps/libinput-tools"
+        package "library/libpng"
+        package "apps/libpng-tools"
+        package "library/libtirpc"
+        package "library/libx11"
+        package "library/libxau"
+        package "library/libxcb"
+        package "library/libxcvt"
+        package "apps/libxcvt-tools"
+        package "library/libxdmcp"
+        package "library/libxext"
+        package "library/libxfont2"
+        package "library/libxkbcommon"
+        package "apps/libxkbcommon-tools"
+        package "library/libxshmfence"
+        package "library/libxtst"
+        package "library/python-mako"
+        package "library/python-markupsafe"
+        package "library/mesa"
+        package "apps/mesa"
+        package "library/nettle"
+        package "apps/nettle"
+        package "library/pixman"
+        package "library/pkgconf"
+        package "devel/util-macros"
+        package "library/wayland"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "apps/xkbcomp"
+        package "system/xkeyboard-config"
+        package "devel/xorg-build-config"
+        package "devel/xorgproto"
+        package "devel/xtrans"
+    }
+    version "24.1.15-2" upstream-version="24.1.15"
+    manifest "package.kdl" sha256="61afdf1c91a175489066cfaa36790d35675df47c7b63f18ca1148d97b11bea8a"
+    source "xwayland-24.1.15.tar.xz" size=1307812 sha256="7311b4bcda22cfc19cb99680eb1c35cfc1ea885981310639f0429fe2948c122e" {
+        url "https://xorg.freedesktop.org/archive/individual/xserver/xwayland-24.1.15.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    as_builder() { "$@"; }
+    run_test() { "$@"; }
+    # system/xwayland 24.1.15-1; original book sources and upstream Meson tests.
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 MAKEFLAGS=-j2
+    ulimit -c 0
+    source /etc/profile.d/xorg.sh
+    test "$XORG_PREFIX" = /usr
+    cd /sources
+    build=/build/xwayland
+    mkdir -p "$build"
+    tar -xf /sources/xwayland-24.1.15.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    as_builder mkdir build
+    cd build
+    as_builder meson setup .. --prefix=/usr --buildtype=release -D xkb_output_dir=/var/lib/xkb
+    as_builder ninja -j "$CPS_BUILD_JOBS"
+    # Without the xts and piglit frameworks, the X protocol suites skip.
+    run_test ninja test
+    DESTDIR="$DESTDIR" ninja install
+    # The default install also emits a registry used only with X_REGISTRY_REQUEST.
+    grep -qx '#undef X_REGISTRY_REQUEST' include/dix-config.h
+    rm -f "$DESTDIR/usr/lib/xorg/protocol.txt"
+    rmdir --ignore-fail-on-non-empty "$DESTDIR/usr/lib/xorg"
+    cd "$build"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/xwayland/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

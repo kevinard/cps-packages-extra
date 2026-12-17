@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/vorbis-tools" publisher="canopa-extra" summary="Vorbis encoding, decoding, comments and file playback tools" license="GPL-2.0-or-later" homepage="https://xiph.org/vorbis/" {
+    require "system/glibc"
+    collect "usr/**"
+}

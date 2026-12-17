@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/papirus-icon-theme" publisher="canopa-extra" summary="Papirus icon themes" license="GPL-3.0-only" homepage="https://github.com/PapirusDevelopmentTeam/papirus-icon-theme" {
+    require "apps/hicolor-icon-theme"
+    collect "usr/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/openjph" publisher="canopa-extra" summary="HTJ2K command-line tools: ojph_compress and ojph_expand" license="BSD-2-Clause" homepage="https://github.com/aous72/OpenJPH" {
+    require "system/glibc"
+    require "library/openjph" version="={version}"
+    collect "usr/bin/**"
+}

@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libvdpau, the VDPAU wrapper library that loads a driver.
+build architecture="x86_64" epoch=1646630003 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/libx11"
+        package "library/libxext"
+        package "devel/xorgproto"
+    }
+    version "1.5-1" upstream-version="1.5"
+    manifest "package.kdl" sha256="46499a14d08fd67b95e68b9ca721795991b54c3776cbb46c0873508327763081"
+    source "libvdpau-1.5.tar.bz2" size=143279 sha256="a5d50a42b8c288febc07151ab643ac8de06a18446965c7241f89b4e810821913" {
+        url "https://gitlab.freedesktop.org/vdpau/libvdpau/-/archive/1.5/libvdpau-1.5.tar.bz2"
+    }
+    script """
+    tar -xf /sources/libvdpau-1.5.tar.bz2
+    cd libvdpau-1.5
+    meson setup build --prefix=/usr --buildtype=release -Ddocumentation=false
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    # The only settings in vdpau_wrapper.cfg are quirks for libflashplayer;
+    # without the file the wrapper uses its defaults.
+    rm -r "$DESTDIR/etc"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libvdpau/COPYING"
+    """
+}

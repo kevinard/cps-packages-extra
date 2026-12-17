@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/glm" publisher="canopa-extra" summary="OpenGL mathematics headers" license="MIT" homepage="https://github.com/g-truc/glm" {
+    collect "usr/**"
+}

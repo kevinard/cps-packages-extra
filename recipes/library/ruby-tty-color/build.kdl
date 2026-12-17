@@ -1,0 +1,36 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/tidy-html5's regression tests, written for this tree.
+build architecture="x86_64" epoch=1604770484 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+        package "library/ruby-rspec"
+    }
+    version "0.6.0-2" upstream-version="0.6.0"
+    manifest "package.kdl" sha256="e2fa3e0c3f569913c9522c0577767a9c201cc00db6272334c27a0b1238a7f4de"
+    source "tty-color-0.6.0.gem" size=9728 sha256="6f9c37ca3a4e2367fb2e6d09722762647d6f455c111f05b59f35730eeb24332a" {
+        url "https://rubygems.org/downloads/tty-color-0.6.0.gem"
+    }
+    source "tty-color-0.6.0.tar.gz" size=12298 sha256="28390c10cf2e2ebe7a0ea360ef3f3eea833d455ca0afdc880a8d7a258dd728df" {
+        url "https://github.com/piotrmurach/tty-color/archive/refs/tags/v0.6.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/tty-color-0.6.0.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    install -Dm644 "$DESTDIR"/usr/lib/ruby/gems/*/gems/tty-color-0.6.0/LICENSE.txt "$DESTDIR/usr/share/licenses/ruby-tty-color/LICENSE.txt"
+
+    # The specs are not in the gem: they run from the tag's tree, whose lib/
+    # must be what was installed.
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    build=/build/ruby-tty-color
+    mkdir -p "$build"
+    tar -xf /sources/tty-color-0.6.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    diff -r lib "$gemdir/gems/tty-color-0.6.0/lib"
+    rspec
+    """
+}

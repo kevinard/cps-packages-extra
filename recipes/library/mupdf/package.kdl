@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/mupdf" publisher="canopa-extra" summary="MuPDF library for rendering PDF, XPS, EPUB and other documents" license="AGPL-3.0-or-later" homepage="https://mupdf.com/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

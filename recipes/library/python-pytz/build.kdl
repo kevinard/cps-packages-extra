@@ -1,0 +1,59 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/pytz 2026.2-1 (BLFS 13.1-systemd,
+// batch python-locale-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/python-dependencies.html#pytz
+build architecture="x86_64" epoch=1777858509 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-pytest"
+    }
+    version "2026.2-2" upstream-version="2026.2"
+    manifest "package.kdl" sha256="7cb1dd004004e0788e54f0597e9746c4e1ff6053f3aeb33e6db7e0f91bb25e08"
+    source "pytz-2026.2.tar.gz" size=320861 sha256="0e60b47b29f21574376f218fe21abc009894a2321ea16c6754f3cad6eb7cdd6a" {
+        url "https://files.pythonhosted.org/packages/source/p/pytz/pytz-2026.2.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    cd /sources
+    build=/build/pytz
+    mkdir -p "$build"
+    tar -xf /sources/pytz-2026.2.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pytz
+    for license in LICENSE LICENSE.* LICENSES LICENCE COPYING COPYING.* NOTICE NOTICE.* Copyright COPYRIGHT; do
+     [[ -e "$license" ]] || continue
+     if [[ -d "$license" ]]; then
+      install -dm755 "$DESTDIR/usr/share/licenses/pytz"
+      cp -r --no-preserve=ownership "$license" "$DESTDIR/usr/share/licenses/pytz/"
+     else
+      install -Dm644 "$license" "$DESTDIR/usr/share/licenses/pytz/${license##*/}"
+     fi
+    done
+    python3 -m venv --system-site-packages "$build/testenv"
+    mkdir -p "$build/test-home"
+    run_test "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    run_test env HOME="$build/test-home" TZ=UTC PATH="$build/testenv/bin:/usr/bin:/usr/sbin" VIRTUAL_ENV="$build/testenv" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 "$build/testenv/bin/python3" -m pytest
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

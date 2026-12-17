@@ -1,0 +1,43 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GDB, the GNU debugger, with gdbserver.
+build architecture="x86_64" epoch=1790343192 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/python"
+        package "devel/texinfo"
+        package "library/boost"
+        package "library/expat"
+        package "library/gmp"
+        package "library/mpfr"
+        package "library/ncurses"
+        package "library/readline"
+        package "library/xz"
+        package "library/zstd"
+    }
+    version "18.1-1" upstream-version="18.1"
+    manifest "package.kdl" sha256="31ee7c600776f5c71323c1e2650501a22f921512dcdb09e96ddba2b4efe66fd7"
+    source "gdb-18.1.tar.xz" size=22158720 sha256="cd9fc3fe2b47743840e42c1592d3d87f8302eb18639c0b8b4ba0898002e2348f" {
+        url "https://ftp.gnu.org/gnu/gdb/gdb-18.1.tar.xz"
+    }
+    source "gdb-18.1-fix-crashes.patch" size=10164 sha256="a1927e6d49a546f233ecedc1033bb13852b6cc62f05253aeb1dd4f20c09b6e21"
+    script """
+    tar -xf /sources/gdb-18.1.tar.xz
+    cd gdb-18.1
+    patch --batch --forward --fuzz=0 -p1 -i /sources/gdb-18.1-fix-crashes.patch
+    mkdir build
+    cd build
+    ../configure --prefix=/usr --disable-nls --enable-tui \\
+        --enable-targets=all --enable-multilib --enable-interwork \\
+        --with-system-readline --with-python=/usr/bin/python3 \\
+        --with-system-gdbinit=/etc/gdb/gdbinit \\
+        --without-guile --disable-source-highlight
+    make
+    # Install gdb and gdbserver only; the top-level install would add
+    # binutils' libraries (bfd, opcodes, sframe, ctf).
+    make -C gdb DESTDIR="$DESTDIR" install
+    make -C gdbserver DESTDIR="$DESTDIR" install
+    rm "$DESTDIR/usr/share/info/dir"
+    install -Dm644 ../COPYING ../COPYING.LIB ../COPYING3 ../COPYING3.LIB -t "$DESTDIR/usr/share/licenses/gdb"
+    """
+}

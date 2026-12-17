@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/tesseract-data-osd" publisher="canopa-extra" summary="Tesseract OCR data (orientation and script detection)" license="Apache-2.0" homepage="https://github.com/tesseract-ocr/tessdata" {
+    collect "usr/share/tessdata/osd.traineddata"
+    collect "usr/share/licenses/tesseract-data-osd/**"
+}

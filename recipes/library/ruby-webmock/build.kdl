@@ -1,0 +1,43 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/ruby-thor, written for this tree.
+build architecture="x86_64" epoch=1796372017 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+        package "library/ruby-addressable"
+        package "library/ruby-crack"
+        package "library/ruby-hashdiff"
+    }
+    version "4.2.0-1" upstream-version="4.2.0"
+    manifest "package.kdl" sha256="9ab62cca2946b88f02e099f33dbdf1f9d43352de142a8c81bda15687dc14530a"
+    source "webmock-4.2.0.gem" size=120320 sha256="d4fc3644cab083f8f7ed637ebb81a8faa98dee5f0d40c001fcc5cd8f86c3f5fb" {
+        url "https://rubygems.org/downloads/webmock-4.2.0.gem"
+    }
+    source "webmock-4.2.0.tar.gz" size=230918 sha256="d2e6a57cbf00bd99e9654aeae16a170811b7e9764e01316cfe0bad876c191214" {
+        url "https://github.com/bblimke/webmock/archive/refs/tags/v4.2.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/webmock-4.2.0.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    install -Dm644 "$gemdir/gems/webmock-4.2.0/LICENSE" "$DESTDIR/usr/share/licenses/ruby-webmock/LICENSE"
+
+    # The tests are not in the gem: they run from the tag's tree, whose lib/
+    # must be what was installed.
+    build=/build/ruby-webmock
+    mkdir -p "$build"
+    tar -xf /sources/webmock-4.2.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    diff -r lib "$gemdir/gems/webmock-4.2.0/lib"
+    # Rake's test and minitest tasks without Rake. The RSpec suite in spec/
+    # does not run; NOTES.md says why.
+    for dir in test minitest; do
+        find "$dir" -name '*.rb' ! -name test_helper.rb ! -name shared_test.rb ! -name http_request.rb -print0 | sort -z |
+            xargs -0 ruby -Ilib -I"$dir" -e 'ARGV.each { |f| require File.expand_path(f) }'
+    done
+    """
+}

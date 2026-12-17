@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/python-scikit-build-core" publisher="canopa-extra" summary="Build backend for CMake based Python projects" license="Apache-2.0" homepage="https://github.com/scikit-build/scikit-build-core" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-packaging"
+    require "library/python-pathspec"
+    collect "usr/**"
+}

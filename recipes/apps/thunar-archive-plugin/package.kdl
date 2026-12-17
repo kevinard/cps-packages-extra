@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/thunar-archive-plugin" publisher="canopa-extra" summary="Archive creation and extraction from Thunar's context menu" license="LGPL-2.0-only" homepage="https://docs.xfce.org/xfce/thunar/archive" {
+    require "apps/hicolor-icon-theme"
+    require "apps/thunar"
+    collect "usr/**"
+}

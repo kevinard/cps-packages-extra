@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/unixodbc" publisher="canopa-extra" summary="ODBC driver manager and command-line tools (tools)" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://www.unixodbc.org/" {
+    require "system/glibc"
+    require "library/unixodbc" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

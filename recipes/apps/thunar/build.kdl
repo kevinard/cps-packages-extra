@@ -1,0 +1,48 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Thunar, the Xfce file manager, and libthunarx.
+build architecture="x86_64" epoch=1789194270 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/glib"
+        package "devel/gettext"
+        package "devel/perl"
+        package "library/exo"
+        package "library/gdk-pixbuf"
+        package "library/glib"
+        package "library/gtk3"
+        package "library/libexif"
+        package "library/libgudev"
+        package "library/libice"
+        package "library/libnotify"
+        package "library/libsm"
+        package "library/libxfce4ui"
+        package "library/libxfce4util"
+        package "library/pango"
+        package "library/pcre2"
+        package "library/xfconf"
+    }
+    version "4.20.10-1" upstream-version="4.20.10"
+    manifest "package.kdl" sha256="205d3cb48aa849e40bdbb93fafa5c497068c3ce593069c45ac4e00b40a94edb8"
+    manifest "thunarx.kdl" sha256="6caa7c4efbb22a2c535b7701a65fd6c756ce02d8dd16da8d907993c8c3fb4466"
+    source "thunar-4.20.10.tar.bz2" size=4672414 sha256="a5a32b51028dc821155e44cdec025fe70398bae193c619ae6ba8b1babf6f49f1" {
+        url "https://archive.xfce.org/src/xfce/thunar/4.20/thunar-4.20.10.tar.bz2"
+    }
+    script """
+    tar -xf /sources/thunar-4.20.10.tar.bz2 -C /build
+    cd /build/thunar-4.20.10
+    # xfce4-panel is not in the tree, so the trash panel applet (thunar-tpa)
+    # is not built.
+    ./configure --prefix=/usr --sysconfdir=/etc \\
+        --disable-static --disable-debug \\
+        --enable-gio-unix --enable-gudev --enable-notifications \\
+        --enable-exif --enable-pcre2 --disable-tpa-plugin \\
+        --enable-introspection=yes
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/thunar/COPYING"
+    install -Dm644 COPYING.LIB "$DESTDIR/usr/share/licenses/thunarx/COPYING.LIB"
+    """
+}

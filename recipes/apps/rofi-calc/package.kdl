@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/rofi-calc" publisher="canopa-extra" summary="Calculator mode for rofi, backed by qalc" license="MIT" homepage="https://github.com/svenstaro/rofi-calc" {
+    require "apps/rofi"
+    // The plugin runs qalc for every calculation.
+    require "apps/libqalculate-tools"
+    collect "usr/**"
+}

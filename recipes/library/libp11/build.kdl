@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libp11, a PKCS#11 wrapper library with an OpenSSL engine and provider.
+build architecture="x86_64" epoch=1788789728 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/openssl"
+    }
+    version "0.4.21-1" upstream-version="0.4.21"
+    manifest "package.kdl" sha256="ab1786e4ce124349df7027d137bca44113ea6a6af11f359ac8a7eaa3559ce6ab"
+    source "libp11-0.4.21.tar.gz" size=713696 sha256="efdb523aef8613d447e6a2d38227d4b389866f4bcf4b503130acd7f759490847" {
+        url "https://github.com/OpenSC/libp11/releases/download/libp11-0.4.21/libp11-0.4.21.tar.gz"
+    }
+    script """
+    tar -xf /sources/libp11-0.4.21.tar.gz
+    cd libp11-0.4.21
+    ./configure --prefix=/usr --disable-static
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libp11/COPYING"
+    """
+}

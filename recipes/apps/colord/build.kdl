@@ -1,0 +1,66 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: colord, the color management daemon.
+build architecture="x86_64" epoch=1750687603 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "devel/gettext"
+        package "devel/libxslt-tools"
+        package "devel/vala"
+        package "library/dbus"
+        package "library/glib"
+        package "library/lcms2"
+        package "library/libgudev"
+        package "library/libgusb"
+        package "library/polkit"
+        package "library/sqlite"
+        package "library/systemd"
+        package "system/dbus"
+        package "system/shared-mime-info"
+        package "system/systemd"
+    }
+    version "1.4.8-1" upstream-version="1.4.8"
+    manifest "package.kdl" sha256="37e94376922bdaa315973864ed1d30ed5395d30fc954dca9fbb619705ef75a5a"
+    manifest "library-libcolord.kdl" sha256="5f8c2aa65333a1ae4b2b484eb29d5fa789b823b4146e5838e9d68d5bbb78572c"
+    source "colord-1.4.8.tar.xz" size=1916884 sha256="21500bd68975312a7f0f3ce6019d9f75f42aacaa75ca7115ec720b5445406896" {
+        url "https://www.freedesktop.org/software/colord/releases/colord-1.4.8.tar.xz"
+    }
+    script """
+    tar -xf /sources/colord-1.4.8.tar.xz
+    cd colord-1.4.8
+    # Build toolchains do not run docbook-xml's catalog trigger.
+    export XML_CATALOG_FILES="$(echo /usr/share/xml/catalog.d/*.xml) /etc/xml/catalog"
+    # The man pages ask for the namespaced DocBook stylesheets; the tree has
+    # the non-namespaced ones, which strip the DocBook 5 namespace themselves.
+    sed -i 's|/release/xsl-ns/current/|/release/xsl/current/|' man/meson.build
+    # /colord/edid looks vendor names up in udev's hwdb.bin, the output of a
+    # trigger that toolchains do not run.
+    sed -i '\\|"/colord/edid"|d' lib/colord/cd-test-private.c
+    # ArgyllCMS (print profiles, libcolordcompat) and SANE are not in the
+    # tree; neither is bash-completion. The gtk-doc reference is off.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D daemon_user=colord \\
+        -D vapi=true \\
+        -D libcolordcompat=false \\
+        -D print_profiles=false \\
+        -D sane=false \\
+        -D bash_completion=false \\
+        -D docs=false
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    # The ICC store accepts files by MIME type, which needs shared-mime-info's
+    # database; toolchains run no triggers, so the tests use a private one.
+    mkdir -p /build/xdg-data/mime
+    cp -r /usr/share/mime/packages /build/xdg-data/mime/
+    update-mime-database /build/xdg-data/mime
+    XDG_DATA_DIRS=/build/xdg-data:/usr/share meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    # The install script creates /var/lib/colord; the service's
+    # StateDirectory= and colord.conf (tmpfiles.d) create it at boot.
+    rm -r "$DESTDIR/var"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/colord/COPYING"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libcolord/COPYING"
+    """
+}

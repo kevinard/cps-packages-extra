@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: zathura-pdf-mupdf, zathura's PDF, EPUB and XPS plugin on MuPDF.
+build architecture="x86_64" epoch=1784378155 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/desktop-file-utils"
+        package "apps/zathura"
+        package "library/cairo"
+        package "library/girara"
+        package "library/glib"
+        package "library/gtk4"
+        package "library/mupdf"
+    }
+    version "2026.07.18-1" upstream-version="2026.07.18"
+    manifest "package.kdl" sha256="844559d923b43583c23441987f3d4b50e411d4d8a1b600458c226e01d82a4319"
+    source "zathura-pdf-mupdf-2026.07.18.tar.gz" size=11786 sha256="90a120edcc2533167597d26b24b5e4b6b5208379dd2ff74ce94ce2df514a0371" {
+        url "https://github.com/pwmt/zathura-pdf-mupdf/archive/refs/tags/2026.07.18.tar.gz"
+    }
+    script """
+    tar -xf /sources/zathura-pdf-mupdf-2026.07.18.tar.gz
+    cd zathura-pdf-mupdf-2026.07.18
+    meson setup build --prefix=/usr --buildtype=release
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/zathura-pdf-mupdf/LICENSE"
+    """
+}

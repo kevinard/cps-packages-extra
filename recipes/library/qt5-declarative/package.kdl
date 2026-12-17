@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/qt5-declarative" publisher="canopa-extra" summary="Qt 5 QML and Qt Quick modules" license="LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only" homepage="https://www.qt.io/" {
+    require "system/glibc"
+    // qmlcachegen, qmlimportscanner, qmllint and friends: build tools.
+    collect "usr/bin/**" facet="devel"
+    collect "usr/lib/qt/mkspecs/**" facet="devel"
+    collect "usr/lib/*.prl" facet="devel"
+    collect "usr/**"
+}

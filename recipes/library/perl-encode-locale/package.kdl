@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-encode-locale" publisher="canopa-extra" summary="Perl Encode::Locale module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/Encode-Locale" {
+    require "devel/perl"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

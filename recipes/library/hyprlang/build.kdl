@@ -1,0 +1,23 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: hyprlang, the parser of the Hyprland config language.
+build architecture="x86_64" epoch=1767628570 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/hyprutils"
+    }
+    version "0.6.8-1" upstream-version="0.6.8"
+    manifest "package.kdl" sha256="e7ccc50dcbe3f5f15e6b121abd74f0c4b9ccc9524f89ca93112e4b9b00a061ea"
+    source "hyprlang-0.6.8.tar.gz" size=63562 sha256="d10a0778b646e04d83e8b90cc0f764fb96958c01a15c3c0678d95a40fc647ed5" {
+        url "https://github.com/hyprwm/hyprlang/archive/v0.6.8/hyprlang-0.6.8.tar.gz"
+    }
+    script """
+    tar -xf /sources/hyprlang-0.6.8.tar.gz
+    cd hyprlang-0.6.8
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/hyprlang/LICENSE"
+    """
+}

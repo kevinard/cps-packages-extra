@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/libxfce4ui-tools" publisher="canopa-extra" summary="Widgets library for the Xfce desktop environment (xfce4-about)" license="GPL-2.0-or-later" homepage="https://docs.xfce.org/xfce/libxfce4ui/start" {
+    require "system/glibc"
+    require "library/libxfce4ui" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/applications/**"
+    collect "usr/share/licenses/libxfce4ui-tools/**"
+}

@@ -1,0 +1,36 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Qt 6 Core5Compat module and Qt Graphical Effects.
+build architecture="x86_64" epoch=1794865644 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/icu"
+        package "library/qt6-base"
+        package "library/qt6-declarative"
+        package "library/qt6-shadertools"
+    }
+    // tst_qxmlinputsource serves HTTP on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "6.12.1-1" upstream-version="6.12.1"
+    manifest "package.kdl" sha256="0008776e7ce69615611184a04cedb5f98a3c00e0900ae1055b47c389a4474fa5"
+    source "qt5compat-everywhere-src-6.12.1.tar.xz" size=14639700 sha256="32f47f68de1299d48faf02858be66fd708ee1273b1579e4fad474e7e728318b5" {
+        url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qt5compat-everywhere-src-6.12.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/qt5compat-everywhere-src-6.12.1.tar.xz
+    cd qt5compat-everywhere-src-6.12.1
+    # Qt's toolchain file, as qt-cmake passes it: the module_includes test
+    # needs it to find Qt6 (see library/qt6-svg).
+    cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\
+        -DCMAKE_TOOLCHAIN_FILE=/usr/lib/cmake/Qt6/qt.toolchain.cmake \\
+        -DQT_BUILD_TESTS=ON
+    cmake --build build
+    export HOME=$PWD/home XDG_RUNTIME_DIR=$PWD/runtime
+    mkdir -p "$HOME" && install -dm700 "$XDG_RUNTIME_DIR"
+    QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --timeout 600 -j4
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qt6-5compat" LICENSES/*
+    """
+}

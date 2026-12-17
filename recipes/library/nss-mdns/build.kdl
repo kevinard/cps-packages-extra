@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: nss-mdns, the glibc NSS module that resolves .local names through Avahi.
+build architecture="x86_64" epoch=1623510310 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/check"
+    }
+    version "0.15.1-1" upstream-version="0.15.1"
+    manifest "package.kdl" sha256="4c239e67e64156574409ddfb61ff117809efe48f1afe70654e13447a84e62a3f"
+    source "nss-mdns-0.15.1.tar.gz" size=375154 sha256="ddf71453d7a7cdc5921fe53ef387b24fd0c3c49f4dcf94a2a437498596761a21" {
+        url "https://github.com/avahi/nss-mdns/releases/download/v0.15.1/nss-mdns-0.15.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/nss-mdns-0.15.1.tar.gz
+    cd nss-mdns-0.15.1
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/nss-mdns"
+    """
+}

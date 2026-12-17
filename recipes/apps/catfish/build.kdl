@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: catfish, the Xfce file search tool.
+build architecture="x86_64" epoch=1747809076 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "devel/python"
+        package "library/gdk-pixbuf"
+        package "library/glib"
+        package "library/gtk3"
+        package "library/pango"
+        package "library/python-dbus"
+        package "library/python-gobject"
+        package "library/python-pexpect"
+        package "library/xfconf"
+    }
+    version "4.20.1-1" upstream-version="4.20.1"
+    manifest "package.kdl" sha256="74b0582c57a38c8eda53b3a9d07292d340e1779575a364799ee0bdd777ad7d6f"
+    source "catfish-4.20.1.tar.xz" size=215824 sha256="fe00d45b163cf86b4c85ebdd23a73d53aa55bc97ba3f691a248ec403d4ade62b" {
+        url "https://archive.xfce.org/src/apps/catfish/4.20/catfish-4.20.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/catfish-4.20.1.tar.xz -C /build
+    cd /build/catfish-4.20.1
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
+    meson compile -C build
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/catfish/COPYING"
+    """
+}

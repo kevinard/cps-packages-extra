@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/libertinus-fonts" publisher="canopa-extra" summary="Libertinus fonts, based on Linux Libertine and Biolinum, with math support" license="OFL-1.1" homepage="https://github.com/alerque/libertinus" {
+    collect "usr/**"
+}

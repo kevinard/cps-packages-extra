@@ -1,0 +1,40 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: power-profiles-daemon, which offers power profiles
+// over D-Bus, and powerprofilesctl.
+build architecture="x86_64" epoch=1739905645 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/glib"
+        package "apps/glib"
+        package "library/libgudev"
+        package "library/upower"
+        package "library/polkit"
+        package "library/python-shtab"
+        package "library/python-gobject"
+        package "library/python-dbus"
+        package "library/python-dbusmock"
+        package "library/umockdev"
+        package "devel/umockdev"
+        package "system/dbus"
+        package "devel/python"
+    }
+    version "0.30-1" upstream-version="0.30"
+    manifest "package.kdl" sha256="3a4d09ff84aca9c43b1576ed62ea8b19657b96c326db5fa22481bfcd20f5c1a9"
+    source "power-profiles-daemon-0.30.tar.gz" size=83669 sha256="90f2c95024861d9f4062abedd514084939224e7a49edd468f001af7260ec8e6c" {
+        url "https://gitlab.freedesktop.org/upower/power-profiles-daemon/-/archive/0.30/power-profiles-daemon-0.30.tar.gz"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/power-profiles-daemon-0.30.tar.gz"
+    cd power-profiles-daemon-0.30
+    meson setup build --prefix=/usr --libexecdir=lib --sysconfdir=/usr/share \\
+        --buildtype=release --wrap-mode=nofallback \\
+        -Dsystemdsystemunitdir=/usr/lib/systemd/system \\
+        -Dzshcomp=/usr/share/zsh/site-functions -Dbashcomp=disabled \\
+        -Dmanpage=disabled -Dpylint=disabled
+    meson compile -C build
+    meson test -C build --print-errorlogs
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/power-profiles-daemon"
+    """
+}

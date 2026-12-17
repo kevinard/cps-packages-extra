@@ -1,0 +1,58 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: SDDM, a QML-based display manager.
+build architecture="x86_64" epoch=1708942983 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/extra-cmake-modules"
+        package "devel/qt6-tools"
+        package "library/libxau"
+        package "library/libxcb"
+        package "library/libxkbcommon"
+        package "library/linux-pam"
+        package "library/python-docutils"
+        package "library/qt6-base"
+        package "library/qt6-declarative"
+        package "library/systemd"
+        package "system/systemd"
+    }
+    version "0.21.0-1" upstream-version="0.21.0"
+    manifest "package.kdl" sha256="dc9d029fd21fb0bb12b8732eead6c294fa75ca7fadc0af633e8421ec6fc84743"
+    source "sddm-0.21.0.tar.gz" size=3557266 sha256="f895de2683627e969e4849dbfbbb2b500787481ca5ba0de6d6dfdae5f1549abf" {
+        url "https://github.com/sddm/sddm/archive/v0.21.0/sddm-0.21.0.tar.gz"
+    }
+    // The BLFS PAM services: upstream's include Arch's system-login stack,
+    // which this tree's Linux-PAM does not have.
+    source "sddm.pam" size=377 sha256="30b3ab169efd1a6781afc187e4d46f64b8e0f16a0655c42ad62137b6e526545c"
+    source "sddm-autologin.pam" size=396 sha256="8112392b9d74d2bf2a3a623f7bfcd90c6e631cb2adc299a3be2acb5ca40e438b"
+    source "sddm-greeter.pam" size=287 sha256="be6239ceef2354e19d68141d56024cfab10eeb916861e61f062f142c0a6d773d"
+    script """
+    tar -xf /sources/sddm-0.21.0.tar.gz
+    cd sddm-0.21.0
+    # Arch's options, Qt 6 only (no Qt 5 greeter for Qt 5 themes).
+    # CMAKE_POLICY_VERSION_MINIMUM stands in for upstream commit 228778c2,
+    # which raises cmake_minimum_required to 3.5 for CMake 4.
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \\
+        -DUID_MIN=1000 -DUID_MAX=60000 \\
+        -DCMAKE_INSTALL_LIBEXECDIR=/usr/lib/sddm \\
+        -DBUILD_WITH_QT6=ON \\
+        -DDBUS_CONFIG_DIR=/usr/share/dbus-1/system.d \\
+        -DDBUS_CONFIG_FILENAME=sddm_org.freedesktop.DisplayManager.conf \\
+        -DBUILD_MAN_PAGES=ON \\
+        -DINSTALL_PAM_CONFIGURATION=OFF \\
+        -DUID_MAX=60513
+    cmake --build build
+    QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    # The defaults sddm reads from /usr, as Arch writes them.
+    install -d "$DESTDIR/usr/lib/sddm/sddm.conf.d"
+    "$DESTDIR/usr/bin/sddm" --example-config > "$DESTDIR/usr/lib/sddm/sddm.conf.d/default.conf"
+    sed -r -i -e 's|DefaultPath=.*|DefaultPath=/usr/local/bin:/usr/bin|' \\
+        -e '/^InputMethod/s/qtvirtualkeyboard//' "$DESTDIR/usr/lib/sddm/sddm.conf.d/default.conf"
+    for service in sddm sddm-autologin sddm-greeter; do
+        install -Dm644 "/sources/$service.pam" "$DESTDIR/etc/pam.d/$service"
+    done
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/sddm" LICENSE LICENSE.CC-BY-3.0
+    """
+}

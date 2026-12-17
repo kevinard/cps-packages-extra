@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/pugixml" publisher="canopa-extra" summary="Light-weight C++ XML processing library" license="MIT" homepage="https://pugixml.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

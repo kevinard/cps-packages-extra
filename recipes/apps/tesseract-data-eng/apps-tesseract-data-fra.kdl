@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/tesseract-data-fra" publisher="canopa-extra" summary="Tesseract OCR data (French)" license="Apache-2.0" homepage="https://github.com/tesseract-ocr/tessdata" {
+    collect "usr/share/tessdata/fra.traineddata"
+    collect "usr/share/licenses/tesseract-data-fra/**"
+}

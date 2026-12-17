@@ -1,0 +1,43 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libdbusmenu, its GLib and GTK 3 libraries.
+build architecture="x86_64" epoch=1456599637 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/glib"
+        package "devel/intltool"
+        package "devel/vala"
+        package "library/glib"
+        package "library/gtk3"
+        package "library/perl-xml-parser"
+    }
+    version "16.04.0-2" upstream-version="16.04.0"
+    manifest "package.kdl" sha256="4a02f8dbe66e8c5d56f04088515f45b77547b6c6a3dd1d4b28377ca8934bb055"
+    manifest "library-libdbusmenu-gtk3.kdl" sha256="3c3f7b235ea1e1824c12db4abf469de19131a34f4e887fe11a291b4bda516dbb"
+    source "libdbusmenu-16.04.0.tar.gz" size=760376 sha256="b9cc4a2acd74509435892823607d966d424bd9ad5d0b00938f27240a1bfa878a" {
+        url "https://launchpad.net/libdbusmenu/16.04/16.04.0/+download/libdbusmenu-16.04.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/libdbusmenu-16.04.0.tar.gz
+    cd libdbusmenu-16.04.0
+    # The 2016 sources warn with current GCC and GLib; upstream builds them
+    # with -Werror.
+    sed -i 's/ -Werror / /' libdbusmenu-glib/Makefile.in libdbusmenu-gtk/Makefile.in tools/Makefile.in
+    # configure.ac sets the HAVE_VALGRIND conditional only with tests on;
+    # with --disable-tests configure aborts unless it is preset (to false).
+    HAVE_VALGRIND_TRUE='#' HAVE_VALGRIND_FALSE= \\
+        ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \\
+        --disable-static --disable-dumper --disable-tests --with-gtk=3
+    make
+    # libdbusmenu-gtk/Makefile.am lists its headers under two variables with
+    # one directory; a parallel install races to create the same files.
+    make -j1 DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # A developer benchmark for menu servers; neither package ships it.
+    rm "$DESTDIR/usr/libexec/dbusmenu-bench" "$DESTDIR/usr/share/doc/libdbusmenu/README.dbusmenu-bench"
+    rmdir "$DESTDIR/usr/share/doc/libdbusmenu"
+    for license in COPYING COPYING.2.1 COPYING-GPL3; do
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libdbusmenu-glib/$license"
+    done
+    """
+}

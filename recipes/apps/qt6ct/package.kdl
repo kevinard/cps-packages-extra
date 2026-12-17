@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/qt6ct" publisher="canopa-extra" summary="Qt 6 configuration utility and platform theme plugin" license="BSD-2-Clause" homepage="https://www.opencode.net/trialuser/qt6ct" {
+    require "system/glibc"
+    collect "usr/**"
+}

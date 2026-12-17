@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libxfce4util-tools" publisher="canopa-extra" summary="Basic utility non-GUI functions for Xfce (xfce4-kiosk-query)" license="LGPL-2.0-or-later" homepage="https://docs.xfce.org/xfce/libxfce4util/start" {
+    require "system/glibc"
+    require "library/libxfce4util" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/licenses/libxfce4util-tools/**"
+}

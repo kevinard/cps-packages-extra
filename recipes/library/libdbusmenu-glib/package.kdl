@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "library/libdbusmenu-glib" publisher="canopa-extra" summary="Library for passing menus over D-Bus (GLib library)" license="LGPL-2.1-only OR LGPL-3.0-only" homepage="https://launchpad.net/libdbusmenu" {
+    collect "usr/share/gir-1.0/Dbusmenu-0.4.gir" facet="devel"
+    collect "usr/share/vala/vapi/Dbusmenu-0.4.vapi" facet="devel"
+    collect "usr/include/libdbusmenu-glib-0.4/**"
+    collect "usr/lib/girepository-1.0/Dbusmenu-0.4.typelib"
+    collect "usr/lib/libdbusmenu-glib.so*"
+    collect "usr/lib/pkgconfig/dbusmenu-glib-0.4.pc"
+    collect "usr/share/gtk-doc/html/libdbusmenu-glib/**" facet="doc"
+    collect "usr/share/licenses/**"
+}

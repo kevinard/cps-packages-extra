@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/gsm" publisher="canopa-extra" summary="GSM 06.10 lossy speech compression library" license="TU-Berlin-2.0" homepage="https://www.quut.com/gsm/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/man/man3/**"
+    collect "usr/share/licenses/**"
+}

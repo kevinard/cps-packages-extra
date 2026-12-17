@@ -1,0 +1,20 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1778115426 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "2026.05.07-1" upstream-version="2026.05.07"
+    manifest "package.kdl" sha256="cb8d1df3cedc032da1c8ccb56ce386d4b1e930588fb525dbf69f606d71e877fe"
+    source "publicsuffix-list-ee780bcf.tar.gz" size=302406 sha256="e8273a038785f7172cb7399e8063d02d6c02357775f280e4047ec4db6e51bd0f" {
+        url "https://codeload.github.com/publicsuffix/list/tar.gz/ee780bcf233174cb23ba8575d54c4154d47508e1"
+    }
+    script """
+    mkdir psl
+    tar -xf /sources/publicsuffix-list-ee780bcf.tar.gz --strip-components=1 -C psl
+    cd psl
+    install -Dm644 -t "$DESTDIR/usr/share/publicsuffix" public_suffix_list.dat tests/test_psl.txt
+    ln -s public_suffix_list.dat "$DESTDIR/usr/share/publicsuffix/effective_tld_names.dat"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/publicsuffix-list/LICENSE"
+    """
+}

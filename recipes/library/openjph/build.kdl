@@ -1,0 +1,37 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: OpenJPH, the JPEG 2000 Part 15 (HTJ2K) library, and its ojph tools.
+build architecture="x86_64" epoch=1793570239 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/tiff"
+    }
+    version "0.33.0-1" upstream-version="0.33.0"
+    manifest "package.kdl" sha256="37273634afea6ea0a68dbe92b635ad4f32e6324b5af5d40a4a1c1ac32e626461"
+    manifest "apps-openjph.kdl" sha256="1a47ff560e2d2df79bed1214ad46bb8576f4529797bf6ba1030df8f3b0023c84"
+    source "OpenJPH-0.33.0.tar.gz" size=584955 sha256="3437f296ff8531b35558650b0ed7fde45cad39394329eef4064a3d4900cf101f" {
+        url "https://github.com/aous72/OpenJPH/archive/0.33.0/OpenJPH-0.33.0.tar.gz"
+    }
+    // The test build's FetchContent dependencies (tests/CMakeLists.txt).
+    source "googletest-1.14.0.tar.gz" size=867764 sha256="8ad598c73ad796e0d8280b082cebd82a630d73e73cd3c70057938a6501bba5d7" {
+        url "https://github.com/google/googletest/archive/refs/tags/v1.14.0.tar.gz"
+    }
+    source "jp2k_test_codestreams-1ccd349d12dced98eafabe641e5dac8c42a7c909.tar.gz" size=57207731 sha256="3a70bf4451b96b15e36e49c503ca422dc3f40a9c5a4483935d80d314fc53e890" {
+        url "https://github.com/aous72/jp2k_test_codestreams/archive/1ccd349d12dced98eafabe641e5dac8c42a7c909.tar.gz"
+    }
+    script """
+    tar -xf /sources/OpenJPH-0.33.0.tar.gz
+    tar -xf /sources/googletest-1.14.0.tar.gz
+    tar -xf /sources/jp2k_test_codestreams-1ccd349d12dced98eafabe641e5dac8c42a7c909.tar.gz
+    cd OpenJPH-0.33.0
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DOJPH_BUILD_TESTS=ON -DFETCHCONTENT_SOURCE_DIR_GOOGLETEST="$PWD/../googletest-1.14.0" \\
+        -DFETCHCONTENT_SOURCE_DIR_JP2K_TEST_CODESTREAMS="$PWD/../jp2k_test_codestreams-1ccd349d12dced98eafabe641e5dac8c42a7c909"
+    cmake --build build
+    # The tests read the codestreams relative to their working directory.
+    cp -r ../jp2k_test_codestreams-1ccd349d12dced98eafabe641e5dac8c42a7c909 build/tests/jp2k_test_codestreams
+    ctest --test-dir build --output-on-failure --no-tests=error -j"$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/openjph/LICENSE"
+    """
+}

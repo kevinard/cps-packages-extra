@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/md4c" publisher="canopa-extra" summary="md2html, a Markdown to HTML converter" license="MIT" homepage="https://github.com/mity/md4c" {
+    require "system/glibc"
+    require "library/md4c" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

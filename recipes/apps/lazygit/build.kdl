@@ -1,0 +1,41 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: lazygit, a terminal UI for git.
+build architecture="x86_64" epoch=1796214957 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/go"
+        package "devel/git"
+    }
+    version "0.67.0-1" upstream-version="0.67.0"
+    // The unit tests serve HTTP on loopback (httptest).
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="f9ba354a9fb32a8b72e295051d621721814240dd83bbb236b0afaba51644e1eb"
+    source "lazygit-0.67.0.tar.gz" size=5265182 sha256="759a1dc5163db5ce86dbeff9eb5b9bd9c38304ba65e9e6733af533f1671f07fd" {
+        url "https://github.com/jesseduffield/lazygit/archive/v0.67.0/lazygit-0.67.0.tar.gz"
+    }
+    script """
+    set -euo pipefail
+    tar -xf /sources/lazygit-0.67.0.tar.gz
+    cd lazygit-0.67.0
+    export GOTOOLCHAIN=local GOPROXY=off GOCACHE=/build/gocache GOPATH=/build/gopath
+    export GOFLAGS="-mod=vendor -trimpath -buildmode=pie"
+    date=$(date --date="@$SOURCE_DATE_EPOCH" -u +%Y-%m-%dT%H:%M:%SZ)
+    go build -ldflags "-linkmode=external -X main.date=$date -X main.buildSource=binaryRelease \\
+        -X main.version=0.67.0 -X main.commit=v0.67.0"
+    # The unit tests; the integration tests under pkg/integration run only
+    # through their own runner.
+    go test ./pkg/... ./cmd/...
+
+    install -Dm755 lazygit "$DESTDIR/usr/bin/lazygit"
+    install -Dm644 -t "$DESTDIR/usr/share/doc/lazygit" README.md
+    # docs/ has its own README.md, an index with relative links.
+    install -Dm644 -t "$DESTDIR/usr/share/doc/lazygit/docs" docs/*.md
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/lazygit/LICENSE"
+    # The binary links the vendored modules statically: install their
+    # license files.
+    (cd vendor && find . -type f '(' -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname 'notice*' -o -iname 'patents*' ')' \\
+        -exec install -Dm644 {} "$DESTDIR/usr/share/licenses/lazygit/vendor/{}" ';')
+    """
+}

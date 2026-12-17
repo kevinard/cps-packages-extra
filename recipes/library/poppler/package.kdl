@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "library/poppler" publisher="canopa-extra" summary="Poppler PDF rendering library and its C++ binding" license="GPL-2.0-only AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND MIT AND HPND-sell-variant" homepage="https://poppler.freedesktop.org/" {
+    require "apps/poppler-data"
+    collect "usr/include/poppler/*"
+    collect "usr/include/poppler/cpp/**"
+    collect "usr/include/poppler/fofi/**"
+    collect "usr/include/poppler/goo/**"
+    collect "usr/include/poppler/splash/**"
+    collect "usr/lib/libpoppler.so*"
+    collect "usr/lib/libpoppler-cpp.so*"
+    collect "usr/lib/pkgconfig/poppler.pc"
+    collect "usr/lib/pkgconfig/poppler-cpp.pc"
+    collect "usr/share/licenses/**"
+}

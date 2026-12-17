@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-tty-screen" publisher="canopa-extra" summary="Detects the terminal screen size" license="MIT" homepage="https://ttytoolkit.org/" {
+    require "devel/ruby"
+    collect "usr/**"
+}

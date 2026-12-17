@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: swaylock, a screen locker for Wayland.
+build architecture="x86_64" epoch=1783612718 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/wayland"
+        package "devel/scdoc"
+        package "library/cairo"
+        package "library/libxkbcommon"
+        package "library/linux-pam"
+        package "library/gdk-pixbuf"
+    }
+    version "1.8.6-1" upstream-version="1.8.6"
+    manifest "package.kdl" sha256="7d2f5a924621108b7982deea7bdab359168cff6af3e64a5335539fa69962a121"
+    source "swaylock-1.8.6.tar.gz" size=34602 sha256="a15154348fef852fdb224112d137c393c826478b777f63479beb15e8d3812eaf" {
+        url "https://github.com/swaywm/swaylock/releases/download/v1.8.6/swaylock-1.8.6.tar.gz"
+    }
+    script """
+    tar -xf /sources/swaylock-1.8.6.tar.gz -C /build
+    cd /build/swaylock-1.8.6
+    meson setup build --prefix=/usr --buildtype=release -Dpam=enabled -Dgdk-pixbuf=enabled -Dman-pages=enabled
+    meson compile -C build
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/swaylock" LICENSE
+    """
+}

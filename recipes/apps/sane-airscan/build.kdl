@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: sane-airscan, the SANE backend for driverless eSCL (AirScan) and WSD scanners.
+build architecture="x86_64" epoch=1784656763 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/avahi"
+        package "library/gnutls"
+        package "library/libjpeg"
+        package "library/libpng"
+        package "library/libxml2"
+        package "library/sane"
+        package "library/tiff"
+    }
+    // test-zeroconf opens an AF_NETLINK route socket to list interfaces,
+    // and crashes when the sandbox refuses it.
+    sandbox {
+        allow "socket:netlink-route"
+    }
+    version "0.99.38-1" upstream-version="0.99.38"
+    manifest "package.kdl" sha256="ce6d6f13481d6e132b6d67e9853fe384699214c733d6d849b457d3374fddb6d8"
+    source "sane-airscan-0.99.38.tar.gz" size=219415 sha256="1e5b3b8373141caa37bf42fe74ae1950de3ff15c84966d8a415485d334ba5507" {
+        url "https://github.com/alexpevzner/sane-airscan/archive/0.99.38/sane-airscan-0.99.38.tar.gz"
+    }
+    script """
+    tar -xf /sources/sane-airscan-0.99.38.tar.gz
+    cd sane-airscan-0.99.38
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/sane-airscan" COPYING LICENSE
+    """
+}

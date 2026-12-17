@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: swayidle, the idle management daemon for Wayland.
+build architecture="x86_64" epoch=1792916291 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/wayland"
+        package "devel/scdoc"
+        package "library/systemd"
+    }
+    version "1.9.1-1" upstream-version="1.9.1"
+    manifest "package.kdl" sha256="7494b6eec680ebc86d25058a81a1b5427c95decf82a9b31271176d9da2e9afef"
+    source "swayidle-1.9.1.tar.gz" size=12928 sha256="6e1655ecba30db14de3df1652ef9dd1db72784946fa65cb222404a87ac825d57" {
+        url "https://github.com/swaywm/swayidle/releases/download/v1.9.1/swayidle-1.9.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/swayidle-1.9.1.tar.gz -C /build
+    cd /build/swayidle-1.9.1
+    meson setup build --prefix=/usr --buildtype=release -Dlogind=enabled -Dlogind-provider=systemd -Dman-pages=enabled
+    meson compile -C build
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/swayidle" LICENSE
+    """
+}

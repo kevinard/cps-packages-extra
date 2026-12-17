@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-diff-lcs" publisher="canopa-extra" summary="Longest common subsequence diff library for Ruby" license="MIT OR Artistic-1.0-Perl OR GPL-2.0-or-later" homepage="https://github.com/halostatue/diff-lcs" {
+    require "devel/ruby"
+    collect "usr/**"
+}

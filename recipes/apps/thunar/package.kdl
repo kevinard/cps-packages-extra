@@ -1,0 +1,22 @@
+schema-version 1 kind="package-manifest"
+package "apps/thunar" publisher="canopa-extra" summary="Modern, fast and easy-to-use file manager for Xfce" license="GPL-2.0-or-later AND LGPL-2.1-or-later" homepage="https://docs.xfce.org/xfce/thunar/start" {
+    require "system/glibc"
+    require "apps/hicolor-icon-theme"
+    require "library/thunarx" version="={version}"
+    collect "etc/xdg/Thunar/**" preserve=#true
+    collect "usr/share/gtk-doc/html/thunar/**" facet="doc"
+    collect "usr/bin/**"
+    collect "usr/lib/Thunar/**"
+    collect "usr/lib/thunarx-3/**"
+    collect "usr/lib/systemd/user/**"
+    collect "usr/share/Thunar/**"
+    collect "usr/share/applications/**"
+    collect "usr/share/dbus-1/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/icons/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/man/**"
+    collect "usr/share/metainfo/**"
+    collect "usr/share/polkit-1/**"
+    collect "usr/share/licenses/thunar/**"
+}

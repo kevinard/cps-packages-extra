@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libutempter" publisher="canopa-extra" summary="Library and helper for terminal emulators to record sessions in utmp and wtmp" license="LGPL-2.1-or-later" homepage="https://github.com/altlinux/libutempter" {
+    // Upstream installs the helper setgid utmp; see NOTES.md.
+    file "usr/lib/utempter/utempter" mode="0755"
+    collect "usr/**"
+}

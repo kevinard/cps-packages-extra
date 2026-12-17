@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/unzip" publisher="canopa-extra" summary="Info-ZIP UnZip: unzip, zipinfo, funzip, unzipsfx and zipgrep" license="Info-ZIP" homepage="https://infozip.sourceforge.net/UnZip.html" {
+    require "system/glibc"
+    require "system/bash"
+    collect "usr/**"
+}

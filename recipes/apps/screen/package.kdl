@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/screen" publisher="canopa-extra" summary="Terminal session multiplexer" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/screen/" {
+    require "system/glibc"
+    require "system/bash"
+    file "usr/lib/tmpfiles.d/screen.conf" mode="0644"
+    tmpfiles "screen.conf"
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}

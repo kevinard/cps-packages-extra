@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/luarocks" publisher="canopa-extra" summary="Deployment and management system for Lua modules" license="MIT" homepage="https://luarocks.org/" {
+    require "devel/lua"
+    require "apps/curl"
+    require "apps/zip"
+    require "apps/unzip"
+    collect "etc/luarocks/**" preserve=#true
+    collect "usr/**"
+}

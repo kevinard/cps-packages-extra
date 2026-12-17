@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/xxhash" publisher="canopa-extra" summary="xxhsum, the xxHash checksum tool" license="GPL-2.0-or-later" homepage="https://xxhash.com/" {
+    require "system/glibc"
+    require "library/xxhash" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

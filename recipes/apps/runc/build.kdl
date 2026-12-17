@@ -1,0 +1,44 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: runc, the OCI container runtime.
+build architecture="x86_64" epoch=1795770197 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/go"
+        package "devel/go-md2man"
+        package "library/libpathrs"
+        package "library/libseccomp"
+    }
+    version "1.6.0-1" upstream-version="1.6.0"
+    manifest "package.kdl" sha256="91ffdefce777f491cd38604c000760fb93eeef62232314444a60785ce6cea22b"
+    source "runc-1.6.0.tar.xz" size=1520772 sha256="c83a737790643178e9c758df18fa5f92aa5678b210bbc148f3ebd32fbacf8e48" {
+        url "https://github.com/opencontainers/runc/releases/download/v1.6.0/runc-1.6.0.tar.xz"
+    }
+    script """
+    set -euo pipefail
+    tar -xf /sources/runc-1.6.0.tar.xz
+    cd runc-1.6.0
+    export GOTOOLCHAIN=local GOPROXY=off GOCACHE=/build/gocache GOPATH=/build/gopath
+    export GOFLAGS="-mod=vendor -trimpath -buildmode=pie"
+    # The Makefile's GO_BUILD sets -trimpath and -buildmode=pie itself.
+    export GOFLAGS=-mod=vendor
+    # The release has no git history to describe; the default tags are
+    # seccomp and libpathrs.
+    make COMMIT=v1.6.0 EXTRA_LDFLAGS=-linkmode=external runc man
+    # The validate tests use /var as a rootfs, which the sandbox lacks.
+    sed -i 's|"/var"|"/tmp"|' libcontainer/configs/validate/*_test.go
+    # libcontainer/integration downloads container images and needs root;
+    # the skipped tests need cgroupfs or setns (NOTES.md).
+    go test -timeout 10m -tags "seccomp libpathrs" \\
+        -skip '^(TestFactoryLoadContainer|TestNsenterValidPaths|TestNsenterChildLogging)$' \\
+        $(go list ./... | grep -v /libcontainer/integration)
+
+    install -Dm755 runc "$DESTDIR/usr/bin/runc"
+    install -Dm644 contrib/completions/bash/runc "$DESTDIR/usr/share/bash-completion/completions/runc"
+    install -Dm644 -t "$DESTDIR/usr/share/man/man8" man/man8/*.8
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/runc" LICENSE NOTICE
+    # The binary links the vendored modules statically: install their
+    # license files.
+    (cd vendor && find . -type f '(' -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname 'notice*' -o -iname 'patents*' ')' \\
+        -exec install -Dm644 {} "$DESTDIR/usr/share/licenses/runc/vendor/{}" ';')
+    """
+}

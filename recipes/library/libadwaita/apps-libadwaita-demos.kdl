@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/libadwaita-demos" publisher="canopa-extra" summary="Building blocks for modern adaptive GNOME applications (demo)" license="LGPL-2.1-or-later" homepage="https://gnome.pages.gitlab.gnome.org/libadwaita/" {
+    require "system/glibc"
+    require "library/libadwaita" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/applications/**"
+    collect "usr/share/icons/**"
+    collect "usr/share/metainfo/**"
+}

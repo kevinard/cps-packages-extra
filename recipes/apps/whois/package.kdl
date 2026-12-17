@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/whois" publisher="canopa-extra" summary="WHOIS query client and password hash generator" license="GPL-2.0-or-later" homepage="https://github.com/rfc1036/whois" {
+    require "system/glibc"
+    collect "usr/**"
+}

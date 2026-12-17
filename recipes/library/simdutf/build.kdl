@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/simdutf 9.0.0-1 (BLFS 13.1-systemd,
+// batch extended-libraries). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/simdutf.html#simdutf
+build architecture="x86_64" epoch=1795480685 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+    }
+    version "9.5.0-1" upstream-version="9.5.0"
+    manifest "package.kdl" sha256="788987bd9ad698d523b48eb45c4280659eaeb044e776f1ddd03af9295eaec42e"
+    manifest "apps-simdutf.kdl" sha256="2b25f8e733c7ad5d7241aeecdc8e4c9e6dce1b9c7c7a6ca70865ee1b944b8770"
+    source "simdutf-9.5.0.tar.gz" size=3555169 sha256="833a71de6224a3370e7116af1a2c2e666a6a9efe63c41198e6197f7e047674b3" {
+        url "https://codeload.github.com/simdutf/simdutf/tar.gz/refs/tags/v9.5.0"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/simdutf
+    mkdir -p "$build"
+    tar -xf simdutf-9.5.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D BUILD_SHARED_LIBS=ON -D SIMDUTF_CXX_STANDARD=20 -G Ninja ..
+    ninja -j "$CPS_BUILD_JOBS"
+    run_test ninja test
+    DESTDIR="$DESTDIR" ninja install
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

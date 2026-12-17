@@ -1,0 +1,18 @@
+schema-version 1 kind="package-manifest"
+package "library/sane" publisher="canopa-extra" summary="SANE scanner access library and backends" license="GPL-2.0-or-later AND LicenseRef-GPL-2.0-or-later-with-linking-exception" homepage="https://sane-project.gitlab.io/website/" {
+    file "usr/bin/sane-config" mode="0755" facet="devel"
+    file "usr/share/man/man1/sane-config.1" mode="0644" facet="doc.man"
+    collect "etc/sane.d/**" preserve=#true
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    dir "usr/share/sane" mode="0755"
+    dir "usr/share/sane/artec_eplus48u" mode="0755"
+    dir "usr/share/sane/epjitsu" mode="0755"
+    dir "usr/share/sane/gt68xx" mode="0755"
+    dir "usr/share/sane/snapscan" mode="0755"
+    collect "usr/share/locale/**"
+    collect "usr/share/man/man5/**"
+    collect "usr/share/man/man7/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/licenses/**"
+}

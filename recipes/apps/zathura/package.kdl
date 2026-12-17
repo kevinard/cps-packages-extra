@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/zathura" publisher="canopa-extra" summary="Minimalistic keyboard-driven document viewer" license="Zlib" homepage="https://pwmt.org/projects/zathura/" {
+    require "system/glibc"
+    collect "usr/**"
+}

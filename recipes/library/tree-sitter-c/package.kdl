@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/tree-sitter-c" publisher="canopa-extra" summary="C grammar for tree-sitter" license="MIT" homepage="https://github.com/tree-sitter/tree-sitter-c" {
+    collect "usr/**"
+}

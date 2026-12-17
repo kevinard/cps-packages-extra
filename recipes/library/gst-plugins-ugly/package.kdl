@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/gst-plugins-ugly" publisher="canopa-extra" summary="GStreamer ugly plugins: x264, A52, MPEG-2, DVD and CD sources, ASF and RealMedia demuxers" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://gstreamer.freedesktop.org/" {
+    require "library/gst-plugins-base"
+    collect "usr/lib/**"
+    collect "usr/share/gstreamer-1.0/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+}

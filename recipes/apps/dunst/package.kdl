@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/dunst" publisher="canopa-extra" summary="Customizable and lightweight notification daemon" license="BSD-3-Clause" homepage="https://dunst-project.org/" {
+    require "system/glibc"
+    // dunstctl is a shell script that talks to dunst over D-Bus.
+    require "system/bash"
+    require "system/dbus"
+    collect "usr/**"
+}

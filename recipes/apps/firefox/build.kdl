@@ -1,0 +1,100 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1796138244 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "apps/unzip"
+        package "apps/which"
+        package "apps/zip"
+        package "build/rust"
+        package "devel/cbindgen"
+        package "devel/llvm"
+        package "devel/nasm"
+        package "devel/nodejs"
+        package "devel/python"
+        package "devel/yasm"
+        package "library/alsa-lib"
+        package "library/aom"
+        package "library/dbus"
+        package "library/dav1d"
+        package "library/gtk3"
+        package "library/icu"
+        package "library/libevent"
+        package "library/libffi"
+        package "library/libjpeg"
+        package "library/libnotify"
+        package "library/libpng"
+        package "library/libpulse"
+        package "library/libvpx"
+        package "library/libwebp"
+        package "library/libxt"
+        package "library/mesa"
+        package "library/nspr"
+        package "library/nss"
+        package "library/pixman"
+        package "library/zlib"
+    }
+    version "161.0.1-1" upstream-version="161.0.1"
+    manifest "package.kdl" sha256="8805a0af196a5c3d0151bcee93accfa43c30620156163327305634281258c463"
+    source "firefox-161.0.1.source.tar.xz" size=820855556 sha256="6b87d451c34a5d9887ba8943fd422b41178c0ec8e7fe5e06e96a9d7689947967" {
+        url "https://archive.mozilla.org/pub/firefox/releases/161.0.1/source/firefox-161.0.1.source.tar.xz"
+    }
+    source "firefox.desktop" size=254 sha256="5c18a2f387bd933c963eb83b37cdc2843d9c6c19df091e6c9fd407e6954e8f65"
+    script """
+    set -euo pipefail
+    tar -xf /sources/firefox-161.0.1.source.tar.xz
+    cd firefox-161.0.1
+    export HOME=/build/home MOZBUILD_STATE_PATH=/build/mozbuild
+    export MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE=none CARGO_NET_OFFLINE=true
+    export MOZ_BUILD_DATE="$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y%m%d%H%M%S)"
+    export CC=clang CXX=clang++ LDFLAGS="-Wl,--build-id=sha1"
+    mkdir -p "$HOME" "$MOZBUILD_STATE_PATH"
+    cat > .mozconfig <<'EOF'
+    mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj
+    ac_add_options --prefix=/usr
+    ac_add_options --enable-application=browser
+    ac_add_options --with-branding=browser/branding/unofficial
+    ac_add_options --enable-release
+    ac_add_options --enable-hardening
+    ac_add_options --enable-optimize
+    ac_add_options --enable-rust-simd
+    ac_add_options --enable-alsa
+    ac_add_options --disable-bootstrap
+    ac_add_options --disable-crashreporter
+    ac_add_options --disable-debug-symbols
+    ac_add_options --disable-install-strip
+    ac_add_options --disable-necko-wifi
+    ac_add_options --disable-strip
+    ac_add_options --disable-tests
+    ac_add_options --disable-updater
+    ac_add_options --without-wasm-sandboxed-libraries
+    ac_add_options --enable-system-ffi
+    ac_add_options --enable-system-pixman
+    ac_add_options --with-system-av1
+    ac_add_options --with-system-icu
+    ac_add_options --with-system-jpeg
+    ac_add_options --with-system-libevent
+    ac_add_options --with-system-libvpx
+    ac_add_options --with-system-nspr
+    ac_add_options --with-system-nss
+    ac_add_options --with-system-png
+    ac_add_options --with-system-webp
+    ac_add_options --with-system-zlib
+    MOZ_APP_REMOTINGNAME=firefox
+    EOF
+    env -u DESTDIR ./mach build -j "$CPS_BUILD_JOBS"
+    env -u DESTDIR ./mach package
+    install -d "$DESTDIR/usr/bin" "$DESTDIR/usr/lib"
+    cp -a obj/dist/firefox "$DESTDIR/usr/lib/"
+    ln -s ../lib/firefox/firefox "$DESTDIR/usr/bin/firefox"
+    install -Dm644 /sources/firefox.desktop "$DESTDIR/usr/share/applications/firefox.desktop"
+    install -Dm644 browser/branding/unofficial/default256.png \\
+        "$DESTDIR/usr/share/icons/hicolor/256x256/apps/firefox.png"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/firefox/LICENSE"
+
+    timeout 90 "$DESTDIR/usr/bin/firefox" --version | grep -F '161.0.1'
+    install -dm700 /build/profile
+    MOZ_DISABLE_CONTENT_SANDBOX=1 timeout 90 "$DESTDIR/usr/bin/firefox" \\
+        --headless --profile /build/profile --screenshot /build/firefox.png about:blank
+    test -s /build/firefox.png
+    """
+}

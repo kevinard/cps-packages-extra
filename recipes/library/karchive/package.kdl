@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/karchive" publisher="canopa-extra" summary="Qt library for reading and writing compressed archives" license="LGPL-2.0-or-later" homepage="https://invent.kde.org/frameworks/karchive" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

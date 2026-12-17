@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/minizip" publisher="canopa-extra" summary="Zip and unzip library based on zlib" license="Zlib" homepage="https://www.winimage.com/zLibDll/minizip.html" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

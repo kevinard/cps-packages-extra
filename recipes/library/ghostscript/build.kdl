@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Ghostscript, the PostScript and PDF interpreter (libgs and gs).
+build architecture="x86_64" epoch=1788856935 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/brotli"
+        package "library/cups"
+        package "library/dbus"
+        package "library/fontconfig"
+        package "library/freetype"
+        package "library/ijs"
+        package "library/jbig2dec"
+        package "library/lcms2"
+        package "library/libidn"
+        package "library/libjpeg"
+        package "library/libpaper"
+        package "library/libpng"
+        package "library/libx11"
+        package "library/libxext"
+        package "library/libxt"
+        package "library/openjpeg2"
+        package "library/tiff"
+        package "library/zlib"
+    }
+    version "10.08.0-1" upstream-version="10.08.0"
+    manifest "package.kdl" sha256="5c0e482ee6c3e849d5d17ec18e4d7a2f2d627f19aa10859d282e0d524f09f1ba"
+    manifest "apps-ghostscript.kdl" sha256="6c6c22d513f1ad8a51d412bfbc5acc208d0e7669e775aa4217882611ee303987"
+    source "ghostscript-10.08.0.tar.xz" size=69197208 sha256="c20492bc8ebb96c87fa2e52a0926e1cda8cde95d66145e018ac713fed5da38cf" {
+        url "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10080/ghostscript-10.08.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/ghostscript-10.08.0.tar.xz
+    cd ghostscript-10.08.0
+    # Use the system libraries instead of the bundled copies. Without the
+    # bundled tesseract and leptonica the OCR devices are left out, as on
+    # Arch.
+    rm -r brotli cups/libs freetype ijs jbig2dec jpeg lcms2mt leptonica libpng openjpeg tesseract tiff zlib
+    ./configure --prefix=/usr --with-ijs --with-jbig2dec --with-x --with-drivers=ALL \\
+        --with-fontpath=/usr/share/fonts/gsfonts --without-versioned-path \\
+        --enable-fontconfig --enable-freetype --enable-openjpeg --with-system-libtiff \\
+        --with-libpaper --disable-gtk --disable-compile-inits
+    make so
+    make -j1 DESTDIR="$DESTDIR" soinstall
+    mv "$DESTDIR/usr/bin/gsc" "$DESTDIR/usr/bin/gs"
+    ln -s gs "$DESTDIR/usr/bin/ghostscript"
+    ln -s gs.1 "$DESTDIR/usr/share/man/man1/ghostscript.1"
+    # Examples for setting up lpd printing, which this tree does not have.
+    rm "$DESTDIR/usr/bin/lprsetup.sh" "$DESTDIR/usr/bin/unix-lpr.sh"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/ghostscript/LICENSE"
+    """
+}

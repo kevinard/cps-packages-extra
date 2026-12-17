@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pykeepass" publisher="canopa-extra" summary="Python library to interact with KeePass databases" license="GPL-3.0-only" homepage="https://github.com/libkeepass/pykeepass" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-argon2-cffi"
+    require "library/python-construct"
+    require "library/python-lxml"
+    require "library/python-pycryptodomex"
+    collect "usr/**"
+}

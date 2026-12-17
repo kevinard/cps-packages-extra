@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "apps/cups-pdf" publisher="canopa-extra" summary="CUPS backend that prints to PDF files" license="GPL-2.0-or-later" homepage="https://www.cups-pdf.de/" {
+    require "system/glibc"
+    require "system/cups"
+    require "apps/ghostscript"
+    // CUPS runs a backend as root only when it is not readable by others;
+    // cups-pdf then drops to the job's user to write the PDF.
+    file "usr/lib/cups/backend/cups-pdf" mode="0700"
+    file "usr/lib/tmpfiles.d/cups-pdf.conf" mode="0644"
+    tmpfiles "cups-pdf.conf"
+    collect "etc/cups/cups-pdf.conf" preserve=#true
+    collect "usr/**"
+}

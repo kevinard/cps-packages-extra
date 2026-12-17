@@ -1,0 +1,20 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Libertinus font family (OpenType).
+build architecture="x86_64" epoch=1727393251 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "7.051-1" upstream-version="7.051"
+    manifest "package.kdl" sha256="508a4800cd82e0b417475b2bb75c638098c5841ebaf99f8276274abc7d1265cc"
+    source "Libertinus-7.051.tar.zst" size=6801994 sha256="250677c929d3775a30913643594379af264ac2ef2801035aa1dcbe30b9be23a6" {
+        url "https://github.com/alerque/libertinus/releases/download/v7.051/Libertinus-7.051.tar.zst"
+    }
+    script """
+    tar -xf /sources/Libertinus-7.051.tar.zst -C /build
+    cd /build/Libertinus-7.051
+    install -Dm644 -t "$DESTDIR/usr/share/fonts/libertinus" static/OTF/*.otf
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libertinus-fonts" OFL.txt AUTHORS.txt
+    install -Dm644 -t "$DESTDIR/usr/share/doc/libertinus-fonts" README.md FONTLOG.txt documentation/*.pdf
+    """
+}

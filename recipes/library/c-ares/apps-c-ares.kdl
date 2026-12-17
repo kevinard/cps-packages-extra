@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/c-ares" publisher="canopa-extra" summary="Asynchronous DNS resolver library and query tools (tools)" license="MIT" homepage="https://c-ares.org/" {
+    require "system/glibc"
+    require "library/c-ares" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/nlohmann-json" publisher="canopa-extra" summary="Modern C++ JSON containers and serialization headers" license="MIT" homepage="https://json.nlohmann.me/" {
+    collect "usr/**"
+}

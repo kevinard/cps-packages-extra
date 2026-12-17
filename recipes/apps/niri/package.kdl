@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/niri" publisher="canopa-extra" summary="Scrollable-tiling Wayland compositor" license="GPL-3.0-or-later AND MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MPL-2.0 AND Unicode-3.0 AND Zlib" homepage="https://github.com/niri-wm/niri" {
+    require "system/glibc"
+    // niri-session is a Bash script.
+    require "system/bash"
+    collect "usr/**"
+}

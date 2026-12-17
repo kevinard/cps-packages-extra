@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/python-cffi, written for this tree.
+build architecture="x86_64" epoch=1792676403 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "build/python"
+        package "library/python-setuptools"
+    }
+    version "3.12-1" upstream-version="3.12"
+    manifest "package.kdl" sha256="8201e787e442728c32e1e45cc0a7dfca68d6d2f275880837c92b9a608bbce96e"
+    source "pycparser-3.12.tar.gz" size=158785 sha256="f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6" {
+        url "https://files.pythonhosted.org/packages/cb/27/eeb9f307bf07060f3d9f9aa0fb8c15b01bdfded0a941e4b2719c7f94cacd/pycparser-3.12.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/pycparser
+    mkdir -p "$build"
+    tar -xf /sources/pycparser-3.12.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pycparser
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/pycparser/LICENSE"
+    # Upstream's `make test`; the preprocessor tests run cpp from build/base.
+    python3 -m unittest discover -v
+    """
+}

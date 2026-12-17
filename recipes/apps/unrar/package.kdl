@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/unrar" publisher="canopa-extra" summary="RAR archive extraction utility" license="UnRAR" homepage="https://www.rarlab.com/" {
+    require "system/glibc"
+    collect "usr/**"
+}

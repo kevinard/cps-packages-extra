@@ -1,0 +1,17 @@
+Build against the system fmt instead of the bundled copy.
+
+Arch's spdlog-fmt-external.patch; upstream offers this as a tweakme.h
+switch (SPDLOG_FMT_EXTERNAL), and the CMake option alone does not set it
+for code that includes spdlog without spdlog's CMake flags.
+
+--- a/include/spdlog/tweakme.h	2023-01-02 09:57:15.667781832 -0800
++++ b/include/spdlog/tweakme.h	2023-01-02 09:57:17.761105926 -0800
+@@ -78,7 +78,7 @@
+ // In this case spdlog will try to include <fmt/format.h> so set your -I flag
+ // accordingly.
+ //
+-// #define SPDLOG_FMT_EXTERNAL
++#define SPDLOG_FMT_EXTERNAL
+ ///////////////////////////////////////////////////////////////////////////////
+ 
+ ///////////////////////////////////////////////////////////////////////////////

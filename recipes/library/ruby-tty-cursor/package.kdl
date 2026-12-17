@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-tty-cursor" publisher="canopa-extra" summary="Terminal cursor movement and manipulation" license="MIT" homepage="https://ttytoolkit.org/" {
+    require "devel/ruby"
+    collect "usr/**"
+}

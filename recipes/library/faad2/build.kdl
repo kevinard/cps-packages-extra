@@ -1,0 +1,49 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/faad2 2.11.3-1 (BLFS 13.1-systemd,
+// batch media-codec-extensions).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/faad2.html#faad2
+build architecture="x86_64" epoch=1790840744 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+    }
+    version "2.11.4-2" upstream-version="2.11.4"
+    manifest "package.kdl" sha256="f3dbb1c41e36ea979d3b146b2a250d925786b4ed9b798fc195f90acba88f27ef"
+    manifest "apps-faad2.kdl" sha256="b90ed960c435edb03e56933c5c351a9564e580d046cc336e5285d37a7350a77b"
+    source "faad2-2.11.4.tar.gz" size=662855 sha256="ee479ccbae4a8387ab696e6f21a481bd83fe3881471cafa81b4ae59d7d3aed43" {
+        url "https://github.com/knik0/faad2/archive/2.11.4/faad2-2.11.4.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/faad2
+    mkdir -p "$build"
+    tar -xf /sources/faad2-2.11.4.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    cmake -S . -B build -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D BUILD_SHARED_LIBS=ON
+    cmake --build build -j2
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/faad2/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

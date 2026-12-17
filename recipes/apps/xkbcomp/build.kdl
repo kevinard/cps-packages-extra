@@ -1,0 +1,59 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/xkbcomp 1.5.0-1 (BLFS 13.1-systemd,
+// batch xorg-app-font-foundation).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7app.html#xorg7-app
+build architecture="x86_64" epoch=1764734667 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libx11"
+        package "library/libxkbfile"
+        package "library/pkgconf"
+        package "devel/util-macros"
+        package "devel/xorg-build-config"
+        package "devel/xorgproto"
+    }
+    version "1.5.0-2" upstream-version="1.5.0"
+    manifest "package.kdl" sha256="f7998982bdadd21a345ca1834ba97634eb8a9c306f7ab64f0327c747e7c5a223"
+    source "xkbcomp-1.5.0.tar.xz" size=247996 sha256="2ac31f26600776db6d9cd79b3fcd272263faebac7eb85fb2f33c7141b8486060" {
+        url "https://xorg.freedesktop.org/archive/individual/app/xkbcomp-1.5.0.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    source /etc/profile.d/xorg.sh
+    test "$XORG_PREFIX" = /usr
+    cd /sources
+    build=/build/xkbcomp
+    mkdir -p "$build"
+    tar -xf /sources/xkbcomp-1.5.0.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    bash -c "cd '$build' && ./configure $XORG_CONFIG && make"
+    make DESTDIR="$DESTDIR" install
+    # Keep package-generated indexes outside static payload ownership for the CPS aggregate trigger.
+    # The xorg-font-indexes trigger of apps/mkfontscale generates the font
+    # indexes, so the package does not ship the ones its install made.
+    [[ ! -d "$DESTDIR/usr/share/fonts" ]] || find "$DESTDIR/usr/share/fonts" \\( -name fonts.dir -o -name fonts.scale -o -name encodings.dir \\) -delete
+    install -Dm644 'COPYING' "$DESTDIR/usr/share/licenses/xkbcomp/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

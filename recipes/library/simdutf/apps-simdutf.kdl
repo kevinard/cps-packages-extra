@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/simdutf" publisher="canopa-extra" summary="SIMD Unicode validation and conversion (tools)" license="MIT OR Apache-2.0" homepage="https://simdutf.github.io/simdutf/" {
+    require "system/glibc"
+    require "library/simdutf" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/**"
+}

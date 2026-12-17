@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: xarchiver, a GTK front end to command-line archivers.
+build architecture="x86_64" epoch=1782762402 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/docbook-xml"
+        package "devel/docbook-xsl"
+        package "devel/gettext"
+        package "devel/intltool"
+        package "devel/libxslt-tools"
+        package "library/gdk-pixbuf"
+        package "library/glib"
+        package "library/gtk3"
+    }
+    version "0.5.4.27-2" upstream-version="0.5.4.27"
+    manifest "package.kdl" sha256="cc804db454f4251c2632ae7cf81ea58c28b3b775c7f5481241bb6b6ff5ab3945"
+    source "xarchiver-0.5.4.27.tar.gz" size=1201043 sha256="a52db2697f433621346dc4af59952728192878471e29f46b4b4221b7d5623a86" {
+        url "https://github.com/ib/xarchiver/archive/0.5.4.27/xarchiver-0.5.4.27.tar.gz"
+    }
+    script """
+    tar -xf /sources/xarchiver-0.5.4.27.tar.gz -C /build
+    cd /build/xarchiver-0.5.4.27
+    # The repository ships a generated configure and the built manual.
+    # --disable-gtk2 makes GTK 3 required instead of a silent fallback.
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-debug --disable-gtk2
+    make
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/xarchiver/COPYING"
+    """
+}

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/waybar" publisher="canopa-extra" summary="Highly customizable Wayland bar" license="MIT" homepage="https://github.com/Alexays/Waybar" {
+    require "system/glibc"
+    collect "usr/**"
+}

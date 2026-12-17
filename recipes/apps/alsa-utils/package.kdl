@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/alsa-utils" publisher="canopa-extra" summary="ALSA utilities: alsamixer, aplay, arecord, alsactl and more" license="GPL-2.0-or-later" homepage="https://www.alsa-project.org/" {
+    require "system/glibc"
+    require "system/bash"
+    file "usr/lib/tmpfiles.d/alsa-utils.conf" mode="0644"
+    tmpfiles "alsa-utils.conf"
+    collect "usr/**"
+}

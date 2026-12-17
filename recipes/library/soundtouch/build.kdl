@@ -1,0 +1,54 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/soundtouch 2.4.1-1 (BLFS 13.1-systemd,
+// batch audio-processing-foundation).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/soundtouch.html#soundtouch
+build architecture="x86_64" epoch=1774778992 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+    }
+    version "2.4.1-2" upstream-version="2.4.1"
+    manifest "package.kdl" sha256="099901b7efb6c8b66bf4763d63c7f6efff2bf0c60679c8192636ce04b2962cae"
+    manifest "apps-soundtouch.kdl" sha256="41fa729801e6378612c3f336a72df7319d639c56348e24341e0a23a2f1274b5c"
+    source "soundtouch-2.4.1.tar.gz" size=607365 sha256="e07abf20ce8f95850c280132e1f61ad400fc1f4011b7fac698a503de6aab6733" {
+        url "https://www.surina.net/soundtouch/soundtouch-2.4.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/soundtouch.html#soundtouch
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/soundtouch
+    mkdir -p "$build"
+    tar -xf /sources/soundtouch-2.4.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./bootstrap
+    ./configure --prefix=/usr --docdir=/usr/share/doc/soundtouch-2.4.1
+    make
+    make DESTDIR="$DESTDIR" install
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/soundtouch/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

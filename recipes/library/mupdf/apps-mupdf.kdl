@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/mupdf" publisher="canopa-extra" summary="MuPDF command-line tools (mutool, muraster)" license="AGPL-3.0-or-later" homepage="https://mupdf.com/" {
+    require "system/glibc"
+    require "library/mupdf" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

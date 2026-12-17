@@ -1,0 +1,54 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Qt 6 development tools (Designer, Linguist, Assistant, qdbus, qtdiag) and QtHelp.
+build architecture="x86_64" epoch=1794865639 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/vulkan-headers"
+        package "library/qt6-base"
+        package "library/qt6-declarative"
+        package "library/sqlite"
+        package "library/zstd"
+        // For the tests: a font.
+        package "apps/dejavu-fonts"
+    }
+    version "6.12.1-1" upstream-version="6.12.1"
+    manifest "package.kdl" sha256="be1c2dd8f5ae4b5428cd0c0d511cf7ed49849d5b775f068cf2dc8ee1482b36c8"
+    source "qttools-everywhere-src-6.12.1.tar.xz" size=10937792 sha256="0d3d1a7eba32d1477f36211fb527c2c75f60cb10f3ddc41fdb804fd94147b640" {
+        url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qttools-everywhere-src-6.12.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/qttools-everywhere-src-6.12.1.tar.xz
+    cd qttools-everywhere-src-6.12.1
+    # Qt's toolchain file, as qt-cmake passes it: the module_includes test
+    # needs it to find Qt6 (see library/qt6-svg).
+    # tst_lconvert and tst_ltext2id run without a QCoreApplication, so they
+    # would not read the qt.conf written below; give them one.
+    sed -i 's/^QTEST_APPLESS_MAIN(/QTEST_GUILESS_MAIN(/' \\
+        tests/auto/linguist/lconvert/tst_lconvert.cpp tests/auto/linguist/ltext2id/tst_ltext2id.cpp
+    cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\
+        -DCMAKE_TOOLCHAIN_FILE=/usr/lib/cmake/Qt6/qt.toolchain.cmake \\
+        -DQT_BUILD_TESTS=ON \\
+        -DQT_INSTALL_XDG_DESKTOP_ENTRIES=ON \\
+        -DFEATURE_clang=OFF \\
+        -DCMAKE_DISABLE_FIND_PACKAGE_WrapLibClang=ON
+    cmake --build build
+    export HOME=$PWD/home XDG_RUNTIME_DIR=$PWD/runtime
+    mkdir -p "$HOME" && install -dm700 "$XDG_RUNTIME_DIR"
+    # The Linguist and attribution scanner tests run the tools from
+    # QLibraryInfo's paths. A merging qt.conf next to each test (the overlay
+    # Qt's development builds generate) points those at the build tree.
+    for dir in linguist/lcheck linguist/lconvert linguist/lrelease linguist/ltext2id \\
+        linguist/lupdate qtattributionsscanner; do
+        printf '[Config]\\nMergeQtConf = true\\n[Paths]\\nBinaries = %s\\nLibraryExecutables = %s\\n' \\
+            "$PWD/build/lib/qt6/bin" "$PWD/build/lib/qt6" > "build/tests/auto/$dir/qt.conf"
+    done
+    # QtHelp clamps the documentation timestamps it stores to SOURCE_DATE_EPOCH,
+    # so with it set every writable setup re-registers the documentation, which
+    # the qhelpcollectionhandler large-id tests do not expect.
+    env -u SOURCE_DATE_EPOCH QT_QPA_PLATFORM=offscreen \\
+        ctest --test-dir build --output-on-failure --timeout 600 -j4
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qt6-tools" LICENSES/*
+    """
+}

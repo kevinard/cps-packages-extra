@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libb2" publisher="canopa-extra" summary="BLAKE2b, BLAKE2s, BLAKE2bp and BLAKE2sp hash functions" license="CC0-1.0" homepage="https://blake2.net/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

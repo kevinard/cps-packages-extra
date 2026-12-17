@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/srt" publisher="canopa-extra" summary="Secure Reliable Transport tools: srt-live-transmit, srt-file-transmit, srt-tunnel" license="MPL-2.0" homepage="https://www.srtalliance.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "library/srt" version="={version}"
+    collect "usr/bin/**"
+}

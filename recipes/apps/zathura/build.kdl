@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: zathura, a minimalistic keyboard-driven document viewer.
+build architecture="x86_64" epoch=1792761980 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/desktop-file-utils"
+        package "apps/glib"
+        package "devel/gettext"
+        package "library/cairo"
+        package "library/girara"
+        package "library/glib"
+        package "library/gtk4"
+        package "library/json-glib"
+        package "library/libmagic"
+        package "library/libseccomp"
+        package "library/sqlite"
+        package "library/xxhash"
+    }
+    version "2026.10.23-1" upstream-version="2026.10.23"
+    manifest "package.kdl" sha256="ddde3b437d9994cd4ede1fcb868aa5cf5b7b69d1aa59d8704194d08c4de453c0"
+    source "zathura-2026.10.23.tar.gz" size=543150 sha256="664e3770fd487e3a0a47b05bb53b25cf0deca4ca001c7b82b0fb2fbb754b37d8" {
+        url "https://github.com/pwmt/zathura/archive/refs/tags/2026.10.23.tar.gz"
+    }
+    script """
+    tar -xf /sources/zathura-2026.10.23.tar.gz
+    cd zathura-2026.10.23
+    meson setup build --prefix=/usr --buildtype=release -Dsynctex=disabled -Dseccomp=enabled \\
+        -Dmanpages=disabled -Dtests-x11=disabled -Dtests-wayland=disabled -Dconvert-icon=disabled
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/zathura/LICENSE"
+    """
+}

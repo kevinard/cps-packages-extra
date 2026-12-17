@@ -1,0 +1,49 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: blueman, a GTK Bluetooth manager.
+build architecture="x86_64" epoch=1751396584 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        // glib-compile-schemas, which gio-2.0.pc names.
+        package "apps/glib"
+        package "devel/gettext"
+        package "devel/python"
+        package "library/bluez"
+        package "library/glib"
+        package "library/gtk3"
+        package "library/libpulse"
+        package "library/networkmanager"
+        package "library/pango"
+        package "library/python-cairo"
+        package "library/python-cython"
+        package "library/python-gobject"
+        // The D-Bus tests start private buses with python-dbusmock.
+        package "library/python-dbusmock"
+        package "system/dbus"
+        package "system/iproute2"
+    }
+    version "2.4.6-1" upstream-version="2.4.6"
+    manifest "package.kdl" sha256="f43d96434985f298ac70d0ba042dde777d46f1e4e31f608421c831dc4c01298e"
+    source "blueman-2.4.6.tar.xz" size=1599456 sha256="c712a737f9855906684c074d166d4f10c7f165378af96612818bbffcfbf8e566" {
+        url "https://github.com/blueman-project/blueman/releases/download/2.4.6/blueman-2.4.6.tar.xz"
+    }
+    script """
+    tar -xf /sources/blueman-2.4.6.tar.xz -C /build
+    cd /build/blueman-2.4.6
+    # No Caja, Nemo or Nautilus send-to extensions; the Thunar one stays.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Ddhcp-config-path=/etc/dhcpd.conf -Dsendto-plugins='[]'
+    meson compile -C build
+    meson install -C build --destdir "$DESTDIR"
+    # Upstream's unittest suite imports every module of the installed
+    # package (Constants.py and _blueman are generated) from a scratch tree.
+    pydir=$(python3 -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+    tests=$(mktemp -d)
+    cp -r test "$tests/test"
+    # Skipped: KillSwitch and RfKill refuse to import without /dev/rfkill.
+    sed -i 's/test_cases.addTest(TestImports(package.name))/if not package.name.endswith(("KillSwitch", "RfKill")): &/' "$tests/test/test_imports.py"
+    ln -s "$DESTDIR$pydir/blueman" "$tests/blueman"
+    (cd "$tests" && PYTHONPATH="$DESTDIR$pydir" PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v)
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/blueman/COPYING"
+    """
+}

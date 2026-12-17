@@ -1,0 +1,66 @@
+schema-version 1 kind="build-recipe"
+// Curated from canopa-linux system/screen 5.0.2-1 (BLFS 13.1-systemd,
+// batch device-archive-foundation). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/screen.html#screen
+build architecture="x86_64" epoch=1795561502 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libxcrypt"
+        package "library/ncurses"
+        package "system/ncurses-tools"
+    }
+    version "5.0.3-2" upstream-version="5.0.3"
+    manifest "package.kdl" sha256="64eec0fb719563a9ae217e4c6cda85854685f6494d24f7d2b89a804d699c506c"
+    source "screen-5.0.3.tar.gz" size=892491 sha256="941c98ffecdca4bff4bbd1cd6f08fbd18967353affc46521040a999dafbd39a2" {
+        url "https://ftp.gnu.org/gnu/screen/screen-5.0.3.tar.gz"
+        url "https://ftpmirror.gnu.org/screen/screen-5.0.3.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/screen.html#screen
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/screen
+    mkdir -p "$build"
+    tar -xf /sources/screen-5.0.3.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --infodir=/usr/share/info --mandir=/usr/share/man --disable-pam --enable-socket-dir=/run/screen --with-pty-group=5 --with-system_screenrc=/etc/screenrc
+    sed -i -e 's%/usr/local/etc/screenrc%/etc/screenrc%' etc/* doc/*
+    make
+    # Release source supplies a real check target although the book says no suite.
+    install -dm700 -o builder -g builder "$build/test-sockets"
+    run_test env SCREENDIR="$build/test-sockets" make check
+    make DESTDIR="$DESTDIR" install
+    # The BLFS development book no longer installs screen setuid root.
+    chmod u-s "$DESTDIR/usr/bin/screen-5.0.3"
+    # Without setuid, screen cannot create the socket directory itself; it
+    # accepts a root-owned mode 0777 directory there (sticky bit allowed).
+    install -dm755 "$DESTDIR/usr/lib/tmpfiles.d"
+    printf '%s\\n' 'd /run/screen 1777 root root -' > "$DESTDIR/usr/lib/tmpfiles.d/screen.conf"
+    install -Dm644 etc/etcscreenrc "$DESTDIR/etc/screenrc"
+    install -Dm644 "list_license.c" "$DESTDIR/usr/share/licenses/screen/list_license.c"
+    install -Dm644 "COPYING" "$DESTDIR/usr/share/licenses/screen/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

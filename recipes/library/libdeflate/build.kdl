@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libdeflate, a fast DEFLATE, zlib and gzip library, and its gzip-compatible tools.
+build architecture="x86_64" epoch=1787414742 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/zlib"
+    }
+    version "1.26-1" upstream-version="1.26"
+    manifest "package.kdl" sha256="e5dfb9ca78d73bb320e7bde34f02798203a0601bf682a77fae252fb3dc36ce86"
+    manifest "apps-libdeflate-tools.kdl" sha256="452a223b39b939cd0a39bdd86e05967cdbf5b06b0b076dd9c4cd2190bea47281"
+    source "libdeflate-1.26.tar.gz" size=198768 sha256="bba03fffc5538576213675ce6968fcff6ce2e67d82e4d5febea2d05f9f13cf85" {
+        url "https://github.com/ebiggers/libdeflate/archive/v1.26/libdeflate-1.26.tar.gz"
+    }
+    script """
+    tar -xf /sources/libdeflate-1.26.tar.gz
+    cd libdeflate-1.26
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DLIBDEFLATE_BUILD_STATIC_LIB=OFF -DLIBDEFLATE_BUILD_TESTS=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure --no-tests=error
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libdeflate/COPYING"
+    """
+}

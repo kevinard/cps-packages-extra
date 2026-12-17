@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/zip" publisher="canopa-extra" summary="Info-ZIP archive creation and maintenance tools" license="Info-ZIP" homepage="https://infozip.sourceforge.net/Zip.html" {
+    require "system/glibc"
+    collect "usr/**"
+}

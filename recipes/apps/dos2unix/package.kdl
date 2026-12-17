@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/dos2unix" publisher="canopa-extra" summary="DOS, Unix and Mac text line ending conversion tools" license="BSD-2-Clause" homepage="https://waterlan.home.xs4all.nl/dos2unix.html" {
+    require "system/glibc"
+    collect "usr/**"
+}

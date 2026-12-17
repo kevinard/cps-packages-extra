@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-thread-order" publisher="canopa-extra" summary="Test helper for ordering threaded Ruby code" license="MIT" homepage="https://github.com/JoshCheek/thread_order" {
+    require "devel/ruby"
+    collect "usr/**"
+}

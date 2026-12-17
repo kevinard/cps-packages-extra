@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/exo" publisher="canopa-extra" summary="Xfce application helpers (exo-open, exo-desktop-item-edit)" license="GPL-2.0-or-later" homepage="https://docs.xfce.org/xfce/exo/start" {
+    require "system/glibc"
+    require "library/exo" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+    collect "usr/share/licenses/exo-tools/**"
+}

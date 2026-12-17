@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libcupsfilters" publisher="canopa-extra" summary="OpenPrinting filter functions library (PDF, raster and image conversion for printing)" license="Apache-2.0 WITH LLVM-exception" homepage="https://github.com/OpenPrinting/libcupsfilters" {
+    // pdftoppm renders PDF for raster printers.
+    require "apps/poppler"
+    collect "usr/**"
+}

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/ast-grep" publisher="canopa-extra" summary="Structural code search, lint and rewrite tool" license="MIT AND Apache-2.0 AND BSD-3-Clause AND ISC AND MIT-0 AND MPL-2.0 AND Unicode-3.0" homepage="https://ast-grep.github.io/" {
+    require "system/glibc"
+    collect "usr/**"
+}

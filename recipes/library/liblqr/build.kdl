@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Liquid Rescale, a seam-carving library.
+build architecture="x86_64" epoch=1725019950 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/glib"
+    }
+    version "0.4.3-1" upstream-version="0.4.3"
+    manifest "package.kdl" sha256="f97f4dc2dfdc39be06723ad16c056eb7df96e47c5b42ab5e9bc0c109d4c7c8c5"
+    source "liblqr-0.4.3.tar.gz" size=523978 sha256="64b0c4ac76d39cca79501b3f53544af3fc5f72b536ac0f28d2928319bfab6def" {
+        url "https://github.com/carlobaldassi/liblqr/archive/v0.4.3/liblqr-0.4.3.tar.gz"
+    }
+    script """
+    tar -xf /sources/liblqr-0.4.3.tar.gz
+    cd liblqr-0.4.3
+    # The old sources do not build as C23, GCC 16's default.
+    ./configure --prefix=/usr --disable-static CFLAGS='-O2 -std=gnu17'
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/liblqr/COPYING"
+    """
+}

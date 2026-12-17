@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libp11" publisher="canopa-extra" summary="PKCS#11 wrapper library, OpenSSL engine and provider" license="LGPL-2.1-or-later" homepage="https://github.com/OpenSC/libp11" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

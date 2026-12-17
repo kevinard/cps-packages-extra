@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "devel/gdb" publisher="canopa-extra" summary="The GNU debugger, gdbserver and GDB's Python support files" license="GPL-3.0-or-later AND LGPL-3.0-or-later" homepage="https://www.gnu.org/software/gdb/" {
+    require "system/glibc"
+    require "devel/python"
+    collect "usr/**"
+}

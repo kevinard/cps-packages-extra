@@ -1,0 +1,73 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/perl-extutils-helpers 0.028-2 (BLFS 13.1-systemd,
+// batch perl-foundation).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-extutils-helpers
+build architecture="x86_64" epoch=1725308714 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/perl"
+        package "devel/python"
+    }
+    version "0.028-2" upstream-version="0.028"
+    manifest "package.kdl" sha256="9e265d627e847e5d0b8f4e2c5e4e73407def6576e9500b3d7a1b847787bb5118"
+    source "ExtUtils-Helpers-0.028.tar.gz" size=16620 sha256="c8574875cce073e7dc5345a7b06d502e52044d68894f9160203fcaab379514fe" {
+        url "https://cpan.metacpan.org/authors/id/L/LE/LEONT/ExtUtils-Helpers-0.028.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/perl-deps.html#perl-extutils-helpers
+    # Preserve upstream TAP output; stage installation through CPS.
+    export LC_ALL=C.UTF-8 PERL_MM_USE_DEFAULT=1
+    cd /sources
+    build=/build/perl-extutils-helpers-2
+    mkdir -p "$build"
+    tar -xf ExtUtils-Helpers-0.028.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # Keep site manuals distinct from dual-life modules in the Perl core.
+    perl Makefile.PL MAN3EXT=3pm
+    make
+    run_test make test
+    make DESTDIR="$DESTDIR" install
+    for license in LICENSE LICENCE COPYING COPYRIGHT Copyright; do
+        [[ -f "$license" ]] || continue
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/perl-extutils-helpers/$license"
+    done
+    # perllocal.pod is a machine-wide installation journal that no module owns.
+    find "$DESTDIR" -name perllocal.pod -delete
+    # MakeMaker installs XS modules read-only; CPS strips them in place.
+    find "$DESTDIR" -type f -name '*.so' -exec chmod u+w {} +
+    # MakeMaker records DESTDIR in .packlist entries. Retain per-module records
+    # with final installed paths; verify each entry against the staged payload.
+    python3 - "$DESTDIR" <<'PYPACKLIST'
+    from pathlib import Path
+    import sys
+    root=Path(sys.argv[1]);prefix=str(root)
+    for path in root.rglob('.packlist'):
+        lines=[]
+        for line in path.read_text().splitlines():
+            if line.startswith(prefix+'/'):line=line[len(prefix):]
+            assert line.startswith('/') and prefix not in line,line
+            target=root/line.lstrip('/')
+            assert target.is_file() or target.is_symlink(),line
+            lines.append(line)
+        path.write_text('\\n'.join(lines)+'\\n')
+    PYPACKLIST
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,47 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Qt 5 Wayland platform plugin and compositor module.
+build architecture="x86_64" epoch=1764098735 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/vulkan-headers"
+        package "devel/wayland"
+        package "library/libxcomposite"
+        package "library/libxkbcommon"
+        package "library/mesa"
+        package "library/qt5-base"
+        package "library/qt5-declarative"
+        package "library/wayland"
+        package "apps/dejavu-fonts"
+        // For the client tests: a keymap, a session bus for inputcontext, and
+        // a cursor theme with an animated wait cursor for tst_seatv4.
+        package "apps/adwaita-cursors"
+        package "system/dbus"
+        package "system/xkeyboard-config"
+    }
+    version "5.15.19-2" upstream-version="5.15.19"
+    manifest "package.kdl" sha256="c8b49a2136cfa2fa907ae0ef17949a3401a40a8a1529ed425da5454a926e5ad1"
+    source "qtwayland-everywhere-opensource-src-5.15.19.tar.xz" size=547652 sha256="9efee6413514986353faace0415ad238b5ab00f8ecb0693381f563076e95ec93" {
+        url "https://download.qt.io/archive/qt/5.15/5.15.19/submodules/qtwayland-everywhere-opensource-src-5.15.19.tar.xz"
+    }
+    script """
+    tar -xf /sources/qtwayland-everywhere-opensource-src-5.15.19.tar.xz
+    cd qtwayland-everywhere-src-5.15.19
+    qmake
+    make
+    make INSTALL_ROOT="$DESTDIR" install
+    # The client tests run against a mock compositor in the test process.
+    export XDG_RUNTIME_DIR=$PWD/runtime
+    install -dm700 "$XDG_RUNTIME_DIR"
+    # The tests' mock compositors link protocol code generated from the
+    # bundled wayland.xml, whose wl_shm (version 1) overrides libwayland's:
+    # the old mock's wl_display_init_shm then fails and the client crashes
+    # without wl_shm. Build the tests, after installing the library, from
+    # the installed libwayland's XML.
+    cp /usr/share/wayland/wayland.xml src/3rdparty/protocol/wayland.xml
+    (cd tests/auto/client && qmake && make &&
+        QT_QPA_PLATFORM=wayland XCURSOR_THEME=Adwaita dbus-run-session -- make check)
+    find "$DESTDIR/usr/lib" -type f -name '*.prl' -exec sed -i -e '/^QMAKE_PRL_BUILD_DIR/d' {} +
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qt5-wayland" LICENSE.*
+    """
+}

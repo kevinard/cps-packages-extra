@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "library/libweston" publisher="canopa-extra" summary="Library for building Wayland compositors, with Weston's backends and renderers" license="MIT" homepage="https://wayland.freedesktop.org/" {
+    collect "usr/lib/libweston-15.so*"
+    collect "usr/lib/libweston-15/**"
+    collect "usr/include/libweston-15/**"
+    collect "usr/lib/pkgconfig/libweston-15.pc"
+    collect "usr/share/pkgconfig/libweston-15-protocols.pc"
+    collect "usr/share/libweston-15/**"
+    collect "usr/share/licenses/libweston/**"
+}

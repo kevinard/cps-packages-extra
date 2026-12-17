@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libcanberra-tools" publisher="canopa-extra" summary="Implementation of the XDG Sound Theme and Name Specifications (canberra-gtk-play, boot sounds)" license="LGPL-2.1-or-later" homepage="https://0pointer.net/lennart/projects/libcanberra/" {
+    require "system/glibc"
+    require "library/libcanberra-gtk3" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/lib/systemd/**"
+}

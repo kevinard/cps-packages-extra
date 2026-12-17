@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Vim help file grammar for tree-sitter.
+build architecture="x86_64" epoch=1765787078 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "4.1.0-1" upstream-version="4.1.0"
+    manifest "package.kdl" sha256="76ecc2e8d07faf009eeaafb9d1f83de4a8a0f17b7664c02bff63449a3bc253df"
+    source "tree-sitter-vimdoc-4.1.0.tar.gz" size=61551 sha256="020e8f117f648c8697fca967995c342e92dbd81dab137a115cc7555207fbc84f" {
+        url "https://github.com/neovim/tree-sitter-vimdoc/archive/v4.1.0/tree-sitter-vimdoc-4.1.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/tree-sitter-vimdoc-4.1.0.tar.gz -C /build
+    cd /build/tree-sitter-vimdoc-4.1.0
+    # CFLAGS replaces upstream's empty default; the Makefile adds -fPIC.
+    make PREFIX=/usr CFLAGS=-O2
+    make PREFIX=/usr DESTDIR="$DESTDIR" install
+    rm "$DESTDIR"/usr/lib/*.a
+    # Neovim and other users load parsers from /usr/lib/tree_sitter/LANG.so.
+    install -d "$DESTDIR/usr/lib/tree_sitter"
+    ln -s "../$(readlink "$DESTDIR/usr/lib/libtree-sitter-vimdoc.so")" "$DESTDIR/usr/lib/tree_sitter/vimdoc.so"
+    install -Dm644 -t "$DESTDIR/usr/share/doc/tree-sitter-vimdoc" README.md
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/tree-sitter-vimdoc" LICENSE
+    """
+}

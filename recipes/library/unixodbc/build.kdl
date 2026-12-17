@@ -1,0 +1,55 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/unixodbc 2.3.14-1 (BLFS 13.1-systemd,
+// batch graphics-runtime).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/unixodbc.html#unixodbc
+build architecture="x86_64" epoch=1759822538 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "library/readline"
+    }
+    version "2.3.14-2" upstream-version="2.3.14"
+    manifest "package.kdl" sha256="941900a16bdd0b19674d51d213c2a66d3e2d796a8cec0b359cb8e753c2607176"
+    manifest "apps-unixodbc.kdl" sha256="c68b9c8853c51bfbfafb200fa00d14b8b1f16e450ae7057880b38c3c4acdc58c"
+    source "unixODBC-2.3.14.tar.gz" size=855689 sha256="3bd23171aca274820ef5cb4961b191adf2cf98509bea4d1b1b0a8630359ee2fb" {
+        url "https://github.com/lurcher/unixODBC/archive/v2.3.14/unixODBC-2.3.14.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Instructions: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/unixodbc.html#unixodbc
+    # Retain upstream outcomes and install through a CPS prototype.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/unixodbc
+    mkdir -p "$build"
+    tar -xf unixODBC-2.3.14.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    autoreconf -fiv
+    ./configure --prefix=/usr --sysconfdir=/etc/unixODBC
+    make
+    make DESTDIR="$DESTDIR" install
+    find doc -name 'Makefile*' -delete
+    chmod 644 doc/{lst,ProgrammerManual/Tutorial}/*
+    install -dm755 "$DESTDIR/usr/share/doc/unixODBC-2.3.14"
+    cp -R doc/. "$DESTDIR/usr/share/doc/unixODBC-2.3.14/"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

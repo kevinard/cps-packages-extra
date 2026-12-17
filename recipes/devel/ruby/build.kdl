@@ -1,0 +1,78 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree for library/tidy-html5's regression tests.
+// Book: https://www.linuxfromscratch.org/blfs/view/svn/general/ruby.html
+build architecture="x86_64" epoch=1795040640 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        // TestTimeTZ reads the zoneinfo database, Addrinfo tests read
+        // /etc/services, and process specs run ps and pgrep.
+        package "system/iana-etc"
+        package "system/procps-ng"
+        package "system/tzdata"
+        package "library/libffi"
+        package "library/libyaml"
+        package "library/openssl"
+        package "library/zlib"
+        // test-syntax-suggest runs with RSpec, which needs Ruby.
+        package "library/ruby-rspec" bootstrap=#true
+    }
+    // Many tests serve on loopback, and Socket.getifaddrs needs a netlink socket.
+    sandbox {
+        allow "socket:inet" "socket:inet6" "socket:netlink-route"
+    }
+    version "4.0.10-3" upstream-version="4.0.10"
+    manifest "package.kdl" sha256="9d2d23d18eed0aa9f7f9a053bc714a32546eb135b13dcd987593b55e9feb46de"
+    source "ruby-4.0.10.tar.xz" size=18133108 sha256="1537f7a6003c436546ecab6b48b6e7725a9af2328f45a8af7f42f41c5df90ab8" {
+        url "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.xz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    build=/build/ruby
+    mkdir -p "$build"
+    tar -xf /sources/ruby-4.0.10.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-rpath --enable-shared --without-valgrind --without-baseruby \\
+        ac_cv_func_qsort_r=no --docdir=/usr/share/doc/ruby-4.0.10
+    make
+    # The sandbox maps only the build user and group, so chown, setuid and
+    # setgid to other ids fail with EINVAL instead of EPERM, and the build
+    # user owns /etc/passwd. Its seccomp filter answers EPERM for socket
+    # families it denies.
+    excludes=$build/canopa-excludes
+    mkdir -p "$excludes"
+    cat > "$excludes/TestFileUtils.rb" <<'EOF'
+    reason = "chown to an unmapped group fails with EINVAL in the build sandbox"
+    %i[test_chown test_chown_R test_chown_R_without_permission test_chown_without_permission
+       test_chown_dir_group_ownership_not_recursive test_chown_noop].each { |t| exclude(t, reason) }
+    EOF
+    cat > "$excludes/TestPathname.rb" <<'EOF'
+    exclude(:test_chown, "chown to root fails with EINVAL in the build sandbox")
+    exclude(:test_lchown, "chown to root fails with EINVAL in the build sandbox")
+    EOF
+    cat > "$excludes/TestProcess.rb" <<'EOF'
+    exclude(:test_execopts_uid, "setuid to another user fails with EINVAL in the build sandbox")
+    exclude(:test_execopts_gid, "setgid to another group fails with EINVAL in the build sandbox")
+    EOF
+    specopts="-E 'raises Errno::EAFNOSUPPORT or Errno::EPROTONOSUPPORT'"
+    specopts+=" -E 'owned? returns false'"
+    specopts+=" -E 'raises Errno::ERPERM if run by a non'"
+    specopts+=" -E 'grpowned? takes non primary groups into account'"
+    # check without test-syntax-suggest, which runs below.
+    EXCLUDES=$excludes make -k test test-tool test-all test-spec SPECOPTS="$specopts"
+    # Its prepare step downloads RSpec from rubygems.org, so it runs only
+    # when the toolchain has RSpec, which the built ruby finds through
+    # GEM_PATH, with the binstub where the step would install it.
+    # common.mk clears GEM_PATH, so it goes on the command line.
+    if command -v rspec > /dev/null; then
+        mkdir -p .bundle/bin
+        cp "$(command -v rspec)" .bundle/bin/rspec
+        make test-syntax-suggest PREPARE_SYNTAX_SUGGEST= GEM_PATH="$(ruby -e 'print Gem.default_dir')"
+    fi
+    XDG_DATA_HOME=/tmp make install
+    for license in BSDL COPYING LEGAL; do
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/ruby/$license"
+    done
+    """
+}

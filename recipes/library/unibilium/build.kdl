@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: unibilium, a terminfo parsing library.
+build architecture="x86_64" epoch=1788074123 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "devel/perl"
+    }
+    version "2.1.4-1" upstream-version="2.1.4"
+    manifest "package.kdl" sha256="59f2384f355cc0c330de14c6df82d7b8867868df99dbcd0f310eab3419114332"
+    source "unibilium-2.1.4.tar.gz" size=126284 sha256="7360907bcf79ba49f6fc4a504767ff86e93ab9018477026fcc70d5ab77e1f2c1" {
+        url "https://github.com/neovim/unibilium/archive/v2.1.4/unibilium-2.1.4.tar.gz"
+    }
+    script """
+    tar -xf /sources/unibilium-2.1.4.tar.gz -C /build
+    cd /build/unibilium-2.1.4
+    autoreconf -fi
+    ./configure --prefix=/usr --disable-static
+    make
+    make test
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/unibilium" LICENSE LGPLv3 GPLv3
+    """
+}

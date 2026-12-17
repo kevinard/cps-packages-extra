@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Intel's oneVPL runtime for Tiger Lake and newer GPUs.
+build architecture="x86_64" epoch=1789363223 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/libva"
+        package "library/libdrm"
+    }
+    version "26.3.5-1" upstream-version="26.3.5"
+    manifest "package.kdl" sha256="23d44a350d92d5d73ac207f88c0d9ce6f9e3f8d8a17a58a999e04175116e6808"
+    source "vpl-gpu-rt-26.3.5.tar.gz" size=9208495 sha256="92867a0f8c09d81419102a61713e9f98dfd2af3fc9c91c6f4fb6d0c784c8e442" {
+        url "https://github.com/intel/vpl-gpu-rt/archive/intel-onevpl-26.3.5/vpl-gpu-rt-26.3.5.tar.gz"
+    }
+    script """
+    tar -xf /sources/vpl-gpu-rt-26.3.5.tar.gz
+    cd vpl-gpu-rt-intel-onevpl-26.3.5
+    export CFLAGS="${CFLAGS:-} -DNDEBUG" CXXFLAGS="${CXXFLAGS:-} -DNDEBUG"
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DBUILD_TESTS=OFF -DMFX_ENABLE_AENC=ON -Wno-author
+    ninja -C build
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/vpl-gpu-rt/LICENSE"
+    """
+}

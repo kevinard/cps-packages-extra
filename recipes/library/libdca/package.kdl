@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libdca" publisher="canopa-extra" summary="Library for decoding DTS Coherent Acoustics streams" license="GPL-2.0-or-later" homepage="https://www.videolan.org/developers/libdca.html" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

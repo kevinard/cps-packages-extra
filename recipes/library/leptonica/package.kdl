@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/leptonica" publisher="canopa-extra" summary="Image processing and analysis library" license="BSD-2-Clause" homepage="https://github.com/DanBloomberg/leptonica" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

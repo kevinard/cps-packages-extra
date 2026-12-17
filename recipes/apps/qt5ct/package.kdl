@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/qt5ct" publisher="canopa-extra" summary="Qt 5 configuration utility and platform theme plugin" license="BSD-2-Clause" homepage="https://qt5ct.sourceforge.io/" {
+    require "system/glibc"
+    collect "usr/**"
+}

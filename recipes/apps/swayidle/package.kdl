@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/swayidle" publisher="canopa-extra" summary="Idle management daemon for Wayland" license="MIT" homepage="https://github.com/swaywm/swayidle" {
+    require "system/glibc"
+    collect "usr/**"
+}

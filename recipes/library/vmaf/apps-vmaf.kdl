@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/vmaf" publisher="canopa-extra" summary="vmaf command-line video quality tool" license="BSD-2-Clause-Patent" homepage="https://github.com/Netflix/vmaf" {
+    require "system/glibc"
+    require "library/vmaf" version="={version}"
+    collect "usr/bin/**"
+}

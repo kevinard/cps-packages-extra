@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "system/i2c-tools" publisher="canopa-extra" summary="I2C and SMBus tools, libi2c, and access to the I2C buses for the i2c group" license="GPL-2.0-or-later AND LGPL-2.1-or-later" homepage="https://i2c.wiki.kernel.org/index.php/I2C_Tools" {
+    require "system/glibc"
+    require "devel/perl"
+    file "usr/lib/sysusers.d/i2c-tools.conf" mode="0644"
+    sysusers "i2c-tools.conf"
+    collect "usr/**"
+}

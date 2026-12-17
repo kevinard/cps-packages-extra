@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/glu" publisher="canopa-extra" summary="Mesa OpenGL utility library (GLU)" license="SGI-B-2.0 AND MIT" homepage="https://gitlab.freedesktop.org/mesa/glu" {
+    collect "usr/**"
+}

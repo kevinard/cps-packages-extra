@@ -1,0 +1,49 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: hyprtoolkit, a Wayland GUI toolkit of the Hyprland projects.
+build architecture="x86_64" epoch=1795612779 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/googletest"
+        package "devel/hyprwayland-scanner"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/abseil-cpp"
+        package "library/aquamarine"
+        package "library/cairo"
+        package "library/glib"
+        package "library/hyprgraphics"
+        package "library/hyprlang"
+        package "library/hyprutils"
+        package "library/iniparser"
+        package "library/libdrm"
+        package "library/libxkbcommon"
+        package "library/mesa"
+        package "library/pango"
+        package "library/pixman"
+        package "library/wayland"
+        // Tests: a keymap for the text input tests, a font for text layout.
+        package "system/xkeyboard-config"
+        package "apps/dejavu-fonts"
+    }
+    version "0.7.0-1" upstream-version="0.7.0"
+    manifest "package.kdl" sha256="90d9303c12afa339b9e09483f56d1da55a7222d02cba3c09124977d1d4003f70"
+    source "hyprtoolkit-0.7.0.tar.gz" size=630342 sha256="7dc82a531537fd068f51110fa49c4cab01f3419d9e2cb8c2c2f2e8c49e26bcde" {
+        url "https://github.com/hyprwm/hyprtoolkit/archive/v0.7.0/hyprtoolkit-0.7.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/hyprtoolkit-0.7.0.tar.gz
+    cd hyprtoolkit-0.7.0
+    # Mesa is built without GLVND, so there is no libOpenGL; hyprtoolkit
+    # renders with GLES 3, which CMake finds as OpenGL::GLES3.
+    sed -i 's/OpenGL::OpenGL/OpenGL::GLES3/g' CMakeLists.txt
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    # Upstream builds its unit tests only in a Debug tree.
+    cmake -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Debug
+    cmake --build build-tests --target hyprtoolkit_tests embeddedRendererTest
+    ctest --test-dir build-tests --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/hyprtoolkit/LICENSE"
+    """
+}

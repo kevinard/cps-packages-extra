@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Botan, a C++ cryptography library.
+build architecture="x86_64" epoch=1793954895 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/python"
+        package "library/boost"
+        package "library/bzip2"
+        package "library/sqlite"
+        package "library/xz"
+        package "library/zlib"
+        // configure.py enables the system certificate store only when the
+        // bundle exists.
+        package "system/ca-certificates"
+    }
+    version "3.14.1-1" upstream-version="3.14.1"
+    // tls_stream_integration serves TLS on 127.0.0.1:8082.
+    sandbox {
+        allow "socket:inet"
+    }
+    manifest "package.kdl" sha256="1c489c5d1610b3025abc1b24492d2760fb08efea0ec0f48f220af15f1c1e7d1f"
+    manifest "apps-botan.kdl" sha256="f98b4f11e25530852abdf367b7f954900bb1cb72a09b12b5f2f39a944e3d1b6c"
+    source "Botan-3.14.1.tar.xz" size=10306972 sha256="5b85cba0f014d344eb8e9919aee0a3bdc31e16acb05816410025be9bee1e0930" {
+        url "https://botan.randombit.net/releases/Botan-3.14.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/Botan-3.14.1.tar.xz
+    cd Botan-3.14.1
+    ./configure.py --prefix=/usr --with-bzip --with-lzma --with-zlib --with-boost \\
+        --with-sqlite3 --with-os-feature=getrandom \\
+        --system-cert-bundle=/etc/pki/tls/certs/ca-bundle.crt
+    make
+    LD_LIBRARY_PATH="$PWD" ./botan-test --test-threads=4
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 license.txt "$DESTDIR/usr/share/licenses/botan/LICENSE"
+    """
+}

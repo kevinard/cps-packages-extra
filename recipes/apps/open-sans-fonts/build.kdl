@@ -1,0 +1,19 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Open Sans typeface.
+build architecture="x86_64" epoch=1700146442 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "3.003-1" upstream-version="3.003"
+    manifest "package.kdl" sha256="1db046a0c7884f306428570f4e46467463bcd3113fcb99c4a511ea94402bfafb"
+    source "opensans-bd7e37632246368c60fdcbd374dbf9bad11969b6.tar.gz" size=30976885 sha256="a1b16d859522daa826fb093d791ee252a1627274ef1b90f2773d670eb73a2a92" {
+        url "https://github.com/googlefonts/opensans/archive/bd7e37632246368c60fdcbd374dbf9bad11969b6.tar.gz"
+    }
+    script """
+    tar -xf /sources/opensans-bd7e37632246368c60fdcbd374dbf9bad11969b6.tar.gz -C /build
+    cd /build/opensans-bd7e37632246368c60fdcbd374dbf9bad11969b6
+    install -Dm644 -t "$DESTDIR/usr/share/fonts/open-sans" fonts/ttf/*.ttf
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/open-sans-fonts" OFL.txt
+    """
+}

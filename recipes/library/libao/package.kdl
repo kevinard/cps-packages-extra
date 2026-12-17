@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libao" publisher="canopa-extra" summary="Portable audio output library with file and null drivers" license="GPL-2.0-or-later" homepage="https://xiph.org/ao/" {
+    collect "usr/**"
+}

@@ -1,0 +1,15 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-module-build-tiny" publisher="canopa-extra" summary="Perl Module::Build::Tiny module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/release/Module-Build-Tiny" {
+    require "devel/perl"
+    require "library/perl-extutils-config"
+    require "library/perl-extutils-helpers"
+    require "library/perl-extutils-installpaths"
+    require "system/bash"
+    require "system/coreutils"
+    require "devel/make"
+    require "devel/gcc"
+    require "system/gcc-libs"
+    require "library/binutils"
+    require "devel/binutils"
+    collect "usr/**"
+}

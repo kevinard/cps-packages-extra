@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "system/sysstat" publisher="canopa-extra" summary="CPU, process, block-I/O and system activity reporting" license="GPL-2.0-or-later" homepage="https://sysstat.github.io/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/sed"
+    require "system/grep"
+    require "system/findutils"
+    require "system/gawk"
+    file "usr/lib/tmpfiles.d/sysstat.conf" mode="0644"
+    tmpfiles "sysstat.conf"
+    collect "etc/**"
+    collect "usr/**"
+}

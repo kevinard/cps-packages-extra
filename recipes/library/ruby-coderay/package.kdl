@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-coderay" publisher="canopa-extra" summary="Syntax highlighting library for Ruby" license="MIT" homepage="https://github.com/rubychan/coderay" {
+    require "devel/ruby"
+    collect "usr/**"
+}

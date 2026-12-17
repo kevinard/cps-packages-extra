@@ -1,0 +1,54 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libfontenc 1.1.9-1 (BLFS 13.1-systemd,
+// batch xorg-libraries).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/x7lib.html#xorg7-lib
+build architecture="x86_64" epoch=1794962662 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/xorgproto"
+        package "library/python-pytest"
+        package "library/zlib"
+    }
+    version "1.1.10-3" upstream-version="1.1.10"
+    manifest "package.kdl" sha256="1be5fd126c155eae477cc365f65d6b31a472a369b054ab730eaefe986f146b6b"
+    source "libfontenc-1.1.10.tar.xz" size=288648 sha256="daa186a49e3cc2b6fc585ca09971351e6f010f618abc6a164eda82e42e4aa4d6" {
+        url "https://xorg.freedesktop.org/archive/individual/lib/libfontenc-1.1.10.tar.xz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libfontenc
+    mkdir -p "$build"
+    tar -xf /sources/libfontenc-1.1.10.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    # Meson, not the book's Autotools: only its build has the pytest suite.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    cd "$build"
+    for license in LICENSE LICENSE.* LICENSE-* LICENCE LICENCE.* COPYING COPYING.* COPYING-* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*;do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libfontenc/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

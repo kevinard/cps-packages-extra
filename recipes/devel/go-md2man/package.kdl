@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/go-md2man" publisher="canopa-extra" summary="Converts Markdown into man pages" license="MIT AND BSD-2-Clause AND BSD-3-Clause" homepage="https://github.com/cpuguy83/go-md2man" {
+    require "system/glibc"
+    collect "usr/**"
+}

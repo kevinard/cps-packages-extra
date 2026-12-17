@@ -1,0 +1,53 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/dash 0.5.13.5-1 (BLFS 13.1-systemd,
+// batch editors-shells).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/dash.html#dash
+build architecture="x86_64" epoch=1794385831 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "0.5.13.6-2" upstream-version="0.5.13.6"
+    manifest "package.kdl" sha256="35e68fd4fbc80659165ee85192cc60d77aa861a9fd1db8034dcfe79e627f6942"
+    source "dash-0.5.13.6.tar.gz" size=261553 sha256="26aac476f476cef391c600cb064417d82a5465d8fc7c4fd56158c276e86538c1" {
+        url "https://ftp2.osuosl.org/pub/blfs/conglomeration/dash/dash-0.5.13.6.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage the book installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/dash
+    mkdir -p "$build"
+    tar -xf /sources/dash-0.5.13.6.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --bindir=/bin --mandir=/usr/share/man
+    make
+    make DESTDIR="$DESTDIR" install
+    # Normalize the book's /bin path for the LFS merged-/usr layout.
+    install -dm755 "$DESTDIR/usr/bin"
+    mv "$DESTDIR/bin/dash" "$DESTDIR/usr/bin/dash"
+    rmdir "$DESTDIR/bin"
+    # The book makes replacing /bin/sh optional. Keep the existing Bash profile;
+    # independent Dash invocation is tested and /etc/shells is owned once by
+    # system/login-shells alongside the other alternative login shells.
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/hunspell-fr" publisher="canopa-extra" summary="French Hunspell dictionary (Grammalecte, 1990 reform spelling)" license="MPL-2.0" homepage="https://grammalecte.net/" {
+    collect "usr/**"
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/open-sans-fonts" publisher="canopa-extra" summary="Open Sans, a humanist sans-serif typeface" license="OFL-1.1" homepage="https://github.com/googlefonts/opensans" {
+    collect "usr/**"
+}

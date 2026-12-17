@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/rustup" publisher="canopa-extra" summary="The Rust toolchain installer" license="MIT AND Apache-2.0 AND BSD-3-Clause AND ISC AND Unicode-3.0 AND Zlib" homepage="https://rustup.rs/" {
+    require "system/glibc"
+    collect "usr/**"
+}

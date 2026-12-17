@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libdca, a decoder for DTS Coherent Acoustics streams.
+build architecture="x86_64" epoch=1585231717 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+    }
+    version "0.0.7-1" upstream-version="0.0.7"
+    manifest "package.kdl" sha256="b378dd1b7485d905b313a06882c46c5157ced062dbd9350e3c4591bb1cff7f50"
+    manifest "apps-libdca-tools.kdl" sha256="34ae5a08da234fd7f64eaefdc44adc74ddba30124ecf22426d22cfe37c4b3fad"
+    source "libdca-0.0.7.tar.bz2" size=158232 sha256="3a0b13815f582c661d2388ffcabc2f1ea82f471783c400f765f2ec6c81065f6a" {
+        url "https://download.videolan.org/pub/videolan/libdca/0.0.7/libdca-0.0.7.tar.bz2"
+    }
+    script """
+    tar -xf /sources/libdca-0.0.7.tar.bz2
+    cd libdca-0.0.7
+    # The libdts.a compatibility link points at the static library, which is not built.
+    sed -i '/libdts.a/d' libdca/Makefile.am
+    # The release tarball has no generated configure.
+    autoreconf -fi
+    ./configure --prefix=/usr --disable-static
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libdca/COPYING"
+    """
+}

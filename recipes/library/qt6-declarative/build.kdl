@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Qt 6 QML and Qt Quick.
+build architecture="x86_64" epoch=1794847921 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/python"
+        package "devel/vulkan-headers"
+        package "library/qt6-base"
+        package "library/qt6-shadertools"
+        package "library/qt6-svg"
+    }
+    version "6.12.1-1" upstream-version="6.12.1"
+    manifest "package.kdl" sha256="2646492cb327a65d872809283ad9666df0d37610852267605cc20a9d07504c8f"
+    source "qtdeclarative-everywhere-src-6.12.1.tar.xz" size=39178196 sha256="91853e52d7ba958bfd85ea46b5efcf4a3b28b02e7bcd0e7c97a7b797ed6d1ecc" {
+        url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtdeclarative-everywhere-src-6.12.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/qtdeclarative-everywhere-src-6.12.1.tar.xz
+    cd qtdeclarative-everywhere-src-6.12.1
+    # Without precompiled headers: one per module target overflows the
+    # 20 GiB /build.
+    cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_WITH_PCH=OFF
+    cmake --build build
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qt6-declarative" LICENSES/*
+    """
+}

@@ -1,0 +1,15 @@
+Wait for the prompt after compinit before typing the completion request.
+The PTY echoes the command, so split the marker in the assignment.
+
+--- a/tests/test_shtab.py
++++ b/tests/test_shtab.py
+@@ -587,8 +587,7 @@
+                          "{prog}() {{ :; }}\n".format(cwd=self.cwd, candidate_file=candidate_file,
+                                                       script=script, prog=prog))
+         prompt = "|READY|"
+-        self.write(f'PROMPT="{prompt}"\n')
+-        self.write(f'. "{setup}"\n')
++        self.write(f'. "{setup}"; PROMPT="{prompt[:1]}""{prompt[1:]}"\n')
+         self.read_until(lambda: prompt in self.output)
+         # reset candidates, trigger completion on argument, clear line
+         candidate_file.write_text("")

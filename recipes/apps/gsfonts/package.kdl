@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/gsfonts" publisher="canopa-extra" summary="URW++ base 35 fonts, metric-compatible with the PostScript core fonts" license="AGPL-3.0-only WITH PS-or-PDF-font-exception-20170817" homepage="https://github.com/ArtifexSoftware/urw-base35-fonts" {
+    collect "etc/fonts/conf.d/**"
+    collect "usr/**"
+}

@@ -1,0 +1,51 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libao 1.2.0-1 (BLFS 13.1-systemd,
+// batch media-codec-extensions).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libao.html#libao
+build architecture="x86_64" epoch=1390867078 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "1.2.0-2" upstream-version="1.2.0"
+    manifest "package.kdl" sha256="350482b7096c6bc86930bc8a51adea3a09d51fcd309dc3a1817ed56183e9bd2d"
+    source "libao-1.2.0.tar.gz" size=464596 sha256="03ad231ad1f9d64b52474392d63c31197b0bc7bd416e58b1c10a329a5ed89caf" {
+        url "https://downloads.xiph.org/releases/ao/libao-1.2.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libao
+    mkdir -p "$build"
+    tar -xf /sources/libao-1.2.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    sed -i '/limits.h/a #include <time.h>' src/plugins/pulse/ao_pulse.c
+    ./configure --prefix=/usr
+    make
+    make DESTDIR="$DESTDIR" install
+    install -dm755 "$DESTDIR/usr/share/doc/libao-1.2.0"
+    install -m644 README "$DESTDIR/usr/share/doc/libao-1.2.0/"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libao/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

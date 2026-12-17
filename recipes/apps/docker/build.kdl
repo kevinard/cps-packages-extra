@@ -1,0 +1,127 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Docker, the container engine (moby) and its command-line client.
+build architecture="x86_64" epoch=1795543385 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "build/go"
+        package "devel/git"
+        package "devel/go-md2man"
+        package "library/btrfs-progs"
+        package "library/systemd"
+        package "system/tzdata"
+    }
+    version "29.10.1-2" upstream-version="29.10.1"
+    // The unit tests serve and proxy on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="2d4aff7fc5036bc3ec724c805bcc40ca098abcdc585ec110003908a6d88cbc3d"
+    source "moby-29.10.1.tar.gz" size=23393444 sha256="1db604788073ae5bf91567777746d3f269a91d546209cc9c009a2611303d3fae" {
+        url "https://github.com/moby/moby/archive/docker-v29.10.1/moby-29.10.1.tar.gz"
+    }
+    source "docker-cli-29.10.1.tar.gz" size=6986253 sha256="64701a1a4a2d3906f43809cd7b8636246e73432715d1fb279c35b18bca0e4b76" {
+        url "https://github.com/docker/cli/archive/v29.10.1/docker-cli-29.10.1.tar.gz"
+    }
+    // docker-init: the tini release moby's hack/dockerfile/install/tini.installer names.
+    source "tini-0.19.0.tar.gz" size=32369 sha256="0fd35a7030052acd9f58948d1d900fe1e432ee37103c5561554408bdac6bbf0d" {
+        url "https://github.com/krallin/tini/archive/v0.19.0/tini-0.19.0.tar.gz"
+    }
+    source "0001-netns-tests-skip-unprivileged.patch" size=730 sha256="0cf6e65f83527968812960e273ef24d84168d83004187a63edaa1cbd2d9a4aa3"
+    script """
+    set -euo pipefail
+    tar -xf /sources/moby-29.10.1.tar.gz
+    tar -xf /sources/docker-cli-29.10.1.tar.gz
+    tar -xf /sources/tini-0.19.0.tar.gz
+    export GOTOOLCHAIN=local GOPROXY=off GOCACHE=/build/gocache GOPATH=/build/gopath
+    export GOFLAGS="-mod=vendor -trimpath -buildmode=pie"
+    # The archives have no git history: the commits are the release tags'.
+
+    # The daemon. -B gobuildid gives the binaries the GNU build ID CPS's
+    # stripper needs; the journald log driver is on, as in Arch.
+    cd moby-docker-v29.10.1
+    patch --batch --forward --fuzz=0 -p1 < /sources/0001-netns-tests-skip-unprivileged.patch
+    VERSION=29.10.1 DOCKER_GITCOMMIT=54cd494 DOCKER_BUILDTAGS=journald DOCKER_LDFLAGS="-B gobuildid" \\
+        hack/make.sh dynbinary
+    go-md2man -in man/dockerd.8.md -out dockerd.8
+    # The unit tests hack/test/unit runs for the main module (the api and
+    # client modules have no vendored modules of their own). Most tests that
+    # need root skip themselves; these need root or what the sandbox
+    # lacks and do not (NOTES.md).
+    skip=(
+        TestSCTP4Proxy TestSCTP4ProxyNoListener TestSCTP6Proxy TestSCTP6ProxyNoListener
+        TestVfsSetup TestVfsCreateEmpty TestVfsCreateBase TestVfsCreateSnap TestVfsSetQuota
+        TestBtrfsSetup TestBtrfsCreateEmpty TestBtrfsCreateBase TestBtrfsCreateSnap TestBtrfsSubvolDelete
+        TestMountAndRegister TestLayerRelease TestStoreRestore TestTarStreamStability
+        TestRegisterExistingLayer TestTarStreamVerification TestLayerSize TestLayerMigrationNoTarsplit
+        TestMountInit TestMountSize TestMountChanges TestMountApply
+        TestEndpointStore TestEndpointStoreReadDoesNotCache TestEndpointStoreDeleteRacingRead
+        TestNewLoadsCaches TestInvalidRemoteDriver TestValidRemoteDriver TestNetworkStore
+        TestNetworkStoreDeleteRacingRead TestDNSOptions TestDNSRebuildAfterUpgradeWithStaleHash
+        TestNoPersist TestStoreChangesHoldCacheLock TestControllerGetSandbox TestSandboxAddEmpty
+        TestBoltdbBackend TestValidateLink TestValidateSubLink TestCreateSpecPreservesCDIAdditionalGIDs
+        TestRepeatAllocation TestAllocateExactPort TestAllocateExactPortForMultipleAddrs
+        TestAllocateExactPortInUse TestAllocateRangePortInUse TestSocketBacklogEqualsSomaxconn
+        TestPacketsAreDroppedUntilDetachSocketFilter
+        TestCreateVeth TestSandboxGC
+        TestContainerWarningHostAndPublishPorts TestC8dSnapshotterWithUsernsRemap
+        TestGetEmptyCapabilities TestGetExtraCapabilities TestGetInvalidCapabilities TestRemoteDriver
+        TestRemoteDriverJoinDstName TestDriverError TestMissingValues TestRollback
+        TestGetCapabilities TestGetCapabilitiesFromLegacyDriver TestGetDefaultAddressSpaces
+        TestReloaded TestNewChain TestLink TestPrerouting TestOutput TestConcurrencyWithWait TestCleanup
+        TestAddInterfaceInParallel TestRemoveInterfaceTwice
+        TestAtomicRemoveAllNotExist
+        TestJoinGoodSymlink TestJoinWithSymlinkReplace TestJoinCloseInvalidates
+    )
+    # TestAllocatorRestoreForDuplicateIPs gives the allocator 5 seconds and
+    # times out on a loaded builder.
+    # Without -trimpath, gotest.tools finds the test sources it quotes. The
+    # daemon config tests look up docker-proxy in PATH. networkdb's gossip
+    # tests run in real time and outlast the default 10 minutes when loaded.
+    PATH=$PWD/bundles/dynbinary-daemon:$PATH GOFLAGS=-mod=vendor go test -timeout 30m -tags "netgo journald" \\
+        -skip "^($(IFS='|'; echo "${skip[*]}"))$|^TestAllocator$/^TestAllocatorRestoreForDuplicateIPs$" $(go list ./... | grep -v -e /integration -e /vendor/)
+    cd ..
+
+    # The client. vendor.mod is its go.mod; scripts/with-go-mod.sh links it
+    # the same way for the Makefile's other targets.
+    cd cli-29.10.1
+    ln -s vendor.mod go.mod
+    ln -s vendor.sum go.sum
+    GO_LDFLAGS="-B gobuildid" make VERSION=29.10.1 GITCOMMIT=c48360f dynbinary
+    make manpages
+    # TestRunBuildFromGitHubSpecialCase clones from github.com.
+    go test -skip '^TestRunBuildFromGitHubSpecialCase$' $(go list ./... | grep -v -e /e2e/ -e /cmd/docker-trust)
+    cd ..
+
+    # docker-init, static as upstream builds it. tini predates CMake 4.
+    cd tini-0.19.0
+    cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    make -C build tini-static
+    cd ..
+
+    install -Dm755 cli-29.10.1/build/docker-linux-amd64 "$DESTDIR/usr/bin/docker"
+    install -Dm755 moby-docker-v29.10.1/bundles/dynbinary-daemon/dockerd "$DESTDIR/usr/bin/dockerd"
+    install -Dm755 moby-docker-v29.10.1/bundles/dynbinary-daemon/docker-proxy "$DESTDIR/usr/bin/docker-proxy"
+    install -Dm755 tini-0.19.0/build/tini-static "$DESTDIR/usr/bin/docker-init"
+    install -Dm644 -t "$DESTDIR/usr/lib/systemd/system" \\
+        moby-docker-v29.10.1/contrib/init/systemd/docker.service moby-docker-v29.10.1/contrib/init/systemd/docker.socket
+    install -d "$DESTDIR/usr/lib/sysusers.d"
+    echo 'g docker - -' > "$DESTDIR/usr/lib/sysusers.d/docker.conf"
+    install -Dm644 cli-29.10.1/contrib/completion/bash/docker "$DESTDIR/usr/share/bash-completion/completions/docker"
+    install -Dm644 cli-29.10.1/contrib/completion/zsh/_docker "$DESTDIR/usr/share/zsh/site-functions/_docker"
+    install -Dm644 cli-29.10.1/contrib/completion/fish/docker.fish "$DESTDIR/usr/share/fish/vendor_completions.d/docker.fish"
+    install -Dm644 -t "$DESTDIR/usr/share/man/man1" cli-29.10.1/man/man1/*.1
+    install -Dm644 -t "$DESTDIR/usr/share/man/man5" cli-29.10.1/man/man5/*.5
+    install -Dm644 -t "$DESTDIR/usr/share/man/man8" moby-docker-v29.10.1/dockerd.8
+    lic=$DESTDIR/usr/share/licenses/docker
+    install -Dm644 moby-docker-v29.10.1/LICENSE "$lic/LICENSE"
+    install -Dm644 moby-docker-v29.10.1/NOTICE "$lic/NOTICE"
+    install -Dm644 tini-0.19.0/LICENSE "$lic/tini/LICENSE"
+    # The binaries link the vendored modules statically: install their
+    # license files.
+    for src in moby-docker-v29.10.1 cli-29.10.1; do
+        (cd "$src/vendor" && find . -type f '(' -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname 'notice*' -o -iname 'patents*' ')' \\
+            -exec install -Dm644 {} "$lic/vendor/{}" ';')
+    done
+    """
+}

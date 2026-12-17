@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-thor" publisher="canopa-extra" summary="Toolkit for building self-documenting command-line interfaces" license="MIT" homepage="https://github.com/rails/thor" {
+    require "devel/ruby"
+    collect "usr/**"
+}

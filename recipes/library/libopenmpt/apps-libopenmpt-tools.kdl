@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libopenmpt-tools" publisher="canopa-extra" summary="openmpt123, a command-line tracker module player and renderer" license="BSD-3-Clause" homepage="https://lib.openmpt.org/libopenmpt/" {
+    require "system/glibc"
+    require "library/libopenmpt" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

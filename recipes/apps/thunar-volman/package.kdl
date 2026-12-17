@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/thunar-volman" publisher="canopa-extra" summary="Automatic management of removable drives and media for Thunar" license="GPL-2.0-or-later" homepage="https://docs.xfce.org/xfce/thunar/thunar-volman" {
+    require "system/glibc"
+    require "apps/hicolor-icon-theme"
+    require "apps/thunar"
+    collect "usr/**"
+}

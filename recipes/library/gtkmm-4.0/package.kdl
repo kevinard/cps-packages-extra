@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/gtkmm-4.0" publisher="canopa-extra" summary="C++ bindings for GTK 4 (gtkmm-4.0 API)" license="LGPL-2.1-or-later" homepage="https://gtkmm.gnome.org/" {
+    collect "usr/**"
+}

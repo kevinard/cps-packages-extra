@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: spdlog, a fast C++ logging library.
+build architecture="x86_64" epoch=1767542761 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/fmt"
+        package "devel/catch2"
+    }
+    version "1.17.0-1" upstream-version="1.17.0"
+    manifest "package.kdl" sha256="b28d40218f8b74def0105040625abbf57ba8a0cb091cd781d311d15a9a299ef3"
+    source "spdlog-1.17.0.tar.gz" size=281801 sha256="d8862955c6d74e5846b3f580b1605d2428b11d97a410d86e2fb13e857cd3a744" {
+        url "https://github.com/gabime/spdlog/archive/v1.17.0/spdlog-1.17.0.tar.gz"
+    }
+    source "0001-fmt-external.patch" size=740 sha256="a3f45c98d75dc18c0f272f60c4c2d661987c7a742ea41e305a63c92e486beebe"
+    script """
+    tar -xf /sources/spdlog-1.17.0.tar.gz -C /build
+    cd /build/spdlog-1.17.0
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-fmt-external.patch
+    cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DCMAKE_INSTALL_LIBDIR=lib -DSPDLOG_BUILD_BENCH=OFF -DSPDLOG_FMT_EXTERNAL=ON \\
+        -DSPDLOG_BUILD_SHARED=ON -DSPDLOG_BUILD_TESTS=ON -Wno-dev
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/spdlog" LICENSE
+    """
+}

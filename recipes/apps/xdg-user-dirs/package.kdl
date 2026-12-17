@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/xdg-user-dirs" publisher="canopa-extra" summary="Per-user desktop directory setup and lookup" license="GPL-2.0-or-later" homepage="https://www.freedesktop.org/wiki/Software/xdg-user-dirs/" {
+    require "system/glibc"
+    collect "etc/xdg/autostart/**"
+    collect "usr/**"
+    collect "etc/xdg/*" preserve=#true
+}

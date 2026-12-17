@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: qt5ct, the Qt 5 configuration tool and platform theme.
+build architecture="x86_64" epoch=1738001800 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/qt5-tools"
+        package "library/qt5-base"
+        package "library/qt5-svg"
+    }
+    version "1.9-1" upstream-version="1.9"
+    manifest "package.kdl" sha256="8751085b0e9b6636d8dd60a9520399db087a4171b0601e32ac74dcfaf96475ba"
+    source "qt5ct-1.9.tar.bz2" size=87416 sha256="dc10e6939d423b925981ce67febb1a015b6f61c022a9cc7e6c8b5efea4588bff" {
+        url "https://downloads.sourceforge.net/project/qt5ct/qt5ct-1.9.tar.bz2"
+    }
+    script """
+    tar -xf /sources/qt5ct-1.9.tar.bz2
+    cd qt5ct-1.9
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/qt5ct/COPYING"
+    """
+}

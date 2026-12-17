@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: cups-filters, the OpenPrinting CUPS filters, backends and driverless PPD generator.
+build architecture="x86_64" epoch=1723675357 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/ghostscript"
+        package "devel/gettext"
+        package "library/cups"
+        package "library/libcupsfilters"
+        package "library/libppd"
+    }
+    version "2.0.1-1" upstream-version="2.0.1"
+    manifest "package.kdl" sha256="706ea6eb1a02032c58b971bdb1de1077bd2c3ae81c24cde89fc14b87ef7e9017"
+    source "cups-filters-2.0.1.tar.xz" size=447288 sha256="39e71de3ce06762b342749f1dc7cba6817738f7bf4d322c1bb9ab10b8569ab80" {
+        url "https://github.com/OpenPrinting/cups-filters/releases/download/2.0.1/cups-filters-2.0.1.tar.xz"
+    }
+    source "0001-fix-build-with-gcc-15.patch" size=1235 sha256="c81099131b04f42b970090b6f6ffc1a109d0a5597272fff76b65c387a07cd2af"
+    script """
+    tar -xf /sources/cups-filters-2.0.1.tar.xz
+    cd cups-filters-2.0.1
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-fix-build-with-gcc-15.patch
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin \\
+        --enable-individual-cups-filters --disable-universal-cups-filter --disable-mutool
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/cups-filters" COPYING NOTICE
+    """
+}

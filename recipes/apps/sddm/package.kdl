@@ -1,0 +1,15 @@
+schema-version 1 kind="package-manifest"
+package "apps/sddm" publisher="canopa-extra" summary="QML-based Wayland display manager" license="GPL-2.0-or-later" homepage="https://github.com/sddm/sddm" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/systemd"
+    // The greeter and the default theme need a font.
+    require "apps/dejavu-fonts"
+    // The greeter account; its home, /var/lib/sddm, comes from the
+    // tmpfiles.d file at boot (it also has r! and X rules).
+    file "usr/lib/sysusers.d/sddm.conf" mode="0644"
+    sysusers "sddm.conf"
+    // Linux-PAM in this tree reads service files from /etc/pam.d only.
+    collect "etc/pam.d/**" preserve=#true
+    collect "usr/**"
+}

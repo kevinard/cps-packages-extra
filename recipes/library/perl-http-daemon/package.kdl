@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-http-daemon" publisher="canopa-extra" summary="Perl HTTP::Daemon module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://github.com/libwww-perl/HTTP-Daemon" {
+    require "devel/perl"
+    require "library/perl-http-date"
+    require "library/perl-http-message"
+    require "library/perl-lwp-mediatypes"
+    collect "usr/**"
+}

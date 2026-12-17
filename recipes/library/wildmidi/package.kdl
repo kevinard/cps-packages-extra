@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/wildmidi" publisher="canopa-extra" summary="Software MIDI synthesizer library" license="LGPL-3.0-or-later" homepage="https://github.com/Mindwerks/wildmidi" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

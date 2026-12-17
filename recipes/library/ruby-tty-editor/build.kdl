@@ -1,0 +1,37 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/tidy-html5's regression tests, written for this tree.
+build architecture="x86_64" epoch=1622458842 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+        package "library/ruby-tty-prompt"
+        package "library/ruby-rspec"
+    }
+    version "0.7.0-2" upstream-version="0.7.0"
+    manifest "package.kdl" sha256="44a5f615d267226f693f55df75c101e02321c5662e53da8e8931b79e485e559f"
+    source "tty-editor-0.7.0.gem" size=12288 sha256="b6cdea43d50ce87ffebffbd9c3e5b04c6fc003734ad9f75472aabe7c00ea14ca" {
+        url "https://rubygems.org/downloads/tty-editor-0.7.0.gem"
+    }
+    source "tty-editor-0.7.0.tar.gz" size=18140 sha256="a01571832e36d47d2cf3ebb14ad30b625abcd65c0923c3206c9176c8a21a50d2" {
+        url "https://github.com/piotrmurach/tty-editor/archive/refs/tags/v0.7.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/tty-editor-0.7.0.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    install -Dm644 "$DESTDIR"/usr/lib/ruby/gems/*/gems/tty-editor-0.7.0/LICENSE.txt "$DESTDIR/usr/share/licenses/ruby-tty-editor/LICENSE.txt"
+
+    # The specs are not in the gem: they run from the tag's tree, whose lib/
+    # must be what was installed.
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    build=/build/ruby-tty-editor
+    mkdir -p "$build"
+    tar -xf /sources/tty-editor-0.7.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    diff -r lib "$gemdir/gems/tty-editor-0.7.0/lib"
+    rspec
+    """
+}

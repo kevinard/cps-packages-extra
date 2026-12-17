@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Noto Sans CJK and Noto Serif CJK fonts.
+build architecture="x86_64" epoch=1722331642 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "apps/libarchive-tools"
+    }
+    version "20240730-1" upstream-version="20240730"
+    manifest "package.kdl" sha256="a336fe2c6ac8ecc350f695471d1b76bc1a5cb39c2fa8269e5abd656a4340c9c2"
+    source "03_NotoSansCJK-OTC.zip" size=104680673 sha256="528f4e1b25ff3badb0321b38d015d954c4c0de926c7830ef50e4a1948f6a3eed" {
+        url "https://github.com/googlefonts/noto-cjk/releases/download/Sans2.004/03_NotoSansCJK-OTC.zip"
+    }
+    source "04_NotoSerifCJKOTC.zip" size=147436905 sha256="c76ed8fd491ce98182ec6430238b90a1eabea8857c7db64e9037efa38e198a31" {
+        url "https://github.com/googlefonts/noto-cjk/releases/download/Serif2.003/04_NotoSerifCJKOTC.zip"
+    }
+    script """
+    mkdir -p /build/noto-cjk/sans /build/noto-cjk/serif
+    cd /build/noto-cjk
+    bsdtar -xf /sources/03_NotoSansCJK-OTC.zip -C sans
+    bsdtar -xf /sources/04_NotoSerifCJKOTC.zip -C serif
+    install -Dm644 -t "$DESTDIR/usr/share/fonts/noto-cjk" sans/*.ttc serif/OTC/*.ttc
+    install -Dm644 sans/LICENSE "$DESTDIR/usr/share/licenses/noto-fonts-cjk/LICENSE"
+    """
+}

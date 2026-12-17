@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "devel/extra-cmake-modules" publisher="canopa-extra" summary="Extra CMake modules used by KDE software" license="BSD-3-Clause AND BSD-2-Clause AND MIT AND CC0-1.0" homepage="https://invent.kde.org/frameworks/extra-cmake-modules" {
+    require "devel/cmake"
+    collect "usr/share/ECM/**"
+    collect "usr/share/licenses/**"
+}

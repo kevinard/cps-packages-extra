@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/tumbler" publisher="canopa-extra" summary="Library for tumbler thumbnailer plugins" license="LGPL-2.0-or-later" homepage="https://docs.xfce.org/xfce/tumbler/start" {
+    collect "usr/share/gtk-doc/**" facet="doc"
+    collect "usr/include/**"
+    collect "usr/lib/libtumbler-1.so*"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/licenses/libtumbler/**"
+}

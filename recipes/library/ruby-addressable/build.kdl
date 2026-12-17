@@ -1,0 +1,44 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/ruby-webmock, written for this tree.
+build architecture="x86_64" epoch=1795403700 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+        package "library/ruby-public-suffix"
+        package "library/ruby-rspec"
+        package "library/ruby-rspec-its"
+    }
+    // The Net::HTTP compatibility spec serves on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "2.10.0-1" upstream-version="2.10.0"
+    manifest "package.kdl" sha256="4634cd49428c4837f487219b0a91aefe86817f545ba32253010bcdbafa249daf"
+    source "addressable-2.10.0.gem" size=121344 sha256="5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62" {
+        url "https://rubygems.org/downloads/addressable-2.10.0.gem"
+    }
+    source "addressable-2.10.0.tar.gz" size=357702 sha256="67d0c553bc58c1c2b2468fede222ac45043c42185326133512598927ec1d599c" {
+        url "https://github.com/sporkmonger/addressable/archive/refs/tags/addressable-2.10.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/addressable-2.10.0.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    install -Dm644 "$gemdir/gems/addressable-2.10.0/LICENSE.txt" "$DESTDIR/usr/share/licenses/ruby-addressable/LICENSE.txt"
+
+    # The tests are not in the gem: they run from the tag's tree, whose lib/
+    # must be what was installed.
+    build=/build/ruby-addressable
+    mkdir -p "$build"
+    tar -xf /sources/addressable-2.10.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    diff -r lib "$gemdir/gems/addressable-2.10.0/lib"
+    # The spec helper sets up Bundler, which needs every gem of the Gemfile.
+    sed -i "/require 'bundler.setup'/d" spec/spec_helper.rb
+    rspec
+    """
+}

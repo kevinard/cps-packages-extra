@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/xcb-util-wm" publisher="canopa-extra" summary="Xorg xcb-util-wm utility foundation member" license="X11" homepage="https://www.x.org/" {
+    collect "usr/**"
+}

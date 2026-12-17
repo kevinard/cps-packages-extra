@@ -1,0 +1,47 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: KeePassXC, a password manager.
+build architecture="x86_64" epoch=1792615229 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/qt6-tools"
+        package "library/botan"
+        package "library/keyutils"
+        package "library/libusb"
+        package "library/libx11"
+        package "library/libxi"
+        package "library/libxtst"
+        package "library/minizip"
+        package "library/pcsclite"
+        package "library/qrencode"
+        package "library/qt6-base"
+        package "library/qt6-svg"
+        package "library/readline"
+        package "library/zlib"
+        package "apps/dejavu-fonts"
+    }
+    version "2.8.0-1" upstream-version="2.8.0"
+    manifest "package.kdl" sha256="4e39f1d384a478c318526a7862d7b5438abae12b81b09701d4f0b15163a9b84f"
+    source "keepassxc-2.8.0-src.tar.xz" size=10867052 sha256="4ed4b77d375f021fc04648c257fedfb41dc13c6bd5c4965d8ded31284c9c653c" {
+        url "https://github.com/keepassxreboot/keepassxc/releases/download/2.8.0/keepassxc-2.8.0-src.tar.xz"
+    }
+    script """
+    tar -xf /sources/keepassxc-2.8.0-src.tar.xz
+    cd keepassxc-2.8.0
+    # Arch's options, without the asciidoctor documentation and man pages.
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DKEEPASSXC_BUILD_TYPE=Release -DKPXC_FEATURE_UPDATES=OFF -DKPXC_FEATURE_DOCS=OFF \\
+        -DWITH_TESTS=ON
+    cmake --build build
+    export HOME=$PWD/home
+    mkdir -p "$HOME"
+    # QtTest reads BLACKLIST next to the test binaries; see NOTES.md.
+    # testClip: no xclip and no X server (its own skip misses the error text).
+    # testLoadingECPrivateKeyFromPem, testGet: expect deterministic ECDSA
+    # signatures, which Botan 3.14 makes only on request.
+    printf '[testClip]\\n*\\n[testLoadingECPrivateKeyFromPem]\\n*\\n[testGet]\\n*\\n' > build/tests/BLACKLIST
+    QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/keepassxc" COPYING LICENSE.*
+    """
+}

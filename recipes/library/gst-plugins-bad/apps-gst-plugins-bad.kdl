@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/gst-plugins-bad" publisher="canopa-extra" summary="gst-transcoder-1.0, the GStreamer transcoding tool" license="LGPL-2.1-or-later" homepage="https://gstreamer.freedesktop.org/" {
+    require "system/glibc"
+    require "library/gst-plugins-bad" version="={version}"
+    collect "usr/bin/**"
+}

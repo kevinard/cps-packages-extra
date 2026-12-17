@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/tesseract" publisher="canopa-extra" summary="Tesseract OCR engine library" license="Apache-2.0" homepage="https://github.com/tesseract-ocr/tesseract" {
+    // Orientation and script detection data, which Arch's tesseract requires.
+    require "apps/tesseract-data-osd"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/tessdata/**"
+    collect "usr/share/licenses/**"
+}

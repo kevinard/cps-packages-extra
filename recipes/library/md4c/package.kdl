@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/md4c" publisher="canopa-extra" summary="C Markdown parser library" license="MIT" homepage="https://github.com/mity/md4c" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

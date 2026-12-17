@@ -1,0 +1,20 @@
+Wait for SQ space in test/reg-fd-only when io_uring_get_sqe() returns
+NULL. On an SQPOLL ring the kernel can post the CQEs of a batch before it
+moves the SQ head, so the next batch found the ring full, passed NULL to
+io_uring_prep_nop() and crashed (about once in 300 runs, more often under
+load). Not upstream; written for this tree.
+
+--- a/test/reg-fd-only.c
++++ b/test/reg-fd-only.c
+@@ -26,6 +26,11 @@
+ 
+ 		for (i = 0; i < todo; i++) {
+ 			sqe = io_uring_get_sqe(ring);
++			if (!sqe) {
++				/* SQPOLL may not have moved the SQ head yet */
++				io_uring_sqring_wait(ring);
++				sqe = io_uring_get_sqe(ring);
++			}
+ 			io_uring_prep_nop(sqe);
+ 		}
+ 

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/wayfire" publisher="canopa-extra" summary="Wayfire, a modular 3D Wayland compositor" license="MIT" homepage="https://wayfire.org/" {
+    require "system/glibc"
+    require "library/wayfire" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

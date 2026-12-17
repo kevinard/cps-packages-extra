@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the GNOME (GTK 4) backend of xdg-desktop-portal.
+build architecture="x86_64" epoch=1789337316 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "apps/gsettings-desktop-schemas"
+        package "apps/xdg-desktop-portal"
+        package "devel/gettext"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/fontconfig"
+        package "library/glib"
+        package "library/gnome-desktop-4"
+        package "library/gtk4"
+        package "library/libadwaita"
+        package "library/libx11"
+        package "library/systemd"
+        package "library/wayland"
+    }
+    version "51.0-1" upstream-version="51.0"
+    manifest "package.kdl" sha256="1196977a9c1382f7bfff3bee321d39daf8ebc5b19b97d227e7407cdd2f77f002"
+    source "xdg-desktop-portal-gnome-51.0.tar.xz" size=204232 sha256="ec228b305091b649c16c690e102aa1d66fc10e9834888d51e411913c82c1430d" {
+        url "https://download.gnome.org/sources/xdg-desktop-portal-gnome/51/xdg-desktop-portal-gnome-51.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/xdg-desktop-portal-gnome-51.0.tar.xz
+    cd xdg-desktop-portal-gnome-51.0
+    # The tarball carries the libgxdp subproject.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D systemd=enabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/xdg-desktop-portal-gnome/COPYING"
+    """
+}

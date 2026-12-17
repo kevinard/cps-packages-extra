@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Extra CMake Modules, the CMake modules of KDE.
+build architecture="x86_64" epoch=1794065012 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+    }
+    version "6.32.0-1" upstream-version="6.32.0"
+    manifest "package.kdl" sha256="0e78e02e3c9a791de602b22a44b465f3db09fa70399c7be3344947d2cc328373"
+    source "extra-cmake-modules-6.32.0.tar.xz" size=347516 sha256="305f4e2b82eb073be6ac3e50ace85578b3c0c409be262ccc51d445449e3d9312" {
+        url "https://download.kde.org/stable/frameworks/6.32/extra-cmake-modules-6.32.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/extra-cmake-modules-6.32.0.tar.xz
+    cd extra-cmake-modules-6.32.0
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_DOC=OFF -DBUILD_TESTING=ON
+    cmake --build build
+    # Some tests install into a tree of their own and check it. The skipped
+    # ones need Qt, which the toolchain does not have; see NOTES.md.
+    env -u DESTDIR ctest --test-dir build --output-on-failure \\
+        -E '^(ExecuteKDEModules|KDEFetchTranslations|KDEInstallDirsTest[.](vars_in_sync_.*|not_cache_variable)|ecm_add_tests(_did_run)?-(single|multi)_tests)$'
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/extra-cmake-modules" LICENSES/*
+    """
+}

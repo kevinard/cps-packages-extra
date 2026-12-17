@@ -1,0 +1,2 @@
+# Gives the i2c group read-write access to the I2C bus devices (ddcutil and other tools).
+KERNEL=="i2c-[0-9]*", GROUP="i2c", MODE="0660"

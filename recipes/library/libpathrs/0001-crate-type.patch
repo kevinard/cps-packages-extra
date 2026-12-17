@@ -1,0 +1,17 @@
+Build libpathrs as a C library: a shared and a static library instead of
+an rlib. Arch's crate-type.patch; not upstream, which ships the rlib for
+Rust users and builds the C library with cargo-c-like scripts.
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 2955cf0..2709c1c 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -48,7 +48,7 @@ rust-version = "1.63"
+ maintenance = { status = "experimental" }
+ 
+ [lib]
+-crate-type = ["rlib"]
++crate-type = ["cdylib", "staticlib"]
+ 
+ [features]
+ default = []

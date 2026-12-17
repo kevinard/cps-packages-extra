@@ -1,0 +1,23 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: girara, the pwmt user interface library under zathura.
+build architecture="x86_64" epoch=1784377216 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/glib"
+    }
+    version "2026.07.18-1" upstream-version="2026.07.18"
+    manifest "package.kdl" sha256="a7b4b470729edbf930dd60590740995b260a843aa954f717df5d6933010b1421"
+    source "girara-2026.07.18.tar.gz" size=21848 sha256="841ca1d6fc33f87ca0065208052dffd7c49489cfd1119ce572176c1d5428a1e0" {
+        url "https://github.com/pwmt/girara/archive/refs/tags/2026.07.18.tar.gz"
+    }
+    script """
+    tar -xf /sources/girara-2026.07.18.tar.gz
+    cd girara-2026.07.18
+    meson setup build --prefix=/usr --buildtype=release -Ddocs=disabled
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/girara/LICENSE"
+    """
+}

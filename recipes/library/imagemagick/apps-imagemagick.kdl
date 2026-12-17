@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/imagemagick" publisher="canopa-extra" summary="ImageMagick command-line tools (magick, convert, identify, mogrify and the rest)" license="ImageMagick" homepage="https://imagemagick.org/" {
+    require "system/glibc"
+    require "library/imagemagick" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+    collect "usr/share/doc/**"
+}

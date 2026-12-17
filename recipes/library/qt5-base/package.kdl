@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "library/qt5-base" publisher="canopa-extra" summary="Qt 5 base modules: Core, Gui, Widgets, Network, DBus, Sql and the platform plugins" license="LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only" homepage="https://www.qt.io/" {
+    require "system/glibc"
+    require "system/shared-mime-info"
+    // Build tools and qmake support that only builds against Qt use.
+    collect "usr/bin/**" facet="devel"
+    collect "usr/lib/qt/mkspecs/**" facet="devel"
+    collect "usr/lib/*.prl" facet="devel"
+    collect "usr/lib/qt/plugins/**"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/qt/**"
+    collect "usr/share/licenses/**"
+}

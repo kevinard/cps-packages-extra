@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the system mime.types and mailcap files.
+build architecture="x86_64" epoch=1684831222 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/python"
+    }
+    version "2.1.54-1" upstream-version="2.1.54"
+    manifest "package.kdl" sha256="8692040524597a173e8efaf11f4731c751f1b23eec9230015ce02be5a6e2e16c"
+    source "mailcap-2.1.54.tar.gz" size=28851 sha256="71ff0cbada4c56e9b80de8f4f433925ff93c47d517da4fe3bc30fade5599f1ae" {
+        url "https://github.com/InfrastructureServices/mailcap/archive/r2-1-54/mailcap-2.1.54.tar.gz"
+    }
+    script """
+    tar -xf /sources/mailcap-2.1.54.tar.gz
+    cd mailcap-r2-1-54
+    make check
+    install -Dm644 mailcap mime.types -t "$DESTDIR/etc"
+    install -Dm644 mailcap.5 -t "$DESTDIR/usr/share/man/man5"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/mailcap"
+    """
+}

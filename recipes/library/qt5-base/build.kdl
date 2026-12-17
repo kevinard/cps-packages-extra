@@ -1,0 +1,103 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Qt 5 base modules (Core, Gui, Widgets, Network, DBus, Sql, ...).
+build architecture="x86_64" epoch=1764098743 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/which"
+        package "devel/perl"
+        package "devel/vulkan-headers"
+        package "library/dbus"
+        package "library/double-conversion"
+        package "library/fontconfig"
+        package "library/freetype"
+        package "library/glib"
+        package "library/harfbuzz"
+        package "library/icu"
+        package "library/libdrm"
+        package "library/libinput"
+        package "library/libjpeg"
+        package "library/libpng"
+        package "library/libxkbcommon"
+        package "library/md4c"
+        package "library/mesa"
+        package "library/mitkrb"
+        package "library/mtdev"
+        package "library/openssl"
+        package "library/pcre2"
+        package "library/sqlite"
+        package "library/systemd"
+        package "library/unixodbc"
+        package "library/zlib"
+        package "library/zstd"
+        // For the tests: a session bus, a font, the MIME database and time zones.
+        package "apps/dejavu-fonts"
+        package "system/dbus"
+        package "system/shared-mime-info"
+        package "system/tzdata"
+    }
+    // QObject and QEventLoop tests talk over loopback TCP.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "5.15.19-1" upstream-version="5.15.19"
+    manifest "package.kdl" sha256="c4ec7866ddc7055dda4a44927c8dc56a27fcb7ac16151971f87fb97e4cbf3f90"
+    source "qtbase-everywhere-opensource-src-5.15.19.tar.xz" size=51588440 sha256="51e91c73abacab81e64efd01bf95794e79c0e605ad80947a024769f0dd620a32" {
+        url "https://download.qt.io/archive/qt/5.15/5.15.19/submodules/qtbase-everywhere-opensource-src-5.15.19.tar.xz"
+    }
+    source "0001-QSslCertificate-remove-manual-parsing-code-for-ASN.1.patch" size=7601 sha256="c7acae8b76bcc2807c01259e6e42146a8d9d32eaf214a16ed338b21d05c74f31"
+    source "0002-Update-sources-to-support-OpenSSL-4.patch" size=26312 sha256="4cf9570b5c662cb367a57ee115432410db3a51b3662a2dc932dca6402597e20b"
+    script """
+    tar -xf /sources/qtbase-everywhere-opensource-src-5.15.19.tar.xz
+    cd qtbase-everywhere-src-5.15.19
+    patch --batch --forward --fuzz=0 -p1 < /sources/0001-QSslCertificate-remove-manual-parsing-code-for-ASN.1.patch
+    patch --batch --forward --fuzz=0 -p1 < /sources/0002-Update-sources-to-support-OpenSSL-4.patch
+    # Arch's layout and options, without the drivers and features whose
+    # libraries the tree lacks (PostgreSQL, MySQL, libproxy, CUPS, tslib).
+    ./configure -confirm-license -opensource -v \\
+        -prefix /usr \\
+        -docdir /usr/share/doc/qt \\
+        -headerdir /usr/include/qt \\
+        -archdatadir /usr/lib/qt \\
+        -datadir /usr/share/qt \\
+        -sysconfdir /etc/xdg \\
+        -examplesdir /usr/share/doc/qt/examples \\
+        -plugin-sql-sqlite -plugin-sql-odbc \\
+        -system-sqlite -system-zlib -system-libpng -system-libjpeg \\
+        -system-freetype -system-harfbuzz -system-pcre \\
+        -system-doubleconversion -system-libmd4c \\
+        -openssl-linked -dbus-linked -icu -glib -journald \\
+        -no-xcb -no-xcb-xlib -egl -opengl desktop -vulkan -libinput -mtdev \\
+        -no-cups -no-libproxy -no-tslib -no-gtk \\
+        -no-mimetype-database -no-use-gold-linker -no-reduce-relocations \\
+        -no-rpath -no-strip -nomake examples -nomake tests
+    make
+    # The QtCore tests, offscreen and on a private session bus. Two rows the
+    # sandbox cannot pass are blacklisted and one is removed (see NOTES.md).
+    export HOME=/build/home XDG_RUNTIME_DIR=/build/runtime QT_QPA_PLATFORM=offscreen
+    mkdir -p "$HOME" && install -dm700 "$XDG_RUNTIME_DIR"
+    printf '[moveToTrash:home file]\\nlinux\\n[moveToTrash:home dir]\\nlinux\\n' \\
+        >> tests/auto/corelib/io/qfile/BLACKLIST
+    sed -i '/addRow("environment:wrong-owner"/,/^    });$/d' \\
+        tests/auto/corelib/io/qstandardpaths/tst_qstandardpaths.cpp
+    # GCC defaults to C++20, where the u8 literals in tst_qcborstreamwriter
+    # are char8_t; the library itself is built as C++17. rcc stamps resources
+    # with SOURCE_DATE_EPOCH, and tst_qresourceengine expects unstamped ones.
+    # Logging goes to journald unless forced to stderr, where
+    # tst_qmessagehandler reads its helper's messages.
+    (
+        cd tests/auto/corelib
+        env -u SOURCE_DATE_EPOCH ../../../bin/qmake QMAKE_CXXFLAGS+=-std=gnu++17
+        env -u SOURCE_DATE_EPOCH make
+        QT_FORCE_STDERR_LOGGING=1 dbus-run-session -- make -k check
+    )
+    make INSTALL_ROOT="$DESTDIR" install
+    find "$DESTDIR/usr/lib" -type f -name '*.prl' -exec sed -i -e '/^QMAKE_PRL_BUILD_DIR/d' {} +
+    sed -i "s|$PWD|/usr|" "$DESTDIR/usr/lib/qt/mkspecs/modules/qt_lib_bootstrap_private.pri"
+    # Arch also links each tool as NAME-qt5.
+    for tool in "$DESTDIR"/usr/bin/*; do
+        ln -s "${tool##*/}" "$tool-qt5"
+    done
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qt5-base" LICENSE*
+    """
+}

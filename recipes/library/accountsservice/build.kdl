@@ -1,0 +1,54 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: AccountsService, the D-Bus service for user account queries, and libaccountsservice.
+build architecture="x86_64" epoch=1782760320 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "devel/python"
+        package "devel/vala"
+        package "library/dbus"
+        package "library/glib"
+        package "apps/glib"
+        package "library/json-c"
+        package "library/libxcrypt"
+        package "library/polkit"
+        package "library/systemd"
+        package "library/python-dbusmock"
+        package "library/python-gobject"
+        package "system/dbus"
+    }
+    version "26.27.3-2" upstream-version="26.27.3"
+    manifest "package.kdl" sha256="e6016d6147282e3e2e9ee13e800e1cf3858c8b459d6c41312ded16735b9947cd"
+    manifest "system-accountsservice.kdl" sha256="724c4fee53c4c01478ced38b2edb66011299ce4d35232fedf7830ffcd1e503b9"
+    source "accountsservice-26.27.3.tar.gz" size=686481 sha256="11de07bcd499c2277f78a6fc830d1437654f3397cc7bbed19c28b3818435ba38" {
+        url "https://gitlab.freedesktop.org/accountsservice/accountsservice/-/archive/26.27.3/accountsservice-26.27.3.tar.gz"
+    }
+    script """
+    tar -xf /sources/accountsservice-26.27.3.tar.gz
+    cd accountsservice-26.27.3
+    # check-format runs uncrustify over the sources; it is a style check
+    # (Arch drops it too) and uncrustify is not in the tree.
+    sed -i '/check-format/d' tests/meson.build
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Dadmin_group=wheel -Dsystemdsystemunitdir=/usr/lib/systemd/system
+    ninja -C build
+    # test_languages runs the daemon under LC_ALL=en_IE.UTF-8 and expects it
+    # as the system locale; glibc ships no compiled en_IE.
+    mkdir -p /build/locale && localedef -i en_IE -f UTF-8 /build/locale/en_IE.utf8
+    LOCPATH=/build/locale meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    # meson_post_install.py creates the state directories; tmpfiles.d does
+    # that on the system.
+    rmdir "$DESTDIR/var/lib/AccountsService/icons" "$DESTDIR/var/lib/AccountsService/users" \\
+        "$DESTDIR/var/lib/AccountsService" "$DESTDIR/var/lib" "$DESTDIR/var"
+    # accounts-daemon.service lists this directory in ReadOnlyPaths=, which
+    # fails when it is missing.
+    install -d "$DESTDIR/usr/share/accountsservice/interfaces"
+    install -Dm644 /dev/stdin "$DESTDIR/usr/lib/tmpfiles.d/accountsservice.conf" <<'TMPFILES'
+    d /var/lib/AccountsService/users 0700 root root -
+    d /var/lib/AccountsService/icons 0775 root root -
+    TMPFILES
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/accountsservice"
+    """
+}

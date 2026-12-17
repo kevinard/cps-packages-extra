@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: xfconf, the Xfce configuration storage daemon and library.
+build architecture="x86_64" epoch=1734255225 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/glib"
+        package "devel/gettext"
+        package "devel/perl"
+        package "devel/vala"
+        package "library/glib"
+        package "library/libxfce4util"
+        package "system/dbus"
+    }
+    version "4.20.0-1" upstream-version="4.20.0"
+    manifest "package.kdl" sha256="1edbb3e9262af1b2b864f4b8ab5815cd9a6f3b8d9ba6a6ace0709b660c3cbed6"
+    manifest "xfconf.kdl" sha256="8b8f5fa0da0b8aed0fdc69645b8e49bc00c7cc3d71c634e776e38e26ed9578dc"
+    source "xfconf-4.20.0.tar.bz2" size=763205 sha256="8bc43c60f1716b13cf35fc899e2a36ea9c6cdc3478a8f051220eef0f53567efd" {
+        url "https://archive.xfce.org/src/xfce/xfconf/4.20/xfconf-4.20.0.tar.bz2"
+    }
+    script """
+    tar -xf /sources/xfconf-4.20.0.tar.bz2 -C /build
+    cd /build/xfconf-4.20.0
+    ./configure --prefix=/usr --sysconfdir=/etc \\
+        --disable-static --disable-debug \\
+        --enable-introspection=yes --enable-vala=yes
+    make
+    # The tests start the built xfconfd on a private session bus and keep
+    # their channels in a scratch configuration directory.
+    export HOME=$(mktemp -d)
+    XDG_CONFIG_HOME="$HOME/.config" dbus-run-session -- make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    for package in xfconf xfconf-query; do
+        install -Dm644 COPYING "$DESTDIR/usr/share/licenses/$package/COPYING"
+    done
+    """
+}

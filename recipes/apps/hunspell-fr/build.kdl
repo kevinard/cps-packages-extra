@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Grammalecte's French dictionary for Hunspell (1990 reform spelling).
+build architecture="x86_64" epoch=1765810058 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "apps/libarchive-tools"
+    }
+    version "7.7-1" upstream-version="7.7"
+    manifest "package.kdl" sha256="2c84721b318de642f734acd7c1afa33ccc6193c38574145cc486b58d9ddd2bae"
+    source "hunspell-french-dictionaries-v7.7.zip" size=1056913 sha256="44314d992f94b4658c31a86ef2351724a43067531b0af3643f91bf0220eee616" {
+        url "https://www.grammalecte.net/dic/hunspell-french-dictionaries-v7.7.zip"
+    }
+    script """
+    mkdir fr && cd fr
+    bsdtar -xf /sources/hunspell-french-dictionaries-v7.7.zip
+    install -Dm644 fr-reforme1990.dic "$DESTDIR/usr/share/hunspell/fr_FR.dic"
+    install -Dm644 fr-reforme1990.aff "$DESTDIR/usr/share/hunspell/fr_FR.aff"
+    for lang in fr_BE fr_CA fr_CH fr_LU; do
+        ln -s fr_FR.aff "$DESTDIR/usr/share/hunspell/$lang.aff"
+        ln -s fr_FR.dic "$DESTDIR/usr/share/hunspell/$lang.dic"
+    done
+    install -Dm644 README_dict_fr.txt -t "$DESTDIR/usr/share/doc/hunspell-fr"
+    """
+}

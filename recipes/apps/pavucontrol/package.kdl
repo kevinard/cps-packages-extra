@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/pavucontrol" publisher="canopa-extra" summary="PulseAudio volume control" license="GPL-2.0-or-later" homepage="https://freedesktop.org/software/pulseaudio/pavucontrol/" {
+    require "system/glibc"
+    require "apps/hicolor-icon-theme"
+    collect "usr/**"
+}

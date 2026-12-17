@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-file-basedir" publisher="canopa-extra" summary="Perl File::BaseDir module: the XDG Base Directory specification" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/dist/File-BaseDir" {
+    require "devel/perl"
+    require "library/perl-ipc-system-simple"
+    collect "usr/**"
+}

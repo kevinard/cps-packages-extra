@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/tree" publisher="canopa-extra" summary="Directory listing utility with text, JSON, XML and HTML output" license="GPL-2.0-or-later" homepage="https://oldmanprogrammer.net/source.php?dir=projects/tree" {
+    require "system/glibc"
+    collect "usr/**"
+}

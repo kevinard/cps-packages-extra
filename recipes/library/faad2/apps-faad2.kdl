@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/faad2" publisher="canopa-extra" summary="AAC audio decoder library and file decoder (tools)" license="GPL-2.0-or-later" homepage="https://github.com/knik0/faad2" {
+    require "system/glibc"
+    require "library/faad2" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

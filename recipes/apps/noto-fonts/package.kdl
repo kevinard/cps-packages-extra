@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/noto-fonts" publisher="canopa-extra" summary="Google Noto fonts" license="OFL-1.1" homepage="https://fonts.google.com/noto" {
+    collect "usr/**"
+    // Enables the vendor files in conf.avail; Fontconfig reads conf.d only from /etc.
+    collect "etc/fonts/conf.d/**"
+}

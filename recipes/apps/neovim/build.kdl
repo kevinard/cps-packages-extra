@@ -1,0 +1,42 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Neovim, the Vim-based text editor.
+build architecture="x86_64" epoch=1796127103 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/gettext"
+        package "library/libuv"
+        package "library/luajit"
+        package "devel/luajit"
+        package "library/lua51-lpeg"
+        package "library/libluv"
+        package "library/unibilium"
+        package "library/libvterm"
+        package "library/msgpack-c"
+        package "library/utf8proc"
+        package "library/tree-sitter"
+    }
+    version "0.12.7-1" upstream-version="0.12.7"
+    manifest "package.kdl" sha256="0a7936cf58643128fe320b663e36d6f0e59e2de75e0f6eb2ca470226750c091a"
+    source "neovim-0.12.7.tar.gz" size=13723829 sha256="9cf5b3019131c9394ac4dcf3599ff332872ad351c75e1eef3c6868dc521370e5" {
+        url "https://github.com/neovim/neovim/archive/v0.12.7/neovim-0.12.7.tar.gz"
+    }
+    script """
+    tar -xf /sources/neovim-0.12.7.tar.gz -C /build
+    cd /build/neovim-0.12.7
+    cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=RelWithDebInfo \\
+        -DUSE_BUNDLED=OFF -DENABLE_TRANSLATIONS=ON -Wno-dev
+    cmake --build build
+    # Arch's check: the binary starts and quits (the functional suites
+    # need busted and other rocks from luarocks.org).
+    ./build/bin/nvim --version
+    ./build/bin/nvim --headless -u NONE -i NONE +q
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/applications" runtime/nvim.desktop
+    install -Dm644 -t "$DESTDIR/usr/share/metainfo" runtime/nvim.appdata.xml
+    install -Dm644 -t "$DESTDIR/usr/share/pixmaps" runtime/nvim.png
+    # The system parsers (library/tree-sitter-*) live in /usr/lib/tree_sitter.
+    ln -s /usr/lib/tree_sitter "$DESTDIR/usr/share/nvim/runtime/parser"
+    install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/neovim/LICENSE.txt"
+    """
+}

@@ -1,0 +1,34 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the GSM 06.10 speech codec library and toast.
+build architecture="x86_64" epoch=1772855483 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "1.0.24-1" upstream-version="1.0.24"
+    manifest "package.kdl" sha256="23a4603aec0874d0d87b239be97fea83d56725d1a01e34759b5ab1b5024c77e9"
+    manifest "apps-gsm.kdl" sha256="0c34d2ab44b3e1faa4d1fabb5b9569de0e364437f951fd65f4acb2dcf614ef07"
+    source "gsm-1.0.24.tar.gz" size=66597 sha256="a3c40c6471928383f4abfcb2e8f24012a1f562be2f17b8d672145d5986681a92" {
+        url "https://www.quut.com/gsm/gsm-1.0.24.tar.gz"
+    }
+    source "0001-build-shared-library.patch" size=3681 sha256="b5590b936de30028c7b174a09911c2e480bb6fe0c60efa1c28289aafd54dac92"
+    source "0002-relative-toast-links.patch" size=478 sha256="7745821038333c5c00fecaf40c07b146eaded0815c1d74b6f223eabd153e2879"
+    script """
+    tar -xf /sources/gsm-1.0.24.tar.gz
+    cd gsm-1.0-pl24
+    for patch in 0001-build-shared-library 0002-relative-toast-links; do
+        patch --batch --forward --fuzz=0 -p1 -i "/sources/$patch.patch"
+    done
+    make CCFLAGS="-c -O2 -fPIC"
+    # The release has no test vectors (`make tst` says so and passes), so
+    # run the arithmetic tests. add reports a mismatch on stderr but still
+    # exits 0.
+    make CCFLAGS="-c -O2 -fPIC" addtst 2> addtst.log
+    cat addtst.log
+    ! grep -q expected addtst.log
+    install -dm755 "$DESTDIR"/usr/{bin,lib,include/gsm,share/man/man1,share/man/man3}
+    make -j1 INSTALL_ROOT="$DESTDIR/usr" GSM_INSTALL_INC="$DESTDIR/usr/include/gsm" \\
+        GSM_INSTALL_MAN="$DESTDIR/usr/share/man/man3" TOAST_INSTALL_MAN="$DESTDIR/usr/share/man/man1" install
+    install -Dm644 COPYRIGHT "$DESTDIR/usr/share/licenses/gsm/COPYRIGHT"
+    """
+}

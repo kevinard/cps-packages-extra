@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/nss" publisher="canopa-extra" summary="Network Security Services and certificate database tools (library)" license="MPL-2.0 AND BSD-3-Clause" homepage="https://firefox-source-docs.mozilla.org/security/nss/" {
+    require "library/pkgconf"
+    require "library/p11-kit"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

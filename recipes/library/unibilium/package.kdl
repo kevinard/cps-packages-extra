@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/unibilium" publisher="canopa-extra" summary="A terminfo parsing library" license="LGPL-3.0-or-later" homepage="https://github.com/neovim/unibilium" {
+    collect "usr/**"
+}

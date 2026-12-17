@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: MD4C, a C Markdown parser (libmd4c, md2html).
+build architecture="x86_64" epoch=1789662581 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/python"
+    }
+    version "0.6.0-1" upstream-version="0.6.0"
+    manifest "package.kdl" sha256="b25482be915159ab31c0a257a735aa044b960e1f6f405eb8502e9d19ea829c5d"
+    manifest "apps-md4c.kdl" sha256="e18f647e7c860b9b9ed8ff0e886d48c1e5f59af8e1d5750de93a55d111688206"
+    source "md4c-0.6.0.tar.gz" size=268862 sha256="4d151298125a81da3b2efa2e0eed8bdb7a9318569804e4fa4d7a2375ab83ef70" {
+        url "https://github.com/mity/md4c/archive/v0.6.0/md4c-0.6.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/md4c-0.6.0.tar.gz
+    cd md4c-0.6.0
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    # The CommonMark spec, extension and regression suites and the
+    # pathological inputs, run through md2html as upstream's CI does.
+    (cd build && python3 ../scripts/run-tests.py)
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE.md "$DESTDIR/usr/share/licenses/md4c/LICENSE.md"
+    """
+}

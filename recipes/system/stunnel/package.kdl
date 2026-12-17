@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "system/stunnel" publisher="canopa-extra" summary="TLS wrapper for network daemons with maintained security fixes" license="GPL-2.0-or-later WITH stunnel-exception" homepage="https://www.stunnel.org/" {
+    require "system/glibc"
+    file "usr/lib/sysusers.d/stunnel.conf" mode="0644"
+    sysusers "stunnel.conf"
+    file "usr/lib/tmpfiles.d/stunnel.conf" mode="0644"
+    tmpfiles "stunnel.conf"
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}

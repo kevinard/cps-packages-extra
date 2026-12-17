@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Perl File::BaseDir module.
+build architecture="x86_64" epoch=1625774656 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/perl"
+        package "library/perl-ipc-system-simple"
+        package "library/perl-file-which"
+        package "apps/xdg-user-dirs"
+    }
+    version "0.09-1" upstream-version="0.09"
+    manifest "package.kdl" sha256="06d96582918e01d6dee5cdb100f16bcb10914c48719f5c813663d1ebcedd7608"
+    source "File-BaseDir-0.09.tar.gz" size=21508 sha256="6da6f7281562ac8f11ef1a3af6aedb51c41182b60f1f122ced0079efd92967d9" {
+        url "https://www.cpan.org/authors/id/P/PL/PLICEASE/File-BaseDir-0.09.tar.gz"
+    }
+    script """
+    tar -xf /sources/File-BaseDir-0.09.tar.gz
+    cd File-BaseDir-0.09
+    # *.3pm manual pages stay distinct from those of Perl's core modules.
+    perl Makefile.PL MAN3EXT=3pm
+    make
+    # The tests read the XDG directories of a fresh home.
+    mkdir -p home/.config
+    HOME="$PWD/home" make test
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" \\( -name perllocal.pod -o -name .packlist \\) -delete
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/perl-file-basedir"
+    """
+}

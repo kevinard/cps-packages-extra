@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/cairomm-1.16" publisher="canopa-extra" summary="C++ bindings for Cairo (cairomm-1.16 API)" license="LGPL-2.0-or-later" homepage="https://www.cairographics.org/cairomm/" {
+    collect "usr/**"
+}

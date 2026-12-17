@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "apps/ghostscript" publisher="canopa-extra" summary="Ghostscript PostScript and PDF interpreter (gs, ps2pdf and the other scripts)" license="AGPL-3.0-or-later" homepage="https://www.ghostscript.com/" {
+    require "system/glibc"
+    require "system/bash"
+    require "library/ghostscript" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+    collect "usr/share/doc/**"
+}

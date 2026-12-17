@@ -1,0 +1,34 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: aquamarine, a rendering backend library (DRM, Wayland) for Hyprland.
+build architecture="x86_64" epoch=1793556429 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/hyprwayland-scanner"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/hyprutils"
+        package "library/libdisplay-info"
+        package "library/libdrm"
+        package "library/libinput"
+        package "library/mesa"
+        package "library/pixman"
+        package "library/seatd"
+        package "library/systemd"
+        package "library/wayland"
+        package "system/hwdata"
+    }
+    version "0.16.0-2" upstream-version="0.16.0"
+    manifest "package.kdl" sha256="b99f35047e17fa08aecb9b16f7405b5020c083d95775a81bde30a4811d478efb"
+    source "aquamarine-0.16.0.tar.gz" size=125116 sha256="42339c3096c9de6582c0d71bc86b7e63334a3faf6a2b917d385ad093caf66c3c" {
+        url "https://github.com/hyprwm/aquamarine/archive/v0.16.0/aquamarine-0.16.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/aquamarine-0.16.0.tar.gz
+    cd aquamarine-0.16.0
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/aquamarine/LICENSE"
+    """
+}

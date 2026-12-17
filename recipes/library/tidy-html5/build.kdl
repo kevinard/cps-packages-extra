@@ -1,0 +1,75 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/tidy-html5 5.8.0-1 (BLFS 13.1-systemd,
+// batch glib-consumers).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/tidy-html5.html#tidy-html5
+build architecture="x86_64" epoch=1626479124 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/libxslt"
+        package "devel/libxslt-tools"
+        package "devel/ruby"
+        package "library/ruby-thor"
+        package "library/ruby-tty-editor"
+    }
+    version "5.8.0-3" upstream-version="5.8.0"
+    manifest "package.kdl" sha256="e8788e06042f73ac1f7980863258f53f7218038a666629565c1b44221efe0736"
+    manifest "apps-tidy-html5.kdl" sha256="1da64261d41741fdf5d9443aa173728ce5bf3659b6015e14e28d9597c454c754"
+    source "tidy-html5-5.8.0.tar.gz" size=1015303 sha256="59c86d5b2e452f63c5cdb29c866a12a4c55b1741d7025cf2f3ce0cde99b0660e" {
+        url "https://github.com/htacg/tidy-html5/archive/5.8.0/tidy-html5-5.8.0.tar.gz"
+    }
+    source "0001-tidy-html5-5-8-0-cmake4-fixes-1.patch" size=2694 sha256="f2c872ec59826ace3dd0d2024c5c7e764553b5e969271707728816caa4fea482"
+    script """
+    set -o pipefail
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/tidy-html5.html#tidy-html5
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/tidy-html5
+    mkdir -p "$build"
+    tar -xf /sources/tidy-html5-5.8.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-tidy-html5-5-8-0-cmake4-fixes-1.patch
+    cd build/cmake
+    cmake -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D BUILD_TAB2SPACE=ON ../..
+    make
+    # The regression suite runs build/cmake/tidy. Its Gemfile.lock pins the
+    # 2021 gem releases; without it Bundler resolves the installed gems.
+    # test.rb requires logger, a bundled gem since Ruby 3.5, so Bundler
+    # loads it only when the Gemfile names it.
+    (
+        cd ../../regression_testing
+        rm Gemfile.lock
+        echo 'gem "logger"' >> Gemfile
+        ruby test.rb test
+    )
+    make DESTDIR="$DESTDIR" install
+    rm -f "$DESTDIR/usr/lib/libtidy.a"
+    install -m755 tab2space "$DESTDIR/usr/bin/"
+    cd ../..
+    for license in LICENSE LICENSE.* LICENSES LICENCE COPYING COPYING.* Copyright COPYRIGHT README/LICENSE.md README/LICENSE.txt; do
+     [[ -e "$license" ]] || continue
+     if [[ -d "$license" ]]; then
+      install -dm755 "$DESTDIR/usr/share/licenses/tidy-html5"
+      cp -a "$license" "$DESTDIR/usr/share/licenses/tidy-html5/"
+     else
+      install -Dm644 "$license" "$DESTDIR/usr/share/licenses/tidy-html5/${license##*/}"
+     fi
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir" "$DESTDIR/etc/ld.so.cache"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

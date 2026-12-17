@@ -1,0 +1,46 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: gtk-layer-shell, the Layer Shell library for GTK 3.
+build architecture="x86_64" epoch=1775273870 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "devel/python"
+        package "devel/vala"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/gtk3"
+        package "library/wayland"
+        // For the tests: GTK's keymap needs the XKB data, and its icons the
+        // MIME database.
+        package "system/shared-mime-info"
+        package "system/xkeyboard-config"
+    }
+    version "0.10.1-1" upstream-version="0.10.1"
+    manifest "package.kdl" sha256="e9c3e1403a2f845e2e856a60acee8997bfc3f7591a072f044fe9ef3a3382628c"
+    source "gtk-layer-shell-0.10.1.tar.gz" size=140575 sha256="88c3a3e0a5300532f3d368d5df64838a87f1fb85273f22d41df0a6b8d0ec59c6" {
+        url "https://github.com/wmww/gtk-layer-shell/archive/v0.10.1/gtk-layer-shell-0.10.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/gtk-layer-shell-0.10.1.tar.gz
+    cd gtk-layer-shell-0.10.1
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nofallback \\
+        -D tests=true \\
+        -D introspection=true \\
+        -D vapi=true
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    # Toolchains run no triggers: gdk-pixbuf identifies the icons' PNG files
+    # through a private MIME cache.
+    mkdir -p xdg-data/mime
+    cp -r /usr/share/mime/packages xdg-data/mime/
+    update-mime-database xdg-data/mime
+    export XDG_DATA_DIRS="$PWD/xdg-data:/usr/share"
+    export XDG_RUNTIME_DIR="$PWD/xdg-runtime"
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    for license in LICENSE_GPL.txt LICENSE_LGPL.txt LICENSE_MIT.txt; do
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/gtk-layer-shell/$license"
+    done
+    """
+}

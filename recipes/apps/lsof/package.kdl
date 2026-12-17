@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/lsof" publisher="canopa-extra" summary="List open files of running processes" license="LicenseRef-lsof" homepage="https://github.com/lsof-org/lsof" {
+    require "system/glibc"
+    collect "usr/**"
+}

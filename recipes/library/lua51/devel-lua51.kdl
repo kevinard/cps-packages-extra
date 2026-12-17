@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "devel/lua51" publisher="canopa-extra" summary="Lua 5.1 scripting language (lua5.1 and luac5.1)" license="MIT" homepage="https://www.lua.org/" {
+    require "system/glibc"
+    require "library/lua51" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+    collect "usr/share/doc/**"
+}

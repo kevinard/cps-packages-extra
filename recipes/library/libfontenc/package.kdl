@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libfontenc" publisher="canopa-extra" summary="Xorg libfontenc library collection member" license="MIT" homepage="https://www.x.org/" {
+    require "devel/xorgproto"
+    collect "usr/**"
+}

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/slurp" publisher="canopa-extra" summary="Select a region in a Wayland compositor" license="MIT" homepage="https://github.com/emersion/slurp" {
+    require "system/glibc"
+    collect "usr/**"
+}

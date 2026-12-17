@@ -1,0 +1,19 @@
+Make the installed tcat and untoast relative symbolic links to toast.
+From Arch Linux (gsm-fix-toast-install.patch); not upstream.
+
+--- a/Makefile
++++ b/Makefile
+@@ -356,11 +356,11 @@
+ 
+ $(TOAST_INSTALL_BIN)/untoast:	$(TOAST_INSTALL_BIN)/toast
+ 		-rm $(RMFLAGS) $@
+-		$(LN) $? $@
++		$(LN) toast $@
+ 
+ $(TOAST_INSTALL_BIN)/tcat:	$(TOAST_INSTALL_BIN)/toast
+ 		-rm $(RMFLAGS) $@
+-		$(LN) $? $@
++		$(LN) toast $@
+ 
+ $(TOAST_INSTALL_MAN)/toast.1:	$(MAN)/toast.1
+ 		-rm $(RMFLAGS) $@

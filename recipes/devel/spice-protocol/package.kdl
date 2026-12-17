@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "devel/spice-protocol" publisher="canopa-extra" summary="SPICE protocol headers" license="BSD-3-Clause" homepage="https://www.spice-space.org/" {
+    collect "usr/**"
+}

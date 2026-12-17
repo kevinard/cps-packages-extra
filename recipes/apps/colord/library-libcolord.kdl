@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "library/libcolord" publisher="canopa-extra" summary="System daemon for managing color devices (client library)" license="GPL-2.0-or-later AND LGPL-2.1-or-later" homepage="https://www.freedesktop.org/software/colord/" {
+    collect "usr/share/gir-1.0/Colord-1.0.gir" facet="devel"
+    collect "usr/share/vala/vapi/colord.*" facet="devel"
+    collect "usr/include/colord-1/colord.h"
+    collect "usr/include/colord-1/colord/**"
+    collect "usr/lib/girepository-1.0/Colord-1.0.typelib"
+    collect "usr/lib/libcolord.so*"
+    collect "usr/lib/pkgconfig/colord.pc"
+    collect "usr/share/licenses/libcolord/**"
+}

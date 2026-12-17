@@ -1,0 +1,20 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libutempter, the privileged utmp/wtmp helper library.
+build architecture="x86_64" epoch=1733472000 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "1.2.3-1" upstream-version="1.2.3"
+    manifest "package.kdl" sha256="f573016b918aa67603320110d860ba5e89e2a3fa9a50e948a84b4cdd5f45da9f"
+    source "libutempter-1.2.3.tar.gz" size=20748 sha256="52809c75af9b0e13249521177def85787f457888cbcee5511bf96fe06e146711" {
+        url "https://github.com/altlinux/libutempter/archive/1.2.3-alt1/libutempter-1.2.3.tar.gz"
+    }
+    script """
+    tar -xf /sources/libutempter-1.2.3.tar.gz
+    cd libutempter-1.2.3-alt1/libutempter
+    make
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/libutempter"
+    """
+}

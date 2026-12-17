@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the C grammar for tree-sitter.
+build architecture="x86_64" epoch=1748107752 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "0.24.1-1" upstream-version="0.24.1"
+    manifest "package.kdl" sha256="6d304a3cd069a2cf28024f14ac442e04bc894e7b22f0a0a0ed004864278d5989"
+    source "tree-sitter-c-0.24.1.tar.gz" size=379147 sha256="25dd4bb3dec770769a407e0fc803f424ce02c494a56ce95fedc525316dcf9b48" {
+        url "https://github.com/tree-sitter/tree-sitter-c/archive/v0.24.1/tree-sitter-c-0.24.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/tree-sitter-c-0.24.1.tar.gz -C /build
+    cd /build/tree-sitter-c-0.24.1
+    # CFLAGS replaces upstream's empty default; the Makefile adds -fPIC.
+    make PREFIX=/usr CFLAGS=-O2
+    make PREFIX=/usr DESTDIR="$DESTDIR" install
+    rm "$DESTDIR"/usr/lib/*.a
+    # Neovim and other users load parsers from /usr/lib/tree_sitter/LANG.so.
+    install -d "$DESTDIR/usr/lib/tree_sitter"
+    ln -s "../$(readlink "$DESTDIR/usr/lib/libtree-sitter-c.so")" "$DESTDIR/usr/lib/tree_sitter/c.so"
+    install -Dm644 -t "$DESTDIR/usr/share/doc/tree-sitter-c" README.md
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/tree-sitter-c" LICENSE
+    """
+}

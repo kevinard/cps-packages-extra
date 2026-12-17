@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/jsoncpp" publisher="canopa-extra" summary="C++ library for interacting with JSON" license="MIT OR LicenseRef-Public-Domain" homepage="https://github.com/open-source-parsers/jsoncpp" {
+    collect "usr/**"
+}

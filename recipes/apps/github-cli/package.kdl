@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/github-cli" publisher="canopa-extra" summary="The GitHub CLI" license="MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MPL-2.0 AND Unlicense" homepage="https://cli.github.com/" {
+    require "system/glibc"
+    // gh opens attachments and downloads by MIME type through /etc/mime.types.
+    require "system/mailcap"
+    collect "usr/**"
+}

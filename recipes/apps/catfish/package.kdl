@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "apps/catfish" publisher="canopa-extra" summary="Versatile file searching tool" license="GPL-2.0-or-later" homepage="https://docs.xfce.org/apps/catfish/start" {
+    require "devel/python"
+    require "apps/hicolor-icon-theme"
+    require "apps/which"
+    require "apps/xdg-utils"
+    require "library/gtk3"
+    require "library/python-cairo"
+    require "library/python-dbus"
+    require "library/python-gobject"
+    require "library/python-pexpect"
+    require "library/xfconf"
+    collect "usr/**"
+}

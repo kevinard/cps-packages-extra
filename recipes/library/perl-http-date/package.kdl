@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-http-date" publisher="canopa-extra" summary="Perl HTTP::Date module" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://github.com/libwww-perl/HTTP-Date" {
+    require "devel/perl"
+    require "library/perl-timedate"
+    dir "usr/lib/perl5/5.44/core_perl" mode="0755"
+    collect "usr/**"
+}

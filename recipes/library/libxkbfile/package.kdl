@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libxkbfile" publisher="canopa-extra" summary="Xorg libxkbfile library collection member" license="HPND AND MIT-open-group" homepage="https://www.x.org/" {
+    require "devel/xorgproto"
+    collect "usr/**"
+}

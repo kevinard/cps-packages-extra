@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: tmux, the terminal multiplexer.
+build architecture="x86_64" epoch=1791443953 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/bison"
+        package "library/libevent"
+        package "library/libutempter"
+        package "library/ncurses"
+        package "library/systemd"
+    }
+    version "3.8-1" upstream-version="3.8"
+    manifest "package.kdl" sha256="803f7c5ab9aa05c315cd33db2c1189ce479e47e45e82ea717c8bc7675cefb360"
+    source "tmux-3.8.tar.gz" size=895926 sha256="e79c699c7e949dccd0a4a125e17b8d1261e311b16979dbc8eb34542f3966d82e" {
+        url "https://github.com/tmux/tmux/releases/download/3.8/tmux-3.8.tar.gz"
+    }
+    script """
+    tar -xf /sources/tmux-3.8.tar.gz
+    cd tmux-3.8
+    ./configure --prefix=/usr --enable-sixel --enable-systemd --enable-utempter
+    make
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/tmux"
+    """
+}

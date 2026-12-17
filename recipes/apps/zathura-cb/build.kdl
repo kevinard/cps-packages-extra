@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: zathura-cb, zathura's comic book archive plugin.
+build architecture="x86_64" epoch=1784377620 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/desktop-file-utils"
+        package "apps/zathura"
+        package "library/cairo"
+        package "library/girara"
+        package "library/glib"
+        package "library/gtk4"
+        package "library/libarchive"
+    }
+    version "2026.07.18-1" upstream-version="2026.07.18"
+    manifest "package.kdl" sha256="bfebd50ed96b55e4b46cb4c58af1243f91696d797ef8cc4210ade8dcd6973a3f"
+    source "zathura-cb-2026.07.18.tar.gz" size=7841 sha256="6cb21bde6ca9f92ed409a44f37fc58de5d4fa13a99bd3ae37de0542d6818857f" {
+        url "https://github.com/pwmt/zathura-cb/archive/refs/tags/2026.07.18.tar.gz"
+    }
+    script """
+    tar -xf /sources/zathura-cb-2026.07.18.tar.gz
+    cd zathura-cb-2026.07.18
+    meson setup build --prefix=/usr --buildtype=release
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/zathura-cb/LICENSE"
+    """
+}

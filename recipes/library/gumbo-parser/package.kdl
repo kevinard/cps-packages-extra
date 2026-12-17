@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/gumbo-parser" publisher="canopa-extra" summary="HTML5 parsing library in C99" license="Apache-2.0" homepage="https://codeberg.org/gumbo-parser/gumbo-parser" {
+    collect "usr/**"
+}

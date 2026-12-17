@@ -1,0 +1,23 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Gumbo, an HTML5 parsing library in C99.
+build architecture="x86_64" epoch=1790536840 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/googletest"
+    }
+    version "0.14.1-1" upstream-version="0.14.1"
+    manifest "package.kdl" sha256="e00d0af2f159c6a409ba2f6893618cd9fa419966a60f302d573b5b799b0dd7ac"
+    source "gumbo-parser-0.14.1.tar.gz" size=2185667 sha256="ba5d13b9b508ec693613b3b61518163aced38f8e885f7e28dc047348a4e61365" {
+        url "https://codeberg.org/gumbo-parser/gumbo-parser/archive/0.14.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/gumbo-parser-0.14.1.tar.gz
+    cd gumbo-parser
+    meson setup build --prefix=/usr --buildtype=release -Dtests=true
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 doc/COPYING "$DESTDIR/usr/share/licenses/gumbo-parser/COPYING"
+    """
+}

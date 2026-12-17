@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libxi" publisher="canopa-extra" summary="Xorg libxi library collection member" license="MIT-open-group AND HPND AND MIT" homepage="https://www.x.org/" {
+    require "devel/xorgproto"
+    require "library/libxfixes"
+    collect "usr/**"
+}

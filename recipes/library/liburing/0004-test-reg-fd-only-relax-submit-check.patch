@@ -1,0 +1,40 @@
+Let io_uring_submit() return more than the new SQEs in test/reg-fd-only,
+as the man page allows for SQPOLL rings.
+Upstream: https://github.com/axboe/liburing/commit/72d5cafb5454e57b23882d16b4501c34e1e7189c
+(after 2.15).
+
+From 72d5cafb5454e57b23882d16b4501c34e1e7189c Mon Sep 17 00:00:00 2001
+From: "Christian A. Ehrhardt" <christian.ehrhardt@codasip.com>
+Date: Tue, 23 Jun 2026 11:50:50 +0200
+Subject: [PATCH] test/reg-fd-only: Relax io_uring_submit() return value check
+
+For SQPOLL rings the man page of io_uring_submit(3) states that the
+return value can be higher than the number of submitted SQEs and on
+a very slow overloaded system we sometimes see the test fail with:
+
+| short submit 16
+| test 8 failed
+
+To fix this, allow the return value to be higher than expected.
+
+Signed-off-by: Christian A. Ehrhardt <lk@c--e.de>
+---
+ test/reg-fd-only.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/reg-fd-only.c b/test/reg-fd-only.c
+index 822ba40..55bad53 100644
+--- a/test/reg-fd-only.c
++++ b/test/reg-fd-only.c
+@@ -30,7 +30,7 @@ static int test_nops(struct io_uring *ring, int sq_size, int nr_nops)
+ 		}
+ 
+ 		ret = io_uring_submit(ring);
+-		if (ret != todo) {
++		if (ret < todo) {
+ 			fprintf(stderr, "short submit %d\n", ret);
+ 			return T_EXIT_FAIL;
+ 		}
+-- 
+2.56.1
+

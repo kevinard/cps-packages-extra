@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1783375109 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+    }
+    version "2.5.3-1" upstream-version="2.5.3"
+    manifest "package.kdl" sha256="b4c97e0c733fb0653953f981a1990222ca110804a21e0a308a4f227577784ad3"
+    source "doctest-2.5.3.tar.gz" size=2245013 sha256="174ebc4e769928959614789c5b4e9c3d0a0f81a62bb608756b127bfebfb21331" {
+        url "https://codeload.github.com/doctest/doctest/tar.gz/refs/tags/v2.5.3"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/doctest-2.5.3.tar.gz"
+    cd doctest-2.5.3
+    cmake -S . -B out -G Ninja -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_INSTALL_LIBDIR=lib \\
+        -D CMAKE_BUILD_TYPE=Release -D DOCTEST_WITH_TESTS=ON
+    ninja -C out -j "$CPS_BUILD_JOBS"
+    ctest --test-dir out --output-on-failure -j "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" ninja -C out install
+    install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/doctest/LICENSE.txt"
+    """
+}

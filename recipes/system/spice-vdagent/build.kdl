@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the SPICE guest agent (spice-vdagentd and the
+// per-session spice-vdagent), for clipboard sharing and display resizing.
+build architecture="x86_64" epoch=1758619251 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/spice-protocol"
+        package "library/glib"
+        package "library/gtk3"
+        package "library/alsa-lib"
+        package "library/dbus"
+        package "library/libdrm"
+        package "library/libpciaccess"
+        package "library/libx11"
+        package "library/libxfixes"
+        package "library/libxinerama"
+        package "library/libxrandr"
+        package "library/systemd"
+        // test-termination looks for the daemon with pgrep.
+        package "system/procps-ng"
+    }
+    version "0.23.0-1" upstream-version="0.23.0"
+    manifest "package.kdl" sha256="939933c8928c5eba42ee8be981ec688603c7b5df5cbf3191c9240daca84174f7"
+    source "spice-vdagent-0.23.0.tar.bz2" size=174157 sha256="63e0f9bd5597c4638acfd6f10d7a2354f599bd9df5b31e443270cacf07e16a40" {
+        url "https://www.spice-space.org/download/releases/spice-vdagent-0.23.0.tar.bz2"
+    }
+    source "CVE-2026-57965.patch" size=1492 sha256="1c1706713e5d1b06447b99baaea390fe7f41d5459787bd5ac9f7de4e7930b241"
+    source "CVE-2026-57966.patch" size=3457 sha256="d93a0b3544f3b2be6457ab08aaf27cb0cdcdad7effdbe0ccae3db232c321859e"
+    script """
+    tar -xf "$CPS_SOURCES/spice-vdagent-0.23.0.tar.bz2"
+    cd spice-vdagent-0.23.0
+    for p in "$CPS_SOURCES"/CVE-*.patch; do
+        patch --batch --forward --fuzz=0 -p1 < "$p"
+    done
+    # Arch's paths: the optional environment file is /etc/conf.d, and the
+    # daemon is in /usr/bin.
+    sed -i 's|/etc/sysconfig/spice-vdagentd|/etc/conf.d/spice-vdagentd|
+            s|/usr/sbin/spice-vdagentd|/usr/bin/spice-vdagentd|' data/spice-vdagentd.service
+    sed -i 's|/etc/sysconfig/spice-vdagentd|/etc/conf.d/spice-vdagentd|' data/spice-vdagentd.1.in
+    # Without CFLAGS, configure adds its developer flags, -Werror among them,
+    # which GCC 16 and glibc 2.44 turn into build failures.
+    ./configure CFLAGS="${CFLAGS:--O2 -g}" --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin \\
+        --with-session-info=systemd --with-init-script=systemd
+    make
+    # Every test but test-session-info, which looks up the logind session of
+    # its own process; builds run outside any session (Arch skips it too).
+    make check TESTS="tests/test-device-info tests/test-file-xfers tests/test-termination"
+    make DESTDIR="$DESTDIR" install
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/spice-vdagent"
+    """
+}

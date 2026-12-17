@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "library/libcanberra" publisher="canopa-extra" summary="Implementation of the XDG Sound Theme and Name Specifications" license="LGPL-2.1-or-later" homepage="https://0pointer.net/lennart/projects/libcanberra/" {
+    require "apps/sound-theme-freedesktop"
+    collect "usr/share/vala/vapi/libcanberra.vapi" facet="devel"
+    collect "usr/include/canberra.h"
+    collect "usr/lib/libcanberra.so*"
+    collect "usr/lib/libcanberra-0.30/**"
+    collect "usr/lib/pkgconfig/libcanberra.pc"
+    collect "usr/share/doc/**"
+    collect "usr/share/gtk-doc/**" facet="doc"
+    collect "usr/share/licenses/**"
+}

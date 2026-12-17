@@ -1,0 +1,132 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/zsh 5.9.2-1 (BLFS 13.1-systemd,
+// batch editors-shells). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/postlfs/zsh.html#zsh
+build architecture="x86_64" epoch=1783881774 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/groff"
+        package "system/util-linux"
+        package "library/gdbm"
+        package "system/gdbm-tools"
+        package "library/libcap"
+        package "system/libcap-tools"
+        package "library/ncurses"
+        package "system/ncurses-tools"
+        package "library/pcre2"
+        package "devel/pcre2-tools"
+        package "devel/texinfo"
+    }
+    version "5.9.2-2" upstream-version="5.9.2"
+    manifest "package.kdl" sha256="dd3a83ca7dd27b25736015dc300a5bcc485b20541526781af29db97ed395e198"
+    source "zsh-5.9.2.tar.xz" size=3439480 sha256="36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81" {
+        url "https://www.zsh.org/pub/zsh-5.9.2.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # Stage the book installation in a CPS prototype and retain upstream test outcomes.
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/zsh
+    mkdir -p "$build"
+    tar -xf /sources/zsh-5.9.2.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    sed -e 's|/etc/z|/etc/zsh/z|g' -i Doc/*.*
+    ./configure --prefix=/usr --sysconfdir=/etc/zsh --enable-etcdir=/etc/zsh --enable-cap --enable-gdbm --enable-pcre
+    make
+    makeinfo Doc/zsh.texi --html -o Doc/html
+    makeinfo Doc/zsh.texi --plaintext -o zsh.txt
+    makeinfo Doc/zsh.texi --html --no-split --no-headers -o zsh.html
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    make DESTDIR="$DESTDIR" infodir=/usr/share/info install.info
+    make DESTDIR="$DESTDIR" htmldir=/usr/share/doc/zsh-5.9.2/html install.html
+    install -m644 zsh.{html,txt} Etc/FAQ "$DESTDIR/usr/share/doc/zsh-5.9.2"
+    install -dm755 "$DESTDIR/etc/zsh"
+    cat > "$DESTDIR/etc/zsh/zprofile" <<'EOF'
+    # Begin /etc/zsh/zprofile
+    # Written for Beyond Linux From Scratch
+
+    # System wide environment variables and startup programs.
+
+    # Functions to help us manage paths.  Second argument is the name of the
+    # path variable to be modified (default: PATH)
+    pathremove () {
+            local IFS=':'
+            local NEWPATH
+            local DIR
+            local PATHVARIABLE=${2:-PATH}
+            for DIR in ${(P)=PATHVARIABLE} ; do
+                    if [ "$DIR" != "$1" ] ; then
+                      NEWPATH=${NEWPATH:+$NEWPATH:}$DIR
+                    fi
+            done
+            export $PATHVARIABLE="$NEWPATH"
+    }
+
+    pathprepend () {
+            pathremove $1 $2
+            local PATHVARIABLE=${2:-PATH}
+            export $PATHVARIABLE="$1${(P)PATHVARIABLE:+:${(P)PATHVARIABLE}}"
+    }
+
+    pathappend () {
+            pathremove $1 $2
+            local PATHVARIABLE=${2:-PATH}
+            export $PATHVARIABLE="${(P)PATHVARIABLE:+${(P)PATHVARIABLE}:}$1"
+    }
+
+    # Set the initial path
+    export PATH=/usr/bin
+
+    # Attempt to provide backward compatibility with LFS earlier than 11
+    if [ ! -L /bin ]; then
+            pathappend /bin
+    fi
+
+    if [ $EUID -eq 0 ] ; then
+            pathappend /usr/sbin
+            if [ ! -L /sbin ]; then
+                    pathappend /sbin
+            fi
+            unset HISTFILE
+    fi
+
+    # Set some defaults for graphical systems
+    export XDG_DATA_DIRS=${XDG_DATA_DIRS:-/usr/share}
+    export XDG_CONFIG_DIRS=${XDG_CONFIG_DIRS:-/etc/xdg}
+    export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/tmp/xdg-$USER}
+
+    for script in /etc/profile.d/*.sh ; do
+            if [ -r $script ] ; then
+                    . $script
+            fi
+    done
+
+    unset script
+
+    # End /etc/zsh/zprofile
+    EOF
+    # /etc/shells is supplied by the shared system/login-shells package.
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

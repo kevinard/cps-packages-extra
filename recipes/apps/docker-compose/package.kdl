@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/docker-compose" publisher="canopa-extra" summary="Docker CLI plugin for defining and running multi-container applications" license="Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND MPL-2.0" homepage="https://docs.docker.com/compose/" {
+    require "system/glibc"
+    collect "usr/**"
+}

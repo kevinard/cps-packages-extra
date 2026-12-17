@@ -1,0 +1,63 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/sysstat 12.7.9-1 (BLFS 13.1-systemd,
+// batch system-network-utilities). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/sysstat.html#sysstat
+build architecture="x86_64" epoch=1794740251 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/lm-sensors"
+        package "system/lm-sensors"
+    }
+    version "12.8.1-2" upstream-version="12.8.1"
+    manifest "package.kdl" sha256="95747db28675ff810c5c583ea6a4ce63c774062cbb39b13de06094a206e16ceb"
+    source "sysstat-12.8.1.tar.xz" size=952368 sha256="d068da50bca2c7aa866d03d4d468dd902c2abb1292832ce3ed4e11366058ba57" {
+        url "https://sysstat.github.io/sysstat-packages/sysstat-12.8.1.tar.xz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/sysstat
+    mkdir -p "$build"
+    tar -xf /sources/sysstat-12.8.1.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    # Since 12.8.0, make install also installs the systemd units, timers and
+    # sleep hook (automated sar reporting is on by default). Name the
+    # directories, as systemd.pc is not in the toolchain, and copy only, so
+    # make install does not run systemctl enable.
+    sa_lib_dir=/usr/lib/sa sa_dir=/var/log/sa conf_dir=/etc/sysstat ./configure --prefix=/usr --disable-file-attr \\
+        --enable-copy-only \\
+        --with-systemdsystemunitdir=/usr/lib/systemd/system \\
+        --with-systemdsleepdir=/usr/lib/systemd/system-sleep
+    make
+    # No tests: the book states that the test suite does not work.
+    make DESTDIR="$DESTDIR" install
+    sed -i '/^Also=/d' "$DESTDIR/usr/lib/systemd/system/sysstat.service"
+    # Statistics are mutable runtime data. Keep the staged /var tree empty.
+    rmdir "$DESTDIR/var/log/sa" "$DESTDIR/var/log" "$DESTDIR/var"
+    install -dm755 "$DESTDIR/usr/lib/tmpfiles.d"
+    printf '%s
+    ' 'd /var/log/sa 0755 root root - -' > "$DESTDIR/usr/lib/tmpfiles.d/sysstat.conf"
+    install -Dm644 contrib/irqstat/LICENSE "$DESTDIR/usr/share/licenses/sysstat/contrib/irqstat/LICENSE"
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/sysstat/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

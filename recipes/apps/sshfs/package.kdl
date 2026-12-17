@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/sshfs" publisher="canopa-extra" summary="FUSE client for remote file systems over SFTP" license="GPL-2.0-or-later" homepage="https://github.com/libfuse/sshfs" {
+    require "system/glibc"
+    require "system/fuse3"
+    require "system/openssh"
+    collect "usr/**"
+}

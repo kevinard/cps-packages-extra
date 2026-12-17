@@ -1,0 +1,41 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/python-cryptography, written for this tree.
+build architecture="x86_64" epoch=1785792078 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "build/python"
+        package "library/libffi"
+        package "library/python-pycparser"
+        package "library/python-pytest"
+        package "library/python-setuptools"
+    }
+    version "2.1.1-1" upstream-version="2.1.1"
+    manifest "package.kdl" sha256="f3a2eb8a900683636c2f0733548ecabd7e5ab7f5b598ea71d5b7017fa1056cf2"
+    source "cffi-2.1.1.tar.gz" size=530807 sha256="dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be" {
+        url "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/cffi
+    mkdir -p "$build"
+    tar -xf /sources/cffi-2.1.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" cffi
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/cffi/LICENSE"
+    # The tests import the built _cffi_backend, so they run against the
+    # wheel in a venv, from the project root as upstream's CI does.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    # The embedding tests start a Python with the /usr prefix, outside the venv.
+    PYTHONPATH=$("$build/testenv/bin/python3" -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+    export PYTHONPATH
+    # find_library("dl") needs /etc/ld.so.cache or a libdl.so link, and the
+    # build toolchain has neither.
+    "$build/testenv/bin/python3" -m pytest \
+        --deselect testing/cffi0/test_ffi_backend.py::TestFFI::test_dlopen_handle \
+        --deselect testing/cffi1/test_re_python.py::test_dlopen_handle
+    """
+}

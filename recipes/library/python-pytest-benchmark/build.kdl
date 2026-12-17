@@ -1,0 +1,48 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/python-cryptography, written for this tree.
+build architecture="x86_64" epoch=1793503930 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "devel/git"
+        package "library/python-freezegun"
+        package "library/python-py-cpuinfo2"
+        package "library/python-pytest"
+        package "library/python-pytest-xdist"
+        package "library/python-setuptools"
+    }
+    version "5.3.1-2" upstream-version="5.3.1"
+    manifest "package.kdl" sha256="2a5aaa45de079c99af10e208b7b68d191da74daf751e04ec0f386b0588b1e02c"
+    source "pytest_benchmark-5.3.1.tar.gz" size=385467 sha256="c1ee70a58f9bfb1ac955cc634247a340b0df7bcb949071cfca396f16c6fc3516" {
+        url "https://files.pythonhosted.org/packages/13/d1/1bc61155de46f25473a06476ad1b3a94f96d40d49cfa98f82c1184117808/pytest_benchmark-5.3.1.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    build=/build/pytest-benchmark
+    mkdir -p "$build/test-home"
+    tar -xf /sources/pytest_benchmark-5.3.1.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pytest-benchmark
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/pytest-benchmark/LICENSE"
+    # The tests run against the built wheel with tox.ini's environment.
+    # pytest.ini's addopts without --nbmake: nbmake is not packaged.
+    python3 -m venv --system-site-packages "$build/testenv"
+    "$build/testenv/bin/python3" -m pip install --no-index --no-deps --no-compile --ignore-installed dist/*.whl
+    git config --file "$build/test-home/.gitconfig" init.defaultBranch master
+    addopts='-ra --strict-markers --ignore=docs/conf.py --ignore=setup.py --ignore=ci --ignore=.eggs'
+    addopts+=' --ignore=src/pytest_benchmark/pep418.py --doctest-modules --doctest-glob=*.rst --tb=short'
+    # The weaving tests need aspectlib, and the histogram tests and the
+    # storage tests that render histograms need pygal; neither is packaged.
+    skip=(--ignore=tests/test_with_weaver.py --ignore=tests/test_stats.py -k 'not histogram')
+    skip+=(--deselect 'tests/test_with_testcase.py::TerribleTerribleWayToWritePatchTests::test_foo2')
+    for test in test_cli.py::test_compare test_cli.py::test_compare_with_unit_scale \\
+        test_storage.py::test_rendering test_storage.py::test_regression_checks \\
+        test_storage.py::test_regression_checks_inf test_storage.py::test_compare_1 test_storage.py::test_compare_2; do
+        skip+=(--deselect "tests/$test[")
+    done
+    env HOME="$build/test-home" TZ=UTC COLUMNS=80 PYTHONPATH="$build/tests" PATH="$build/testenv/bin:$PATH" \\
+        "$build/testenv/bin/python3" -m pytest -o addopts="$addopts" -vv --ignore=src "${skip[@]}"
+    """
+}

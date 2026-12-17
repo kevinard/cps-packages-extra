@@ -1,0 +1,48 @@
+schema-version 1 kind="build-recipe"
+// Curated from canopa-linux system/wayfire-plugins-extra 0.11.2-1 (BLFS 13.1-systemd,
+// batch wayfire-plugins-extra).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/x/wayfire-plugins-extra.html#wayfire-plugins-extra
+build architecture="x86_64" epoch=1785542400 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/boost"
+        package "library/cairo"
+        package "apps/cairo"
+        package "library/glib"
+        package "apps/glib"
+        package "library/glibmm"
+        package "library/libevdev"
+        package "apps/libevdev-tools"
+        package "library/libsigc2"
+        package "library/mesa"
+        package "apps/mesa"
+        package "library/pkgconf"
+        package "devel/vulkan-headers"
+        package "library/wayfire"
+        package "apps/wayfire"
+        package "library/wayland"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/wlroots"
+        package "devel/gettext"
+    }
+    version "0.11.2-1" upstream-version="0.11.2"
+    manifest "package.kdl" sha256="13b2415b63c2951616413b9f6834063e5171a4c2e0093f03a97f56888279606b"
+    source "wayfire-plugins-extra-0.11.2.tar.xz" size=64364 sha256="2c8be09911049c36e9871c7b359d7b47c3eed608e5b0df4401ebe3bb3da89eb5" {
+        url "https://github.com/WayfireWM/wayfire-plugins-extra/releases/download/v0.11.2/wayfire-plugins-extra-0.11.2.tar.xz"
+    }
+    script """
+    tar -xf "$CPS_SOURCES/wayfire-plugins-extra-0.11.2.tar.xz"
+    cd wayfire-plugins-extra-0.11.2
+    meson setup out --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload
+    ninja -C out -j "$CPS_BUILD_JOBS"
+    # The release declares no Meson tests.
+    DESTDIR="$DESTDIR" meson install -C out --no-rebuild
+    # These plugins are built only when their optional dependencies are found.
+    for plugin in autorotate-iio glib-main-loop; do
+        test -s "$DESTDIR/usr/lib/wayfire/lib$plugin.so"
+    done
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/wayfire-plugins-extra/LICENSE"
+    """
+}

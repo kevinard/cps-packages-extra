@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/botan" publisher="canopa-extra" summary="Botan command-line tool" license="BSD-2-Clause" homepage="https://botan.randombit.net/" {
+    require "system/glibc"
+    require "library/botan" version="={version}"
+    collect "usr/bin/**"
+}

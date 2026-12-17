@@ -1,0 +1,23 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: pugixml, a light-weight C++ XML parser.
+build architecture="x86_64" epoch=1781555880 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+    }
+    version "1.16-1" upstream-version="1.16"
+    manifest "package.kdl" sha256="bf9022a1ec08ad4f681a4d3b9e9ea3f4d51dc27e6e871fb4206d7a0d62ac54db"
+    source "pugixml-1.16-tag.tar.gz" size=588574 sha256="357bcab8877dc9943f355d3a72daba1b053238ba955f50fa81586afb65090219" {
+        url "https://github.com/zeux/pugixml/archive/refs/tags/v1.16.tar.gz"
+    }
+    script """
+    tar -xf /sources/pugixml-1.16-tag.tar.gz
+    cd pugixml-1.16
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DBUILD_SHARED_LIBS=ON -DPUGIXML_BUILD_TESTS=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE.md "$DESTDIR/usr/share/licenses/pugixml/LICENSE.md"
+    """
+}

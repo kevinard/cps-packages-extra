@@ -1,0 +1,60 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/7zip 26.06-1 (BLFS 13.1-systemd,
+// batch device-archive-foundation).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/7zip.html#seven-zip
+build architecture="x86_64" epoch=1794050520 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "26.06-2" upstream-version="26.06"
+    manifest "package.kdl" sha256="3b0274f3ed48a496ca833ec5055211b04919d02fe2c579e17bf7ee30c768845b"
+    source "7zip-26.06.tar.gz" size=2270079 sha256="63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa" {
+        url "https://github.com/ip7z/7zip/archive/26.06/7zip-26.06.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/7zip.html#seven-zip
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/7zip
+    mkdir -p "$build"
+    tar -xf /sources/7zip-26.06.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    sed -i 's/-Werror //g' CPP/7zip/7zip_gcc.mak
+    for i in Bundles/Alone Bundles/Alone7z Bundles/Format7zF Bundles/SFXCon UI/Console; do
+     make -C "CPP/7zip/$i" -f ../../cmpl_gcc.mak
+    done
+    install -d "$DESTDIR/usr/lib/7zip" "$DESTDIR/usr/bin" "$DESTDIR/usr/share/doc"
+    install -m755 CPP/7zip/Bundles/Alone/b/g/7za CPP/7zip/Bundles/Alone7z/b/g/7zr CPP/7zip/Bundles/Format7zF/b/g/7z.so CPP/7zip/UI/Console/b/g/7z -t "$DESTDIR/usr/lib/7zip/"
+    install -m755 CPP/7zip/Bundles/SFXCon/b/g/7zCon "$DESTDIR/usr/lib/7zip/7zCon.sfx"
+    for i in 7z 7za 7zr; do
+     printf '#!/bin/sh\\nexec /usr/lib/7zip/%s "$@"\\n' "$i" > "$DESTDIR/usr/bin/$i"
+     chmod 755 "$DESTDIR/usr/bin/$i"
+    done
+    cp -r DOC "$DESTDIR/usr/share/doc/7zip-26.06"
+    install -Dm644 "DOC/License.txt" "$DESTDIR/usr/share/licenses/7zip/DOC/License.txt"
+    install -Dm644 "DOC/copying.txt" "$DESTDIR/usr/share/licenses/7zip/DOC/copying.txt"
+    install -Dm644 "DOC/unRarLicense.txt" "$DESTDIR/usr/share/licenses/7zip/DOC/unRarLicense.txt"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

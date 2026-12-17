@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: LPeg, parsing expression grammars for Lua 5.5 and 5.1.
+build architecture="x86_64" epoch=1687797055 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/lua"
+        package "devel/lua"
+        package "library/lua51"
+        package "devel/lua51"
+    }
+    version "1.1.0-1" upstream-version="1.1.0"
+    manifest "package.kdl" sha256="e84537c84dd16e8445d174a40b1e0d31739375dc9109699058d2d39fe86b6de2"
+    manifest "lua51-lpeg.kdl" sha256="be4559426990e8ecb45edd41a6bd0039fed9acf7582aeda4d3ee99e20cd6e8ea"
+    source "lpeg-1.1.0.tar.gz" size=78042 sha256="4b155d67d2246c1ffa7ad7bc466c1ea899bbc40fef0257cc9c03cecbaed4352a" {
+        url "https://www.inf.puc-rio.br/~roberto/lpeg/lpeg-1.1.0.tar.gz"
+    }
+    script """
+    for version in 5.5 5.1; do
+        mkdir "/build/$version"
+        tar -xf /sources/lpeg-1.1.0.tar.gz -C "/build/$version"
+        cd "/build/$version/lpeg-1.1.0"
+        if [ "$version" = 5.5 ]; then
+            include=/usr/include lua=lua
+        else
+            include=/usr/include/lua5.1 lua=lua5.1
+        fi
+        make LUADIR="$include" linux
+        "$lua" test.lua
+        install -Dm755 lpeg.so "$DESTDIR/usr/lib/lua/$version/lpeg.so"
+        install -Dm644 re.lua "$DESTDIR/usr/share/lua/$version/re.lua"
+    done
+    # The license is the last section of the manual.
+    for package in lua-lpeg lua51-lpeg; do
+        install -Dm644 lpeg.html "$DESTDIR/usr/share/licenses/$package/lpeg.html"
+    done
+    """
+}

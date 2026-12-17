@@ -1,0 +1,34 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Arrow, a test dependency of Construct.
+build architecture="x86_64" epoch=1760809586 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-dateutil"
+        package "library/python-flit-core"
+        package "library/python-pytest"
+        package "library/python-pytest-mock"
+        package "library/python-pytz"
+        package "system/tzdata"
+    }
+    version "1.4.0-1" upstream-version="1.4.0"
+    manifest "package.kdl" sha256="f986899aafc541b4942f6043ca32afdfc949f95897f7b578237de80f1d42a957"
+    source "arrow-1.4.0.tar.gz" size=152931 sha256="ed0cc050e98001b8779e84d461b0098c4ac597e88704a655582b21d116e526d7" {
+        url "https://files.pythonhosted.org/packages/source/a/arrow/arrow-1.4.0.tar.gz"
+    }
+    script """
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/arrow-1.4.0.tar.gz -C /build
+    cd /build/arrow-1.4.0
+    # zoneinfo uses Canopa's system time zone database.
+    sed -i -e 's/,<4//' -e '/"tzdata;/d' pyproject.toml
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" arrow
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    # Only the simplejson integration test imports that extra.
+    sed -i -e '/^import simplejson as json$/d' \\
+        -e '/^    def test_simplejson(self):$/a\\        json = pytest.importorskip("simplejson")' tests/test_arrow.py
+    PYTHONPATH="$DESTDIR$site:$PWD" python3 -P -m pytest -o addopts=
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/python-arrow/LICENSE"
+    """
+}

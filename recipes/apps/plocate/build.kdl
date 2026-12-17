@@ -1,0 +1,40 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: plocate, a much faster locate, and its updatedb.
+build architecture="x86_64" epoch=1788677594 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/liburing"
+        package "library/systemd"
+        package "library/zstd"
+    }
+    version "1.1.25-1" upstream-version="1.1.25"
+    manifest "package.kdl" sha256="31fbae9fc05306fd3fe95116aa841f20b0e44b7398c17a264ec8cac663dc2a8b"
+    source "plocate-1.1.25.tar.gz" size=76406 sha256="68c1d5fbb11864403ae39c1a5937f13afd80b03e68041368831ef58cb613578e" {
+        url "https://plocate.sesse.net/download/plocate-1.1.25.tar.gz"
+    }
+    source "updatedb.conf" size=603 sha256="55aab818fa54c6ba7ee9f0d6b0eee4ed3ae435c46dff716e1529f52510baa996"
+    source "plocate.sysusers" size=13 sha256="a1925fcb7aefc8e1b6d4c017c1c5a9a153b45b0f2b60ac67e89000818697d35b"
+    source "plocate.tmpfiles" size=36 sha256="7c4b1fe93c7be17195caf03653ff16b4df16217cce37401044f50e2f169d277a"
+    script """
+    # The tarball has no top-level directory.
+    mkdir plocate-1.1.25
+    tar -xf /sources/plocate-1.1.25.tar.gz -C plocate-1.1.25
+    cd plocate-1.1.25
+    meson setup build --prefix=/usr --sbindir=bin --buildtype=release \\
+        -Dinstall_cron=false -Dinstall_systemd=true -Dlocategroup=locate
+    ninja -C build
+    DESTDIR="$DESTDIR" ninja -C build install
+    ln -s plocate "$DESTDIR/usr/bin/locate"
+    ln -s plocate.1 "$DESTDIR/usr/share/man/man1/locate.1"
+    # /var/lib/plocate comes from plocate.tmpfiles.
+    rm -rf "$DESTDIR/var"
+    # Enable the daily updatedb timer, as Arch does.
+    install -d "$DESTDIR/usr/lib/systemd/system/timers.target.wants"
+    ln -s ../plocate-updatedb.timer "$DESTDIR/usr/lib/systemd/system/timers.target.wants/plocate-updatedb.timer"
+    install -Dm644 /sources/updatedb.conf "$DESTDIR/etc/updatedb.conf"
+    install -Dm644 /sources/plocate.sysusers "$DESTDIR/usr/lib/sysusers.d/plocate.conf"
+    install -Dm644 /sources/plocate.tmpfiles "$DESTDIR/usr/lib/tmpfiles.d/plocate.conf"
+    install -Dm644 COPYING -t "$DESTDIR/usr/share/licenses/plocate"
+    """
+}

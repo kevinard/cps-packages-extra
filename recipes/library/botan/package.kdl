@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/botan" publisher="canopa-extra" summary="Botan cryptography library for C++" license="BSD-2-Clause" homepage="https://botan.randombit.net/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/doc/**"
+    collect "usr/share/licenses/**"
+}

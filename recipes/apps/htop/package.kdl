@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/htop" publisher="canopa-extra" summary="Interactive process viewer" license="GPL-2.0-or-later" homepage="https://htop.dev/" {
+    require "system/glibc"
+    collect "usr/**"
+}

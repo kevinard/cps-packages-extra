@@ -1,0 +1,50 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/luajit 20260213-1 (BLFS 13.1-systemd,
+// batch numeric-device-runtime).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/luajit.html#luajit
+build architecture="x86_64" epoch=1771048026 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "20260213-2" upstream-version="20260213"
+    manifest "package.kdl" sha256="f0b6d34e8acb65d474e7610cbbb5794c8683d9c81bcac88df3f06160eff5ec0e"
+    manifest "devel-luajit.kdl" sha256="6300ab924254c476331792bb431e2f0f3e1c83e5ae76f674489e51ae501df704"
+    source "luajit-20260213.tar.xz" size=751820 sha256="fb81576bb22649178e6c31eff041acb5ba60e408d39b01df483f39d304c95009" {
+        url "https://anduin.linuxfromscratch.org/BLFS/luajit/luajit-20260213.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/luajit.html#luajit
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/luajit
+    mkdir -p "$build"
+    tar -xf /sources/luajit-20260213.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    make PREFIX=/usr amalg
+    make DESTDIR="$DESTDIR" PREFIX=/usr install
+    rm -v "$DESTDIR/usr/lib/libluajit-5.1.a"
+    install -Dm644 "COPYRIGHT" "$DESTDIR/usr/share/licenses/luajit/COPYRIGHT"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

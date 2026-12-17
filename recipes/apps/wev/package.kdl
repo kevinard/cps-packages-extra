@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/wev" publisher="canopa-extra" summary="Wayland event viewer for debugging" license="MIT" homepage="https://git.sr.ht/~sircmpwn/wev" {
+    require "system/glibc"
+    collect "usr/**"
+}

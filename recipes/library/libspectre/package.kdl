@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libspectre" publisher="canopa-extra" summary="Small library for rendering PostScript documents" license="GPL-2.0-or-later" homepage="https://www.freedesktop.org/wiki/Software/libspectre" {
+    collect "usr/**"
+}

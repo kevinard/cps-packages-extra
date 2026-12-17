@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: PyOTP, one-time passwords (HOTP and TOTP) for Python.
+build architecture="x86_64" epoch=1580601600 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hatchling"
+        package "library/python-hatch-vcs"
+    }
+    version "2.12.4-1" upstream-version="2.12.4"
+    manifest "package.kdl" sha256="6df129904b16d302479a6586b0bdbf5d27e562dd911213a68e718e53db674ba0"
+    source "pyotp-2.12.4.tar.gz" size=28799 sha256="3ec3b8eca50dbd6d62318f12449ea27fb289c6f38dc4b9f69e2eaaee17b7e215" {
+        url "https://files.pythonhosted.org/packages/source/p/pyotp/pyotp-2.12.4.tar.gz"
+    }
+    script """
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/pyotp-2.12.4.tar.gz -C /build
+    cd /build/pyotp-2.12.4
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pyotp
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    PYTHONPATH="$DESTDIR$site" python3 -c 'import pyotp, os, sys; assert pyotp.__file__.startswith(os.environ["DESTDIR"]), pyotp.__file__' 
+    PYTHONPATH="$DESTDIR$site" python3 test.py
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/python-pyotp/LICENSE"
+    """
+}

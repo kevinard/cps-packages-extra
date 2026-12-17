@@ -1,0 +1,50 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libdvdnav 7.0.0-1 (BLFS 13.1-systemd,
+// batch content-tools-foundation).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libdvdnav.html#libdvdnav
+build architecture="x86_64" epoch=1758639252 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/libdvdread"
+    }
+    version "7.0.0-3" upstream-version="7.0.0"
+    manifest "package.kdl" sha256="208f34002b083bc7851d6330755a4001dbe533f1318dad02239343ce2296d69b"
+    source "libdvdnav-7.0.0.tar.xz" size=85132 sha256="a2a18f5ad36d133c74bf9106b6445806fa253b09141a46392550394b647b221e" {
+        url "https://get.videolan.org/libdvdnav/7.0.0/libdvdnav-7.0.0.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libdvdnav
+    mkdir -p "$build"
+    tar -xf /sources/libdvdnav-7.0.0.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    sed -i "/get_option/s/libdvdnav/&-7.0.0/" meson.build
+    meson setup build --prefix=/usr --buildtype=release --default-library=shared --wrap-mode=nodownload
+    ninja -j "$CPS_BUILD_JOBS" -C build
+    DESTDIR="$DESTDIR" ninja -j "$CPS_BUILD_JOBS" -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libdvdnav/COPYING"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

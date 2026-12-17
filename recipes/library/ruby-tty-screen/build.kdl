@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// A dependency of library/tidy-html5's regression tests, written for this tree.
+build architecture="x86_64" epoch=1702852181 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+        package "library/ruby-rspec"
+    }
+    version "0.8.2-2" upstream-version="0.8.2"
+    manifest "package.kdl" sha256="950621d9d8d616cdf6cc507aaa49e2984c21385464218e2719c131aeb197f56d"
+    source "tty-screen-0.8.2.gem" size=11264 sha256="c090652115beae764336c28802d633f204fb84da93c6a968aa5d8e319e819b50" {
+        url "https://rubygems.org/downloads/tty-screen-0.8.2.gem"
+    }
+    source "tty-screen-0.8.2.tar.gz" size=16861 sha256="ee2d8cd8fce43c8653a5db13657f04b22ee0d32d75e0c83bf0df6245f130090b" {
+        url "https://github.com/piotrmurach/tty-screen/archive/refs/tags/v0.8.2.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/tty-screen-0.8.2.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    install -Dm644 "$DESTDIR"/usr/lib/ruby/gems/*/gems/tty-screen-0.8.2/LICENSE.txt "$DESTDIR/usr/share/licenses/ruby-tty-screen/LICENSE.txt"
+
+    # The specs are not in the gem: they run from the tag's tree, whose lib/
+    # must be what was installed.
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    build=/build/ruby-tty-screen
+    mkdir -p "$build"
+    tar -xf /sources/tty-screen-0.8.2.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    diff -r lib "$gemdir/gems/tty-screen-0.8.2/lib"
+    # Upstream's spec task: the unit specs. The performance specs need
+    # rspec-benchmark and run on their own.
+    rspec spec/unit
+    """
+}

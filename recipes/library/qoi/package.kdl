@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/qoi" publisher="canopa-extra" summary="Single-header codec for the Quite OK Image format" license="MIT" homepage="https://qoiformat.org/" {
+    collect "usr/include/**"
+    collect "usr/share/licenses/**"
+}

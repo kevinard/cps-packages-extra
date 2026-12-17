@@ -1,0 +1,19 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: poppler-data, the CMap and encoding data poppler uses for CJK and other PDFs.
+build architecture="x86_64" epoch=1675278151 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "0.4.12-1" upstream-version="0.4.12"
+    manifest "package.kdl" sha256="95c786d08a2d31781243736881a83482120fd912561ef41ae51988cd0766b3f4"
+    source "poppler-data-0.4.12.tar.gz" size=4504754 sha256="c835b640a40ce357e1b83666aabd95edffa24ddddd49b8daff63adb851cdab74" {
+        url "https://poppler.freedesktop.org/poppler-data-0.4.12.tar.gz"
+    }
+    script """
+    tar -xf /sources/poppler-data-0.4.12.tar.gz
+    cd poppler-data-0.4.12
+    make prefix=/usr DESTDIR="$DESTDIR" install
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/poppler-data" COPYING COPYING.adobe COPYING.gpl2
+    """
+}

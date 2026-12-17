@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: minizip, the zip library from zlib's contrib/.
+build architecture="x86_64" epoch=1793853130 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/autotools"
+        package "library/zlib"
+    }
+    version "1.4-1" upstream-version="1.4"
+    manifest "package.kdl" sha256="f2053a567d6201ed0a4e64a03736c540158525287b6a0a4153a5c58f5655a0b9"
+    source "zlib-1.4.tar.gz" size=1507140 sha256="02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584" {
+        url "https://zlib.net/fossils/zlib-1.4.tar.gz"
+    }
+    script """
+    tar -xf /sources/zlib-1.4.tar.gz
+    # Upstream's round-trip test: minizip and miniunz from the plain
+    # Makefile, linked against a static zlib built from the same tree.
+    (cd zlib-1.4 && ./configure --static && make libz.a)
+    cd zlib-1.4/contrib/minizip
+    make test
+    make clean
+    # The release ships no generated configure for minizip.
+    autoreconf -fi
+    ./configure --prefix=/usr --disable-static
+    make
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    # crypt.h is internal and clashes with glibc's (madler/zlib#229).
+    rm "$DESTDIR/usr/include/minizip/crypt.h"
+    install -Dm644 ../../LICENSE "$DESTDIR/usr/share/licenses/minizip/LICENSE"
+    """
+}

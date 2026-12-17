@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/rofi" publisher="canopa-extra" summary="Window switcher, application launcher and dmenu replacement" license="MIT" homepage="https://davatorium.github.io/rofi/" {
+    require "system/glibc"
+    // rofi-sensible-terminal and rofi-theme-selector are bash scripts.
+    require "system/bash"
+    require "apps/hicolor-icon-theme"
+    collect "usr/**"
+}

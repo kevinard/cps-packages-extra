@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/glibmm" publisher="canopa-extra" summary="C++ bindings for GLib" license="LGPL-2.1-or-later AND GPL-2.0-or-later" homepage="https://gitlab.gnome.org/GNOME/glibmm" {
+    collect "usr/**"
+}

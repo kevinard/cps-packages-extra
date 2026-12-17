@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-argon2-cffi" publisher="canopa-extra" summary="Argon2 password hashing for Python" license="MIT" homepage="https://github.com/hynek/argon2-cffi" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-argon2-cffi-bindings"
+    collect "usr/**"
+}

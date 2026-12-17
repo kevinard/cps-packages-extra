@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "apps/tumbler" publisher="canopa-extra" summary="D-Bus thumbnail service for Xfce (tumblerd and its thumbnailers)" license="GPL-2.0-or-later AND LGPL-2.0-or-later" homepage="https://docs.xfce.org/xfce/tumbler/start" {
+    require "system/glibc"
+    require "apps/hicolor-icon-theme"
+    require "library/tumbler" version="={version}"
+    collect "etc/xdg/tumbler/**" preserve=#true
+    collect "usr/lib/tumbler-1/**"
+    collect "usr/lib/systemd/user/**"
+    collect "usr/share/dbus-1/**"
+    collect "usr/share/icons/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/licenses/tumbler/**"
+}

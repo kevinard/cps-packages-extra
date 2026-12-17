@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/gnustep-base" publisher="canopa-extra" summary="GNUstep Foundation library and tools" license="LGPL-2.1-or-later AND (GPL-2.0-or-later OR GPL-3.0-or-later)" homepage="https://github.com/gnustep/libs-base" {
+    require "apps/gnutls"
+    require "system/tzdata"
+    collect "usr/**"
+}

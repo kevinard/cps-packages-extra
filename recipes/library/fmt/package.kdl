@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/fmt" publisher="canopa-extra" summary="Type-safe C++ formatting library" license="MIT" homepage="https://fmt.dev/" {
+    collect "usr/lib/*.a" facet="devel"
+    collect "usr/**"
+}

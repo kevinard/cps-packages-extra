@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: wdisplays, a GUI for arranging Wayland outputs.
+build architecture="x86_64" epoch=1790591244 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/glib"
+        package "library/gtk3"
+        package "library/libepoxy"
+        package "library/wayland"
+    }
+    version "1.3.0-1" upstream-version="1.3.0"
+    manifest "package.kdl" sha256="b063805fb4c56cf79cf9e2a9137ec3820282cff16694641767b71f139bdba9c2"
+    source "wdisplays-1.3.0.tar.gz" size=119540 sha256="6cf3f68d260fbd8cc1ea502e11ec94a6acf525ed95fa825e4b379be0bab9b61b" {
+        url "https://github.com/artizirk/wdisplays/archive/1.3.0/wdisplays-1.3.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/wdisplays-1.3.0.tar.gz -C /build
+    cd /build/wdisplays-1.3.0
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Dkanshi=enabled
+    meson compile -C build
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/wdisplays" COPYING LICENSES/*.txt
+    """
+}

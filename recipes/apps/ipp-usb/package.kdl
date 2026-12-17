@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/ipp-usb" publisher="canopa-extra" summary="IPP over USB daemon for driverless USB printers and scanners" license="BSD-2-Clause AND BSD-3-Clause" homepage="https://github.com/OpenPrinting/ipp-usb" {
+    require "system/glibc"
+    file "usr/lib/tmpfiles.d/ipp-usb.conf" mode="0644"
+    tmpfiles "ipp-usb.conf"
+    collect "usr/**"
+}

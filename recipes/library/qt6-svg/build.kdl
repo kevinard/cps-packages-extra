@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Qt 6 SVG module and its image format and icon engine plugins.
+build architecture="x86_64" epoch=1794846126 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/qt6-base"
+        package "library/zlib"
+        // For the tests: a font.
+        package "apps/dejavu-fonts"
+    }
+    version "6.12.1-1" upstream-version="6.12.1"
+    manifest "package.kdl" sha256="cba2796da5b063474912ce2a98111639251d5d0a77bcfbd4c7dcce5c4faeaf01"
+    source "qtsvg-everywhere-src-6.12.1.tar.xz" size=2342960 sha256="6a7157a9a0556a129ae6582c7fbe57a0d6c0b83083cfcbd38d5d4a93b30c46e1" {
+        url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtsvg-everywhere-src-6.12.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/qtsvg-everywhere-src-6.12.1.tar.xz
+    cd qtsvg-everywhere-src-6.12.1
+    # Qt's toolchain file, as qt-cmake passes it. The module_includes test
+    # configures a separate project with this build's toolchain file; without
+    # one, its Qt6SvgConfig cannot find Qt6 outside the build tree.
+    cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\
+        -DCMAKE_TOOLCHAIN_FILE=/usr/lib/cmake/Qt6/qt.toolchain.cmake \\
+        -DQT_BUILD_TESTS=ON
+    cmake --build build
+    export HOME=$PWD/home XDG_RUNTIME_DIR=$PWD/runtime
+    mkdir -p "$HOME" && install -dm700 "$XDG_RUNTIME_DIR"
+    QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --timeout 600 -j4
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qt6-svg" LICENSES/*
+    """
+}

@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pytest-benchmark" publisher="canopa-extra" summary="A pytest fixture for benchmarking code" license="BSD-2-Clause" homepage="https://github.com/ionelmc/pytest-benchmark" {
+    require "library/python"
+    require "devel/python"
+    require "library/python-py-cpuinfo2"
+    require "library/python-pytest"
+    collect "usr/**"
+}

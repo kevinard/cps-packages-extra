@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Mbed TLS 3.6 LTS, a small TLS and cryptography library.
+build architecture="x86_64" epoch=1794322867 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/python"
+    }
+    version "3.6.8-1" upstream-version="3.6.8"
+    manifest "package.kdl" sha256="47ef0fbc3ff181a865a1f01d0a8063ad5a32c5870840bb8c7099527342b3b35e"
+    source "mbedtls-3.6.8.tar.bz2" size=5558127 sha256="bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b" {
+        url "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2"
+    }
+    script """
+    tar -xf /sources/mbedtls-3.6.8.tar.bz2
+    cd mbedtls-3.6.8
+    # Arch's configuration: SSE2 and pthread-based threading.
+    scripts/config.py set MBEDTLS_HAVE_SSE2
+    scripts/config.py set MBEDTLS_THREADING_C
+    scripts/config.py set MBEDTLS_THREADING_PTHREAD
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DCMAKE_SKIP_RPATH=ON -DUSE_SHARED_MBEDTLS_LIBRARY=ON -DUSE_STATIC_MBEDTLS_LIBRARY=OFF \\
+        -DENABLE_PROGRAMS=OFF -Wno-dev
+    cmake --build build
+    # Serially: the PSA storage suites share key files in build/tests.
+    LD_LIBRARY_PATH="$PWD/build/library" ctest --test-dir build --output-on-failure --no-tests=error
+    DESTDIR="$DESTDIR" cmake --install build
+    # Helpers for static linking only; the static libraries are not built.
+    rm "$DESTDIR"/usr/lib/libeverest.a "$DESTDIR"/usr/lib/libp256m.a
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/mbedtls3/LICENSE"
+    """
+}

@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "apps/ddcutil" publisher="canopa-extra" summary="ddcutil: query and change monitor settings over DDC/CI and USB" license="GPL-2.0-or-later" homepage="https://www.ddcutil.com/" {
+    require "system/glibc"
+    require "library/ddcutil" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/lib/modules-load.d/**"
+    collect "usr/lib/udev/**"
+    collect "usr/share/ddcutil/**"
+    collect "usr/share/man/**"
+}

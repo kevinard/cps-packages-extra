@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libdvdcss" publisher="canopa-extra" summary="DVD block reading and CSS interoperability library" license="GPL-2.0-or-later" homepage="https://www.videolan.org/developers/libdvdcss.html" {
+    collect "usr/**"
+}

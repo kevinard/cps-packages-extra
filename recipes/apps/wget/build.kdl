@@ -1,0 +1,75 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/wget 1.25.0-1 (BLFS 13.1-systemd,
+// batch perl-final). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/wget.html#wget
+build architecture="x86_64" epoch=1731274298 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/libidn2"
+        package "apps/libidn2-tools"
+        package "library/libpsl"
+        package "apps/libpsl-tools"
+        package "library/libunistring"
+        package "library/openssl"
+        package "system/openssl"
+        package "library/pcre2"
+        package "devel/pcre2-tools"
+        package "library/perl-http-daemon"
+        package "library/perl-io-socket-ssl"
+        package "system/util-linux"
+        package "library/zlib"
+    }
+    version "1.25.0-2" upstream-version="1.25.0"
+    // The Perl tests run HTTP and FTP servers on the loopback addresses.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="f5cd94ce8c23a4106624de6c7e3852f3cf38c7c554aaccff174dd51da1f53247"
+    source "wget-1.25.0.tar.gz" size=5263736 sha256="766e48423e79359ea31e41db9e5c289675947a7fcf2efdcedb726ac9d0da3784" {
+        url "https://ftpmirror.gnu.org/wget/wget-1.25.0.tar.gz"
+        url "https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/basicnet/wget.html#wget
+    export LC_ALL=C.UTF-8 PERL_MM_USE_DEFAULT=1 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/wget
+    mkdir -p "$build"
+    tar -xf wget-1.25.0.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # Exact OpenSSL4 compatibility adjustment specified by BLFS.
+    NEW_LINE='#if !defined OPENSSL_NO_SSL3_METHOD '
+    NEW_LINE+='&& OPENSSL_VERSION_NUMBER < 0x40000000L'
+    sed -i "/SSL3/c $NEW_LINE" src/openssl.c
+    unset NEW_LINE
+    ./configure --prefix=/usr --sysconfdir=/etc --with-ssl=openssl
+    make
+    run_test make check
+    make DESTDIR="$DESTDIR" install
+    for license in LICENSE LICENSE.* LICENCE COPYING COPYRIGHT Copyright ARTISTIC; do
+        [[ -f "$license" ]] || continue
+        install -Dm644 "$license" "$DESTDIR/usr/share/licenses/wget/${license##*/}"
+    done
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

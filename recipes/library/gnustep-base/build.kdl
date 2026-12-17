@@ -1,0 +1,77 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1795948908 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "apps/gnutls"
+        package "apps/which"
+        package "devel/gnustep-make"
+        package "library/avahi"
+        package "library/gmp"
+        package "library/gnutls"
+        package "library/icu"
+        package "library/libffi"
+        package "library/libxml2"
+        package "library/libxslt"
+        package "library/zlib"
+        package "system/tzdata"
+    }
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "1.32.0-1" upstream-version="1.32.0"
+    manifest "package.kdl" sha256="f4e041d2198530ecab71bf17b1fb2404ea5f48c06190af6ec7f890322d517600"
+    source "gnustep-base-1.32.0.tar.gz" size=4281120 sha256="65222e80a9f2afec40da2f1080f0c66a65a065706398ad6d87a0f7c127ca629e" {
+        url "https://github.com/gnustep/libs-base/releases/download/base-1_32_0/gnustep-base-1.32.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/gnustep-base-1.32.0.tar.gz -C /build
+    cd /build/gnustep-base-1.32.0
+    export LC_ALL=C.UTF-8 TZ=UTC TZDIR=/usr/share/zoneinfo
+    CC=clang CXX=clang++ OBJC=clang OBJCXX=clang++ ./configure --prefix=/usr
+    make
+    make install DESTDIR="$DESTDIR"
+    export GNUSTEP_UNINSTALLED_LIBRARY_DIRECTORY="$DESTDIR/usr/lib/GNUstep"
+    # Keep the host lookup tests that use the sandbox's own addresses.
+    sed -i '/Check some stable well kown information from the public DNS/,/^  current = /{ /^  current = /!d; }' \\
+        Tests/base/NSHost/create.m
+    # Serve the connection and URL callback fixtures over loopback.
+    sed -i 's|http://www.gnustep.org|http://127.0.0.1:8765/|; /^  request = /,/returns data")/d' \\
+        Tests/base/NSURLConnection/basic.m
+    sed -i 's|https://www.w3.org/|http://127.0.0.1:8765/|' Tests/base/NSURLHandle/test00.m
+    python3 - <<'PY' &
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from pathlib import Path
+
+    class Fixture(BaseHTTPRequestHandler):
+        def do_GET(self):
+            payload = b"GNUstep HTTP test"
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def do_POST(self):
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self.do_GET()
+
+    with HTTPServer(("127.0.0.1", 8765), Fixture) as server:
+        Path("/build/http-ready").touch()
+        server.serve_forever()
+    PY
+    fixture=$!
+    trap 'kill "$fixture" 2>/dev/null || :' EXIT
+    for attempt in {1..100}; do
+        [[ ! -e /build/http-ready ]] || break
+        kill -0 "$fixture"
+        sleep .1
+    done
+    test -e /build/http-ready
+    if ! env -u DESTDIR make check; then
+        tail -n 100 Tests/tests.log
+        exit 1
+    fi
+    install -d "$DESTDIR/usr/share/licenses/gnustep-base"
+    install -m644 COPYING COPYING.LIB COPYINGv3 "$DESTDIR/usr/share/licenses/gnustep-base/"
+    """
+}

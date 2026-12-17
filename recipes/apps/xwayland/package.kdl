@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/xwayland" publisher="canopa-extra" summary="X server for X clients in Wayland sessions" license="Adobe-Display-PostScript AND BSD-3-Clause AND DEC-3-Clause AND HPND AND HPND-sell-MIT-disclaimer-xserver AND HPND-sell-variant AND HPND-UC AND ICU AND ISC AND MIT AND MIT-open-group AND SGI-B-2.0 AND X11 AND X11-no-permit-persons" homepage="https://gitlab.freedesktop.org/xorg/xserver" {
+    require "system/glibc"
+    require "system/xkeyboard-config"
+    require "apps/xkbcomp"
+    collect "usr/**"
+}

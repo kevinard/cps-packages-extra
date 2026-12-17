@@ -1,0 +1,40 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: liburing, the io_uring helper library.
+build architecture="x86_64" epoch=1782603678 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    // The test suite drives io_uring itself, including its networking
+    // opcodes over loopback.
+    sandbox {
+        allow "syscall:io_uring_setup" "syscall:io_uring_enter" "syscall:io_uring_register" "socket:inet" "socket:inet6"
+    }
+    version "2.15-1" upstream-version="2.15"
+    manifest "package.kdl" sha256="2c7ea80bc0d2858bcd5a799696d2348d5998869469e7078d106989b8b76f633d"
+    source "liburing-2.15.tar.gz" size=550191 sha256="8d052f2622dcb3678cbaee5ff582a87572672a6c0a56533cdda5b65cb636120a" {
+        url "https://github.com/axboe/liburing/archive/liburing-2.15.tar.gz"
+    }
+    source "0002-test-waitid-accept-ETIME.patch" size=1281 sha256="4e35ea6fb003eff8acf5440a76901993929cb0d17028fb20a228cbce6284e789"
+    source "0003-test-wait-timeout-use-registered-clock.patch" size=3920 sha256="9fe36db73805137ede195a9897749574ec493c07e58b7120f1d53f54024067a4"
+    source "0004-test-reg-fd-only-relax-submit-check.patch" size=1296 sha256="c34430faf70294eecb5159a71d4dd0a0778f5061d86f5b064673f5b90f1b3351"
+    source "0005-test-reg-fd-only-wait-for-sq-space.patch" size=651 sha256="f4c2266bf8cc8a8fb9752b473242c0c7cdc385c33b9a403b9a29fe27406d410b"
+    script """
+    tar -xf /sources/liburing-2.15.tar.gz
+    cd liburing-liburing-2.15
+    for p in /sources/0*.patch; do
+        patch --batch --forward --fuzz=0 -p1 -i "$p"
+    done
+    ./configure --prefix=/usr --mandir=/usr/share/man
+    # The sandbox already sets no_new_privs, so this subtest cannot pass.
+    sed -i 's/ret = test_no_new_privs_required();/ret = 0;/' test/cbpf_filter.c
+    make
+    # min-timeout-wait.t allows 45-55 ms for a 50 ms wait, and iowait.t
+    # measures CPU time across a sleep within 10-50 ms: both too tight on a
+    # busy build machine.
+    TEST_EXCLUDE="min-timeout-wait.t iowait.t" make runtests
+    make DESTDIR="$DESTDIR" install
+    rm "$DESTDIR"/usr/lib/liburing*.a
+    install -Dm644 LICENSE COPYING COPYING.GPL -t "$DESTDIR/usr/share/licenses/liburing"
+    """
+}

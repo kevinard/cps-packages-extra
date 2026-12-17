@@ -1,0 +1,17 @@
+schema-version 1 kind="package-manifest"
+package "apps/libreoffice" publisher="canopa-extra" summary="LibreOffice Fresh office suite" license="MPL-2.0 AND LGPL-3.0-or-later" homepage="https://www.libreoffice.org/" {
+    require "system/glibc"
+    require "system/bash"
+    require "apps/gnupg2"
+    require "apps/hicolor-icon-theme"
+    require "apps/hunspell-en"
+    require "apps/hyphen-en"
+    require "apps/liberation-fonts"
+    require "apps/xdg-utils"
+    // LibreOffice loads these backends at runtime.
+    require "library/cups"
+    require "library/libpaper"
+    require "library/sane"
+    require "library/unixodbc"
+    collect "usr/**"
+}

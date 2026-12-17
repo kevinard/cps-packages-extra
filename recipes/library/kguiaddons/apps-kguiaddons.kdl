@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/kguiaddons" publisher="canopa-extra" summary="kde-geo-uri-handler, which opens geo: links in a map service" license="LGPL-2.0-or-later" homepage="https://invent.kde.org/frameworks/kguiaddons" {
+    require "system/glibc"
+    require "library/kguiaddons" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/applications/**"
+}

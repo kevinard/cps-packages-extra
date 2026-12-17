@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/libxv" publisher="canopa-extra" summary="Xorg libxv library collection member" license="HPND AND HPND-sell-variant" homepage="https://www.x.org/" {
+    require "devel/xorgproto"
+    collect "usr/**"
+}

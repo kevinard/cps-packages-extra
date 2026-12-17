@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/wget" publisher="canopa-extra" summary="Non-interactive HTTP, HTTPS and FTP downloader" license="GPL-3.0-or-later" homepage="https://www.gnu.org/software/wget/" {
+    require "system/glibc"
+    require "system/make-ca"
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}

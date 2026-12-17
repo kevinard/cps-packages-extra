@@ -1,0 +1,82 @@
+schema-version 1 kind="build-recipe"
+// The test framework of the Ruby gems, written for this tree.
+build architecture="x86_64" epoch=1793993992 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+        package "devel/git"
+        package "library/ruby-coderay"
+        package "library/ruby-diff-lcs"
+        package "library/ruby-thread-order" bootstrap=#true
+    }
+    // The DRb and bisect specs serve on loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "3.13.2-2" upstream-version="3.13.2"
+    manifest "package.kdl" sha256="5b83872f1fdd2e391d9093b1872b2552b68537baf05d4d4e91b19e26c2f52af2"
+    source "rspec-support-3.13.8.gem" size=41472 sha256="e4160030309b7e3e9d9863dfe720a35dfcc577162f5402cd68fc8c5258a0ffd6" {
+        url "https://rubygems.org/downloads/rspec-support-3.13.8.gem"
+    }
+    source "rspec-core-3.13.7.gem" size=167936 sha256="c64ff16d9788119805cbc6a3f4b6d87cc22417c2d25976a3330de136896b5469" {
+        url "https://rubygems.org/downloads/rspec-core-3.13.7.gem"
+    }
+    source "rspec-expectations-3.13.6.gem" size=89600 sha256="bf538ca6d367ff5b0d85a87fdb5c0c6038f2cd1308a0eeba07476caa02d22f35" {
+        url "https://rubygems.org/downloads/rspec-expectations-3.13.6.gem"
+    }
+    source "rspec-mocks-3.13.9.gem" size=83456 sha256="ea5c7ff3054a6098ca6039aacef80aec69d5a8a3ef80be8fc88337359b672a30" {
+        url "https://rubygems.org/downloads/rspec-mocks-3.13.9.gem"
+    }
+    source "rspec-3.13.2.gem" size=10752 sha256="206284a08ad798e61f86d7ca3e376718d52c0bc944626b2349266f239f820587" {
+        url "https://rubygems.org/downloads/rspec-3.13.2.gem"
+    }
+    source "rspec-rspec-core-v3.13.7.tar.gz" size=923634 sha256="aa1e62f070262cab2203362b3d6f627cd7598f2b9b2258f3c6b656da86c0e2f9" {
+        url "https://github.com/rspec/rspec/archive/refs/tags/rspec-core-v3.13.7.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gems="rspec-support-3.13.8 rspec-core-3.13.7 rspec-expectations-3.13.6 rspec-mocks-3.13.9 rspec-3.13.2"
+    for gem in $gems; do
+        gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" "/sources/$gem.gem"
+    done
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    for gem in $gems; do
+        install -Dm644 "$gemdir/gems/$gem/LICENSE.md" "$DESTDIR/usr/share/licenses/ruby-rspec/${gem%-*}/LICENSE.md"
+    done
+
+    # The specs are not in the gems: they run from the tag's tree, whose
+    # lib/ directories must be what was installed. As in upstream's CI,
+    # they run with the tree's rspec and every lib/ on the load path, where
+    # the CallerFilter specs look for them.
+    build=/build/ruby-rspec
+    mkdir -p "$build"
+    tar -xf /sources/rspec-rspec-core-v3.13.7.tar.gz -C "$build" --strip-components=1
+    for gem in $gems; do
+        diff -r "$build/${gem%-*}/lib" "$gemdir/gems/$gem/lib"
+    done
+    # The specs that drive rspec through Aruba (from Cucumber) cannot run:
+    # the tree does not package it. Two use thread_order, a bootstrap
+    # request that stage 1 may not have. They are deleted rather than
+    # excluded, since each gem's library-wide check loads every spec file.
+    cd "$build"
+    pattern=aruba
+    ruby -e 'require "thread_order"' 2> /dev/null || pattern='aruba|thread_order'
+    grep -rlE "$pattern" rspec-*/spec --include='*_spec.rb' | xargs rm
+    rm rspec-core/spec/support/aruba_support.rb
+    # The whitespace check lists the files with `git ls-files`.
+    git init -q
+    git add -A
+    libs=()
+    for dir in rspec-support rspec-core rspec-expectations rspec-mocks; do
+        libs+=(-I "$build/$dir/lib")
+    done
+    for dir in rspec-support rspec-expectations rspec-mocks rspec-core; do
+        cd "$build/$dir"
+        ruby "${libs[@]}" "$build/rspec-core/exe/rspec" spec
+    done
+    """
+}

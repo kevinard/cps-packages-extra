@@ -1,0 +1,50 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: SANE backends, the scanner access library (libsane, its drivers) and scanimage.
+build architecture="x86_64" epoch=1748117023 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/gettext"
+        package "library/avahi"
+        package "library/curl"
+        package "library/glib"
+        package "library/libjpeg"
+        package "library/libpng"
+        package "library/libusb"
+        package "library/libxml2"
+        package "library/poppler-glib"
+        package "library/systemd"
+        package "library/tiff"
+    }
+    version "1.4.0-1" upstream-version="1.4.0"
+    manifest "package.kdl" sha256="4837870af9fb309d60a5b3987bc71371c915c0445d83f0d8ea5be48b6cb7a80f"
+    manifest "apps-sane.kdl" sha256="6e45447a881c24503ac94c19d1b5623353569b72bf1faf4c81d2ce6b3af6ec3e"
+    source "sane-backends-1.4.0.tar.gz" size=7505056 sha256="f99205c903dfe2fb8990f0c531232c9a00ec9c2c66ac7cb0ce50b4af9f407a72" {
+        url "https://gitlab.com/-/project/429008/uploads/843c156420e211859e974f78f64c3ea3/sane-backends-1.4.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/sane-backends-1.4.0.tar.gz
+    cd sane-backends-1.4.0
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin \\
+        --docdir=/usr/share/doc/sane --disable-rpath --disable-locking --enable-pthread \\
+        --with-usb --with-avahi --with-libcurl --with-poppler-glib --with-systemd \\
+        --without-gphoto2 --without-v4l --without-snmp
+    make
+    # sanei_usb_test needs libusb to start, which needs usbfs and sysfs.
+    sed -i 's/^TESTS = $(check_PROGRAMS)$/TESTS = $(filter-out sanei_usb_test$(EXEEXT),$(check_PROGRAMS))/' \\
+        testsuite/sanei/Makefile
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    rm -rf "$DESTDIR/usr/share/doc/sane/ChangeLogs"
+    # udev rules and hwdb entries that tag supported scanners for local
+    # users (uaccess), generated from the backend descriptions as Arch does.
+    install -d "$DESTDIR/usr/lib/udev/rules.d" "$DESTDIR/usr/lib/udev/hwdb.d"
+    tools/sane-desc -m udev+hwdb -s doc/descriptions/ > "$DESTDIR/usr/lib/udev/rules.d/65-sane.rules"
+    tools/sane-desc -m udev+hwdb -s doc/descriptions-external/ >> "$DESTDIR/usr/lib/udev/rules.d/65-sane.rules"
+    tools/sane-desc -m hwdb -s doc/descriptions/ > "$DESTDIR/usr/lib/udev/hwdb.d/20-sane.hwdb"
+    printf '\\n' >> "$DESTDIR/usr/lib/udev/hwdb.d/20-sane.hwdb"
+    tools/sane-desc -m hwdb -s doc/descriptions-external/ >> "$DESTDIR/usr/lib/udev/hwdb.d/20-sane.hwdb"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/sane" COPYING LICENSE
+    """
+}

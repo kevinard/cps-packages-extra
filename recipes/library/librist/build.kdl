@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: librist, the Reliable Internet Stream Transport library.
+build architecture="x86_64" epoch=1785382746 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/cmocka"
+        package "library/lz4"
+        package "library/mbedtls3"
+    }
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "0.2.20-1" upstream-version="0.2.20"
+    manifest "package.kdl" sha256="4799433e684fb2683b16304eca5c700ae0670eda5fb6f6b9705ec7561ba9c814"
+    manifest "apps-librist-tools.kdl" sha256="606feb933b0b5755c6f49f4bf0cc095491b516cf52c0fcf39125a0d68df14909"
+    source "librist-v0.2.20.tar.bz2" size=3019114 sha256="20a5cdce88ccaeab11cd8860c82c565472f21572705d9a476265c5148bf4aeb1" {
+        url "https://code.videolan.org/rist/librist/-/archive/v0.2.20/librist-v0.2.20.tar.bz2"
+    }
+    source "0001-disable-multicast-tests.patch" size=1844 sha256="c7ccccb515db62c90efd62dec6c14c13e8c145ca04aaa3bd5cb263d98d35f1d7"
+    script """
+    tar -xf /sources/librist-v0.2.20.tar.bz2
+    cd librist-v0.2.20
+    patch --batch --forward --fuzz=0 -p1 -i /sources/0001-disable-multicast-tests.patch
+    meson setup build --prefix=/usr --buildtype=release -Dbuiltin_cjson=true -Dfallback_builtin=false
+    ninja -C build
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/librist/COPYING"
+    """
+}

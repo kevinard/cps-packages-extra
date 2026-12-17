@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: sdbus-c++, a C++ D-Bus library over sd-bus.
+build architecture="x86_64" epoch=1795792142 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/googletest"
+        package "library/systemd"
+    }
+    version "2.4.0-1" upstream-version="2.4.0"
+    manifest "package.kdl" sha256="03dbbb2ee03744106321b9d042dc93c26f3b63d46bc057fcfe0e9299b06c3071"
+    source "sdbus-cpp-2.4.0.tar.gz" size=284375 sha256="83aa631f6a51646ef3e7b12bb0d2705ae2059ae96c593d493621f27da46338ec" {
+        url "https://github.com/Kistler-Group/sdbus-cpp/archive/v2.4.0/sdbus-cpp-2.4.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/sdbus-cpp-2.4.0.tar.gz
+    cd sdbus-cpp-2.4.0
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    # The tests install themselves, so they get a build of their own. The
+    # integration tests need a system bus policy and are not run.
+    cmake -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDBUSCPP_BUILD_TESTS=ON
+    cmake --build build-tests --target sdbus-c++-unit-tests
+    build-tests/tests/sdbus-c++-unit-tests
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/sdbus-cpp" COPYING COPYING-LGPL-Exception
+    """
+}

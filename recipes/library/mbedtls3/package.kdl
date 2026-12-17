@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/mbedtls3" publisher="canopa-extra" summary="Mbed TLS 3.6, a portable TLS and cryptography library" license="Apache-2.0 OR GPL-2.0-or-later" homepage="https://www.trustedfirmware.org/projects/mbed-tls/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: OpenAL Soft, the 3D audio library.
+build architecture="x86_64" epoch=1778552467 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/alsa-lib"
+        package "library/libsndfile"
+    }
+    version "1.25.2-1" upstream-version="1.25.2"
+    manifest "package.kdl" sha256="4617a82c5f085248d931d809df1987a2acf96641e09c0a04a53e40c3e4c91018"
+    manifest "apps-openal.kdl" sha256="39514377a74ea5c90acd82464666237106d68a379545b573ace6e07f51c0cab9"
+    source "openal-soft-1.25.2.tar.gz" size=1407972 sha256="fb27e5839aa11f0e5b9d33756965291fad5d6909ab928ea1f796f4a1a6877894" {
+        url "https://github.com/kcat/openal-soft/archive/1.25.2/openal-soft-1.25.2.tar.gz"
+    }
+    script """
+    tar -xf /sources/openal-soft-1.25.2.tar.gz
+    cd openal-soft-1.25.2
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DCMAKE_INSTALL_LIBDIR=lib -DALSOFT_UPDATE_BUILD_VERSION=OFF -DALSOFT_ENABLE_MODULES=OFF \\
+        -DCMAKE_CXX_SCAN_FOR_MODULES=OFF \\
+        -DALSOFT_REQUIRE_ALSA=ON
+    cmake --build build
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/doc/openal" docs/*
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/openal/COPYING"
+    """
+}

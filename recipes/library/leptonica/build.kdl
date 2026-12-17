@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Leptonica, the image processing library under Tesseract.
+build architecture="x86_64" epoch=1766618457 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/giflib"
+        package "library/libjpeg"
+        package "library/libpng"
+        package "library/libwebp"
+        package "library/openjpeg2"
+        package "library/tiff"
+        package "library/zlib"
+    }
+    version "1.87.0-1" upstream-version="1.87.0"
+    manifest "package.kdl" sha256="c621fd733dda6fa7343cc3beddffc8f800b5981e2d682712fc19d27b54ba6604"
+    manifest "apps-leptonica.kdl" sha256="5f36fca9f2ed923dc5680b67a57813cf9beaf7188f86078cf11227bcca631a4c"
+    source "leptonica-1.87.0.tar.gz" size=14802808 sha256="c73363397f96eb1295602bf44d708a994ad42046c791bf03ea0505d829bdb6a7" {
+        url "https://github.com/DanBloomberg/leptonica/releases/download/1.87.0/leptonica-1.87.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/leptonica-1.87.0.tar.gz
+    cd leptonica-1.87.0
+    ./configure --prefix=/usr --disable-static
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 leptonica-license.txt "$DESTDIR/usr/share/licenses/leptonica/leptonica-license.txt"
+    """
+}

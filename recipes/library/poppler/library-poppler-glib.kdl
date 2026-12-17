@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/poppler-glib" publisher="canopa-extra" summary="Poppler GLib binding, with GObject introspection data" license="GPL-2.0-or-later" homepage="https://poppler.freedesktop.org/" {
+    require "library/poppler" version="={version}"
+    collect "usr/include/poppler/glib/**"
+    collect "usr/lib/libpoppler-glib.so*"
+    collect "usr/lib/pkgconfig/poppler-glib.pc"
+    collect "usr/lib/girepository-1.0/**"
+    collect "usr/share/gir-1.0/**" facet="devel"
+}

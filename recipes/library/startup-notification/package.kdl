@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/startup-notification" publisher="canopa-extra" summary="Freedesktop startup notification library" license="LGPL-2.0-or-later" homepage="https://www.freedesktop.org/wiki/Software/startup-notification/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+}

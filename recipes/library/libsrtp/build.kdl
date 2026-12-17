@@ -1,0 +1,31 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libSRTP, the Secure Real-time Transport Protocol library.
+build architecture="x86_64" epoch=1794911689 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/libpcap"
+        package "library/nspr"
+        package "library/nss"
+        package "system/procps-ng"
+    }
+    version "2.8.2-1" upstream-version="2.8.2"
+    // rtpw_test sends RTP between two processes over loopback UDP.
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    manifest "package.kdl" sha256="82be0d86169cfe8118d48c661e746343aae2b6424cbd085ebf41d7974d72bd19"
+    source "libsrtp-2.8.2.tar.gz" size=648560 sha256="02e8326e12381e27a205ded888a803c6ff55ec7be170cd5e5506251f731fee92" {
+        url "https://github.com/cisco/libsrtp/archive/refs/tags/v2.8.2.tar.gz"
+    }
+    script """
+    tar -xf /sources/libsrtp-2.8.2.tar.gz
+    cd libsrtp-2.8.2
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Dcrypto-library=nss -Dcrypto-library-kdf=disabled -Ddoc=disabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/libsrtp/LICENSE"
+    """
+}

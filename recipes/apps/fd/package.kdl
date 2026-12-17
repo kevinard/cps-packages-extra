@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/fd" publisher="canopa-extra" summary="Simple, fast and user-friendly alternative to find" license="MIT AND Unicode-3.0 AND BSD-2-Clause" homepage="https://github.com/sharkdp/fd" {
+    require "system/glibc"
+    collect "usr/**"
+}

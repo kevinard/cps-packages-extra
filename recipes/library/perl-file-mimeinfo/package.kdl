@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/perl-file-mimeinfo" publisher="canopa-extra" summary="Perl File::MimeInfo module and the mimetype and mimeopen tools" license="Artistic-1.0-Perl OR GPL-1.0-or-later" homepage="https://metacpan.org/dist/File-MimeInfo" {
+    require "devel/perl"
+    require "library/perl-file-basedir"
+    require "library/perl-file-desktopentry"
+    require "library/perl-encode-locale"
+    require "system/shared-mime-info"
+    collect "usr/**"
+}

@@ -1,0 +1,58 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libadwaita, GNOME's adaptive widget library for GTK 4.
+build architecture="x86_64" epoch=1789388349 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/cantarell-fonts"
+        package "apps/glib"
+        package "apps/gtk4"
+        package "devel/gettext"
+        package "devel/vala"
+        package "library/fribidi"
+        package "library/glib"
+        package "library/graphene"
+        package "library/gtk4"
+        package "library/pango"
+        package "system/dbus"
+        package "system/xkeyboard-config"
+    }
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "1.10.0-1" upstream-version="1.10.0"
+    manifest "package.kdl" sha256="da6378691e6c8c68b5d672f88e1983810b49fe5dcd65c961c24d97f0b87d91cd"
+    manifest "apps-libadwaita-demos.kdl" sha256="3a4749e758f4232ce2a3e4880c8da22945b547a07e288b6e8a23f6b3c0bbb182"
+    source "libadwaita-1.10.0.tar.xz" size=2949164 sha256="b1bf56239269d101a6391ad4553c910eff9cc6170b803916405477ef60a66c84" {
+        url "https://download.gnome.org/sources/libadwaita/1.10/libadwaita-1.10.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/libadwaita-1.10.0.tar.xz
+    cd libadwaita-1.10.0
+    # The tarball ships the compiled stylesheets (no sassc) and the
+    # ministream subproject, which upstream links statically.
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D introspection=enabled \\
+        -D vapi=true \\
+        -D documentation=false
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    # The widget tests need a display: run them on GTK's headless Broadway
+    # backend (Arch uses a headless Weston).
+    export XDG_RUNTIME_DIR="$PWD/xdg-runtime"
+    # GTK looks its settings up in the compiled GSettings schemas, which a
+    # trigger builds on installed systems; toolchains run no triggers.
+    export GSETTINGS_SCHEMA_DIR=/build/schemas
+    mkdir -p "$GSETTINGS_SCHEMA_DIR"
+    glib-compile-schemas --targetdir="$GSETTINGS_SCHEMA_DIR" /usr/share/glib-2.0/schemas
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    gtk4-broadwayd :5 &
+    broadwayd=$!
+    rc=0
+    GDK_BACKEND=broadway BROADWAY_DISPLAY=:5 dbus-run-session -- \\
+        meson test -C build --print-errorlogs || rc=$?
+    kill "$broadwayd"
+    test "$rc" = 0
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/libadwaita/COPYING"
+    """
+}

@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: KDBusAddons, the KDE Frameworks addons to QtDBus.
+build architecture="x86_64" epoch=1794065087 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/extra-cmake-modules"
+        package "devel/qt6-tools"
+        package "library/qt6-base"
+        package "library/libx11"
+        // For the tests: a session bus.
+        package "system/dbus"
+    }
+    version "6.32.0-1" upstream-version="6.32.0"
+    manifest "package.kdl" sha256="bdc66816e31e6edabd489e4a1dcee53d1bab75ad858dd15bf3e386963216405c"
+    source "kdbusaddons-6.32.0.tar.xz" size=46860 sha256="84dd9e0775ccff18eb751f6a86ea909bf9eb4a95596baef097684b6646e33764" {
+        url "https://download.kde.org/stable/frameworks/6.32/kdbusaddons-6.32.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/kdbusaddons-6.32.0.tar.xz
+    cd kdbusaddons-6.32.0
+    # ECM picks lib64 on a distribution it does not recognize.
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \\
+        -DKDE_INSTALL_LIBDIR=lib \\
+        -DBUILD_TESTING=ON
+    cmake --build build
+    export HOME=$PWD/home XDG_RUNTIME_DIR=$PWD/runtime
+    mkdir -p "$HOME" && install -dm700 "$XDG_RUNTIME_DIR"
+    QT_QPA_PLATFORM=offscreen dbus-run-session -- ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/kdbusaddons" LICENSES/*
+    """
+}

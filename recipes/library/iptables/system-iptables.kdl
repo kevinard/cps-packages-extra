@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "system/iptables" publisher="canopa-extra" summary="IPv4 and IPv6 packet filter tools, nftables and legacy backends" license="GPL-2.0-only" homepage="https://www.netfilter.org/projects/iptables/" {
+    require "system/glibc"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/grep"
+    require "system/util-linux"
+    require "library/iptables" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+    collect "usr/share/man/man8/**"
+}

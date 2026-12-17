@@ -1,0 +1,53 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: C++ bindings for GTK 3 (gtkmm-3.0 API).
+build architecture="x86_64" epoch=1781025975 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "apps/gtk3"
+        package "library/atkmm"
+        package "library/cairomm"
+        package "library/gdk-pixbuf"
+        package "library/glibmm"
+        package "library/gtk3"
+        package "library/libepoxy"
+        package "library/libsigc2"
+        package "library/pangomm"
+        package "system/shared-mime-info"
+    }
+    sandbox {
+        allow "socket:inet" "socket:inet6"
+    }
+    version "3.24.11-1" upstream-version="3.24.11"
+    manifest "package.kdl" sha256="9ab54b0d58f11582a2c547bcd0b5226bd0ce69639ddec32f8025f72637539d8c"
+    source "gtkmm-3.24.11.tar.xz" size=13455720 sha256="19e383c82d5dd89db275e00b82864e90414d4c3fb3d100b2f996bcc2338a4cc7" {
+        url "https://download.gnome.org/sources/gtkmm/3.24/gtkmm-3.24.11.tar.xz"
+    }
+    script """
+    tar -xf /sources/gtkmm-3.24.11.tar.xz
+    cd gtkmm-3.24.11
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -D build-demos=false
+    # Toolchains run no triggers. The demo's resources, generated even
+    # though the demo is not built, convert PNGs with gdk-pixbuf, which
+    # identifies them through a private MIME cache.
+    mkdir -p xdg-data/mime
+    cp -r /usr/share/mime/packages xdg-data/mime/
+    update-mime-database xdg-data/mime
+    export XDG_DATA_DIRS="$PWD/xdg-data:/usr/share"
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    # The tests create widgets: run them on GTK's headless Broadway backend.
+    export XDG_RUNTIME_DIR="$PWD/xdg-runtime"
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    broadwayd :5 &
+    broadwayd=$!
+    rc=0
+    GDK_BACKEND=broadway BROADWAY_DISPLAY=:5 meson test -C build --print-errorlogs || rc=$?
+    kill "$broadwayd"
+    test "$rc" = 0
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gtkmm3/COPYING"
+    install -Dm644 COPYING.tools "$DESTDIR/usr/share/licenses/gtkmm3/COPYING.tools"
+    """
+}

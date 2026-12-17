@@ -1,0 +1,52 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/sound-theme-freedesktop 0.8-1 (BLFS 13.1-systemd,
+// batch content-tools-foundation).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/sound-theme-freedesktop.html#sound-theme-freedesktop
+build architecture="x86_64" epoch=1348604514 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/intltool"
+    }
+    version "0.8-3" upstream-version="0.8"
+    manifest "package.kdl" sha256="37142a454b4630db6b6e276f0d16d572792a4afb0d1776c474ad8ad6445257bc"
+    source "sound-theme-freedesktop-0.8.tar.bz2" size=478237 sha256="cb518b20eef05ec2e82dda1fa89a292c1760dc023aba91b8aa69bafac85e8a14" {
+        url "https://people.freedesktop.org/~mccann/dist/sound-theme-freedesktop-0.8.tar.bz2"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/sound-theme-freedesktop
+    mkdir -p "$build"
+    tar -xf /sources/sound-theme-freedesktop-0.8.tar.bz2 -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr
+    make
+    make DESTDIR="$DESTDIR" install
+    # COPYING is empty; README identifies CREDITS as the per-sound license source.
+    test ! -s COPYING
+    install -Dm644 README "$DESTDIR/usr/share/licenses/sound-theme-freedesktop/README"
+    install -Dm644 CREDITS "$DESTDIR/usr/share/licenses/sound-theme-freedesktop/CREDITS"
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

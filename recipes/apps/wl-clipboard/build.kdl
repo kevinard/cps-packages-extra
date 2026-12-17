@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: wl-clipboard, command-line copy and paste for Wayland.
+build architecture="x86_64" epoch=1774205203 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/wayland"
+    }
+    version "2.3.0-1" upstream-version="2.3.0"
+    manifest "package.kdl" sha256="6c5c29b11d0a91acd7277ded33d2a8c364a2089fd50372cce7b06041c5b3a2bc"
+    source "wl-clipboard-2.3.0.tar.gz" size=51077 sha256="b4dc560973f0cd74e02f817ffa2fd44ba645a4f1ea94b7b9614dacc9f895f402" {
+        url "https://github.com/bugaevc/wl-clipboard/archive/v2.3.0/wl-clipboard-2.3.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/wl-clipboard-2.3.0.tar.gz -C /build
+    cd /build/wl-clipboard-2.3.0
+    meson setup build --prefix=/usr --buildtype=release
+    meson compile -C build
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/wl-clipboard" COPYING
+    """
+}

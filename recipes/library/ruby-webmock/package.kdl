@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-webmock" publisher="canopa-extra" summary="Stubs and sets expectations on HTTP requests in Ruby" license="MIT" homepage="https://github.com/bblimke/webmock" {
+    require "devel/ruby"
+    require "library/ruby-addressable"
+    require "library/ruby-crack"
+    require "library/ruby-hashdiff"
+    collect "usr/**"
+}

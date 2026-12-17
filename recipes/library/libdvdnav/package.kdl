@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libdvdnav" publisher="canopa-extra" summary="DVD navigation and menu highlighting library" license="GPL-2.0-or-later" homepage="https://www.videolan.org/developers/libdvdnav.html" {
+    collect "usr/**"
+}

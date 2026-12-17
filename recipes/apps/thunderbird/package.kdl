@@ -1,0 +1,15 @@
+schema-version 1 kind="package-manifest"
+package "apps/thunderbird" publisher="canopa-extra" summary="Thunderbird email, calendar and news client" license="MPL-2.0" homepage="https://www.thunderbird.net/" {
+    require "system/glibc"
+    require "system/shared-mime-info"
+    require "apps/dejavu-fonts"
+    require "library/ffmpeg"
+    require "library/gtk3"
+    require "library/libpulse"
+    require "library/mesa"
+    require "library/wayland"
+    collect "usr/bin/thunderbird"
+    collect "usr/lib/thunderbird/**"
+    collect "usr/share/applications/**"
+    collect "usr/share/licenses/**"
+}

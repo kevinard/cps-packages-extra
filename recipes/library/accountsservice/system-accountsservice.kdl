@@ -1,0 +1,18 @@
+schema-version 1 kind="package-manifest"
+package "system/accountsservice" publisher="canopa-extra" summary="AccountsService daemon: D-Bus access to the user account database" license="GPL-3.0-or-later" homepage="https://gitlab.freedesktop.org/accountsservice/accountsservice" {
+    require "system/glibc"
+    require "system/dbus"
+    require "system/polkit"
+    require "system/shadow"
+    require "library/accountsservice" version="={version}"
+    file "usr/lib/tmpfiles.d/accountsservice.conf" mode="0644"
+    tmpfiles "accountsservice.conf"
+    dir "usr/share/accountsservice/interfaces" mode="0755"
+    collect "usr/libexec/accounts-daemon"
+    collect "usr/lib/systemd/**"
+    collect "usr/share/accountsservice/user-templates/**"
+    collect "usr/share/dbus-1/system-services/**"
+    collect "usr/share/dbus-1/system.d/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/polkit-1/**"
+}

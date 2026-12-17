@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/hunspell-en" publisher="canopa-extra" summary="US English Hunspell dictionary (SCOWL, large)" license="LGPL-2.1-or-later AND LGPL-2.1-only AND BSD-3-Clause-Modification" homepage="https://wordlist.aspell.net/" {
+    collect "usr/**"
+}

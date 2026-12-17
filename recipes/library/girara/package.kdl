@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/girara" publisher="canopa-extra" summary="User interface library focused on simplicity and minimalism" license="Zlib" homepage="https://pwmt.org/projects/girara/" {
+    collect "usr/**"
+}

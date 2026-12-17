@@ -1,0 +1,46 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: glxinfo, eglinfo, es2_info, vkgears and the other
+// Mesa utilities, built from the mesa-demos source as Arch's mesa-utils.
+build architecture="x86_64" epoch=1679497517 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/mesa"
+        package "library/glu"
+        package "library/libdrm"
+        package "library/libx11"
+        package "library/libxext"
+        package "library/libxcb"
+        package "library/libxkbcommon"
+        package "library/wayland"
+        package "devel/wayland"
+        package "devel/wayland-protocols"
+        package "library/libdecor"
+        package "library/vulkan-loader"
+        package "devel/vulkan-headers"
+        package "devel/glslang"
+    }
+    version "9.0.0-1" upstream-version="9.0.0"
+    manifest "package.kdl" sha256="bfb8347ab616be06f3cf75b54243a8a458239b1ef6ae84b215997e9b94a2f0b9"
+    source "mesa-demos-9.0.0.tar.xz" size=14839368 sha256="3046a3d26a7b051af7ebdd257a5f23bfeb160cad6ed952329cdff1e9f1ed496b" {
+        url "https://archive.mesa3d.org/demos/mesa-demos-9.0.0.tar.xz"
+    }
+    script """
+    tar -xf /sources/mesa-demos-9.0.0.tar.xz
+    cd mesa-demos-9.0.0
+    # Without GLUT the GLUT demos are not built; the utilities do not use it.
+    meson setup build --prefix=/usr --buildtype=release \\
+        -Dgles1=disabled -Dosmesa=disabled -Dglut=disabled \\
+        -Degl=enabled -Dgles2=enabled -Dlibdrm=enabled -Dx11=enabled -Dvulkan=enabled -Dwayland=enabled
+    ninja -C build
+    # Arch's mesa-utils set.
+    install -Dm755 -t "$DESTDIR/usr/bin" \\
+        build/src/egl/opengl/{eglinfo,eglgears_wayland,eglgears_x11,eglkms,egltri_wayland,egltri_x11,peglgears,xeglgears,xeglthreads} \\
+        build/src/egl/opengles2/{es2_info,es2gears_wayland,es2gears_x11,es2tri} \\
+        build/src/xdemos/{glxinfo,glxgears} \\
+        build/src/vulkan/vkgears
+    # The source has no license file; the utilities carry glxinfo's MIT notice.
+    install -dm755 "$DESTDIR/usr/share/licenses/mesa-utils"
+    sed -n '1,20p' src/xdemos/glxinfo.c > "$DESTDIR/usr/share/licenses/mesa-utils/LICENSE"
+    """
+}

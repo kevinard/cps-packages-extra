@@ -1,0 +1,18 @@
+unzip-6.0-exec-shield.patch, as Arch applies it to unzip 6.0, regenerated to apply without fuzz.
+Source: https://src.fedoraproject.org/rpms/unzip/raw/rawhide/f/unzip-6.0-exec-shield.patch
+Upstream: Info-ZIP is inactive; not upstream.
+
+ crc_i386.S | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/crc_i386.S b/crc_i386.S
+index 38dbc86..62e5c16 100644
+--- a/crc_i386.S
++++ b/crc_i386.S
+@@ -302,3 +302,6 @@ _crc32:                         /* ulg crc32(ulg crc, uch *buf, extent len) */
+ #endif /* i386 || _i386 || _I386 || __i386 */
+ 
+ #endif /* !USE_ZLIB && !CRC_TABLE_ONLY */
++
++.section .note.GNU-stack, "", @progbits
++.previous

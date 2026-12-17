@@ -1,0 +1,42 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: MuPDF, Artifex's PDF, XPS and EPUB library (libmupdf) and mutool.
+build architecture="x86_64" epoch=1795624024 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "devel/python"
+        package "library/brotli"
+        package "library/freetype"
+        package "library/gumbo-parser"
+        package "library/harfbuzz"
+        package "library/jbig2dec"
+        package "library/leptonica"
+        package "library/libjpeg"
+        package "library/openjpeg2"
+        package "library/tesseract"
+        package "library/zlib"
+    }
+    version "1.28.7-1" upstream-version="1.28.7"
+    manifest "package.kdl" sha256="fe7fe87d341a82eac5595aedf3d4498a45ed5cead3f9d0b1c337f210ba9bdaaa"
+    manifest "apps-mupdf.kdl" sha256="754dbb6023e5e412eefe04a97c4b635c8d62bfaf759bf6579c7222df2abf2195"
+    source "mupdf-1.28.7-source.tar.gz" size=68932685 sha256="4052527c5064dc15033f8c2d842665afd409be520c9f52945ef703e5dec9d3ea" {
+        url "https://mupdf.com/downloads/archive/mupdf-1.28.7-source.tar.gz"
+    }
+    source "mupdf.pc" size=214 sha256="747d084d0e9d4bab37a9e48f4f510ee62770e2e37d3005694cd66db222d98022"
+    script """
+    tar -xf /sources/mupdf-1.28.7-source.tar.gz
+    cd mupdf-1.28.7-source
+    # Build against the system libraries. lcms2 (Artifex's lcms2mt fork),
+    # MuJS, cmark-gfm and extract stay bundled, as on Arch (NOTES.md).
+    rm -r thirdparty/brotli thirdparty/curl thirdparty/freeglut thirdparty/freetype thirdparty/gumbo-parser \\
+        thirdparty/harfbuzz thirdparty/jbig2dec thirdparty/leptonica thirdparty/libjpeg thirdparty/openjpeg \\
+        thirdparty/tesseract thirdparty/zint thirdparty/zlib thirdparty/zxing-cpp
+    flags=(prefix=/usr shared=yes build=release USE_SYSTEM_LIBS=yes USE_TESSERACT=yes HAVE_X11=no HAVE_GLUT=no HAVE_CURL=no)
+    make "${flags[@]}" libs apps
+    make "${flags[@]}" DESTDIR="$DESTDIR" install-shared-c install-apps
+    install -d "$DESTDIR/usr/lib/pkgconfig"
+    sed 's/@VERSION@/1.28.7/' /sources/mupdf.pc > "$DESTDIR/usr/lib/pkgconfig/mupdf.pc"
+    install -Dm644 -t "$DESTDIR/usr/share/man/man1" docs/man/mutool.1
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/mupdf/COPYING"
+    """
+}

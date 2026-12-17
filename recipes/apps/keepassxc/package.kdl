@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/keepassxc" publisher="canopa-extra" summary="Cross-platform password manager compatible with KeePass" license="GPL-2.0-only OR GPL-3.0-only" homepage="https://keepassxc.org/" {
+    require "system/glibc"
+    require "apps/hicolor-icon-theme"
+    collect "usr/**"
+}

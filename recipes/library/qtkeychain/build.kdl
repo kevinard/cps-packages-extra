@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: QtKeychain, platform-independent password storage for Qt 6.
+build architecture="x86_64" epoch=1794321045 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/qt6-tools"
+        package "library/glib"
+        package "library/libsecret"
+        package "library/qt6-base"
+    }
+    version "0.18.0-1" upstream-version="0.18.0"
+    manifest "package.kdl" sha256="1eedc1f2eadb6ba4113f1cc716a263455010810564a994f2b4b9e3dfe90bd14c"
+    source "qtkeychain-0.18.0.tar.gz" size=71170 sha256="837af59f2b950760a73eff81ccae817f7d3051183b447438dc610bb984a41691" {
+        url "https://github.com/frankosterfeld/qtkeychain/archive/0.18.0/qtkeychain-0.18.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/qtkeychain-0.18.0.tar.gz
+    cd qtkeychain-0.18.0
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+    cmake --build build
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/qtkeychain/COPYING"
+    """
+}

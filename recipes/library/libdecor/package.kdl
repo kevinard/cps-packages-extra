@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/libdecor" publisher="canopa-extra" summary="Client-side decorations library for Wayland clients" license="MIT" homepage="https://gitlab.freedesktop.org/libdecor/libdecor" {
+    collect "usr/include/**"
+    collect "usr/lib/libdecor-0.so*"
+    collect "usr/lib/libdecor/plugins-1/libdecor-cairo.so"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/licenses/**"
+}

@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libppd" publisher="canopa-extra" summary="OpenPrinting legacy PPD file support library" license="Apache-2.0 WITH LLVM-exception" homepage="https://github.com/OpenPrinting/libppd" {
+    collect "usr/**"
+}

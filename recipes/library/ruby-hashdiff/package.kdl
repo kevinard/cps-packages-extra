@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-hashdiff" publisher="canopa-extra" summary="Computes the smallest difference between two Ruby hashes" license="MIT" homepage="https://github.com/liufengyun/hashdiff" {
+    require "devel/ruby"
+    collect "usr/**"
+}

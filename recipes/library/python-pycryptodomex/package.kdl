@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-pycryptodomex" publisher="canopa-extra" summary="Self-contained Python package of low-level cryptographic primitives" license="BSD-2-Clause AND Unlicense" homepage="https://www.pycryptodome.org/" {
+    require "library/python"
+    require "devel/python"
+    collect "usr/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-rspec-its" publisher="canopa-extra" summary="RSpec extension for specifying attributes of the subject" license="MIT" homepage="https://github.com/rspec/rspec-its" {
+    require "devel/ruby"
+    require "library/ruby-rspec"
+    collect "usr/**"
+}

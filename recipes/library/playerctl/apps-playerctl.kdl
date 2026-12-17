@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "apps/playerctl" publisher="canopa-extra" summary="playerctl and playerctld, MPRIS media player controller" license="LGPL-3.0-only" homepage="https://github.com/altdesktop/playerctl" {
+    require "system/glibc"
+    require "library/playerctl" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/bash-completion/**"
+    collect "usr/share/dbus-1/**"
+    collect "usr/share/man/**"
+    collect "usr/share/zsh/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libxcomposite" publisher="canopa-extra" summary="Xorg libxcomposite library collection member" license="HPND-sell-variant AND MIT" homepage="https://www.x.org/" {
+    require "devel/xorgproto"
+    require "library/libxfixes"
+    collect "usr/**"
+}

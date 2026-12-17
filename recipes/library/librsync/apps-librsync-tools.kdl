@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/librsync-tools" publisher="canopa-extra" summary="rdiff utility for librsync signatures and deltas" license="LGPL-2.1-or-later" homepage="https://librsync.github.io/" {
+    require "system/glibc"
+    require "library/librsync" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/man1/**"
+}

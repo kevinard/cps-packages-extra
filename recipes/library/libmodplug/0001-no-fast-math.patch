@@ -1,0 +1,17 @@
+Build without -ffast-math, which libmodplug added to the CXXFLAGS of
+every build and which leaves invalid floating-point state in programs
+that load it (Arch FS#76950).
+Arch's libmodplug-0.8.9.0-no-fast-math.patch, regenerated for 0.8.9.2;
+not upstream.
+
+--- a/configure.ac
++++ b/configure.ac
+@@ -21,7 +21,7 @@
+ 
+ AC_CHECK_HEADERS([inttypes.h stdint.h malloc.h strings.h])
+ 
+-CXXFLAGS="$CXXFLAGS -fno-exceptions -Wall -ffast-math -fno-common -D_REENTRANT"
++CXXFLAGS="$CXXFLAGS -fno-exceptions -Wall -fno-common -D_REENTRANT"
+ 
+ AC_CANONICAL_HOST
+ 

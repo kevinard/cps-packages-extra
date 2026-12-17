@@ -1,0 +1,32 @@
+schema-version 1 kind="build-recipe"
+// A test dependency of library/ruby-rspec, written for this tree.
+build architecture="x86_64" epoch=1535553999 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+        package "devel/ruby"
+        package "library/ruby-rspec"
+    }
+    version "1.1.1-1" upstream-version="1.1.1"
+    manifest "package.kdl" sha256="103801f8a782e1df08bc5a746866bf04718e3a77d678c9743fa921badc5e1a5b"
+    source "thread_order-1.1.1.gem" size=10752 sha256="370fbe090fa1f696e450ff83f859049a7a2ca7a35985e141450e3e7dad949e3a" {
+        url "https://rubygems.org/downloads/thread_order-1.1.1.gem"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    gem install --local --ignore-dependencies --no-document --build-root "$DESTDIR" /sources/thread_order-1.1.1.gem
+    # The cached copy of the .gem only serves `gem pristine`.
+    rm -r "$DESTDIR"/usr/lib/ruby/gems/*/cache
+    gemdir=$DESTDIR$(ruby -e 'print Gem.default_dir')
+    install -Dm644 "$gemdir/gems/thread_order-1.1.1/License.txt" "$DESTDIR/usr/share/licenses/ruby-thread-order/License.txt"
+    # The specs ship in the gem; they run in a copy of it.
+    cp -r "$gemdir/gems/thread_order-1.1.1" /build/thread_order
+    cd /build/thread_order
+    # The stdlib spec skips files that were loaded before thread_order, but
+    # compares their basenames with full paths; RubyGems loads monitor.rb
+    # at startup since Ruby 3.3, so the spec fails without this fix.
+    sed -i 's/next if initial_loaded_features.include? filename/next if initial_loaded_features.any? { |f| File.basename(f) == filename }/' spec/thread_order_spec.rb
+    rspec
+    """
+}

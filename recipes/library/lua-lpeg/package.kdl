@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/lua-lpeg" publisher="canopa-extra" summary="LPeg, parsing expression grammars for Lua 5.5" license="MIT" homepage="https://www.inf.puc-rio.br/~roberto/lpeg/" {
+    collect "usr/lib/lua/5.5/**"
+    collect "usr/share/lua/5.5/**"
+    collect "usr/share/licenses/lua-lpeg/**"
+}

@@ -1,0 +1,12 @@
+schema-version 1 kind="package-manifest"
+package "library/wayfire" publisher="canopa-extra" summary="Wayfire compositor library, plugins and default configuration" license="MIT" homepage="https://wayfire.org/" {
+    // Its headers include GLM, so code built against Wayfire needs it.
+    require "devel/glm"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/wayfire/**"
+    collect "usr/share/wayland-sessions/**"
+    collect "usr/share/xdg-desktop-portal/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/openal" publisher="canopa-extra" summary="OpenAL Soft utilities and example programs: openal-info, alplay, alrecord..." license="LGPL-2.0-or-later" homepage="https://openal-soft.org/" {
+    require "system/glibc"
+    require "library/openal" version="={version}"
+    collect "usr/bin/**"
+}

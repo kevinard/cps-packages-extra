@@ -1,0 +1,36 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: hyprgraphics, the image and text rendering library of the Hyprland projects.
+build architecture="x86_64" epoch=1795612616 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/cairo"
+        package "library/hyprutils"
+        package "library/libdrm"
+        package "library/libjpeg"
+        package "library/libjxl"
+        package "library/libmagic"
+        package "library/libpng"
+        package "library/librsvg"
+        package "library/libwebp"
+        package "library/mesa"
+        package "library/pango"
+        package "library/pixman"
+        // The text rendering test needs a font.
+        package "apps/dejavu-fonts"
+    }
+    version "0.7.0-1" upstream-version="0.7.0"
+    manifest "package.kdl" sha256="2aea53cce94a4cf74e63696278810c22fe549f78efa74c05ccb74ffb8cf994f0"
+    source "hyprgraphics-0.7.0.tar.gz" size=462377 sha256="fea19225b0bf46912e8a78f3ab35aa1680f5517c6c207b997ac4b4f088de1a02" {
+        url "https://github.com/hyprwm/hyprgraphics/archive/v0.7.0/hyprgraphics-0.7.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/hyprgraphics-0.7.0.tar.gz
+    cd hyprgraphics-0.7.0
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/hyprgraphics/LICENSE"
+    """
+}

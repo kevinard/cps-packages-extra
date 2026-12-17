@@ -1,0 +1,25 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: qpwgraph, a PipeWire graph manager.
+build architecture="x86_64" epoch=1794422248 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/alsa-lib"
+        package "library/pipewire"
+        package "library/qt6-base"
+        package "library/qt6-svg"
+    }
+    version "1.0.5-1" upstream-version="1.0.5"
+    manifest "package.kdl" sha256="7d5231a9340baff2f6169164fcec9d494eddd7899a1a2d770c8fc8341d2a4e93"
+    source "qpwgraph-v1.0.5.tar.gz" size=274192 sha256="d2008454c38d0d3e609d9a8d495837f1f4e4629d2053d4a476337cf7d68d1b45" {
+        url "https://gitlab.freedesktop.org/rncbc/qpwgraph/-/archive/v1.0.5/qpwgraph-v1.0.5.tar.gz"
+    }
+    script """
+    tar -xf /sources/qpwgraph-v1.0.5.tar.gz
+    cd qpwgraph-v1.0.5
+    cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE.md "$DESTDIR/usr/share/licenses/qpwgraph/LICENSE.md"
+    """
+}

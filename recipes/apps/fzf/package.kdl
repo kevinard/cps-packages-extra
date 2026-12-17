@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/fzf" publisher="canopa-extra" summary="Command-line fuzzy finder" license="MIT AND Apache-2.0 AND BSD-3-Clause" homepage="https://github.com/junegunn/fzf" {
+    require "system/glibc"
+    // fzf-tmux, fzf-preview.sh and the key bindings are Bash scripts.
+    require "system/bash"
+    collect "usr/**"
+}

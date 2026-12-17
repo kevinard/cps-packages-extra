@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Imath, the C++ vector and matrix library of OpenEXR.
+build architecture="x86_64" epoch=1786925933 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+    }
+    version "3.2.3-1" upstream-version="3.2.3"
+    manifest "package.kdl" sha256="89fae6487164d1a2103019a5b92f6b2d16a75293b7cd4e5cb6bbd09c77a49f39"
+    source "Imath-3.2.3.tar.gz" size=695800 sha256="e10c12b3f21f45bf08e09d4215d9c7691368d747beebd840de0b6fefed2df9f8" {
+        url "https://github.com/AcademySoftwareFoundation/Imath/archive/v3.2.3/Imath-3.2.3.tar.gz"
+    }
+    script """
+    tar -xf /sources/Imath-3.2.3.tar.gz
+    cd Imath-3.2.3
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DPYTHON=OFF
+    cmake --build build
+    ctest --test-dir build --output-on-failure --no-tests=error
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 LICENSE.md "$DESTDIR/usr/share/licenses/imath/LICENSE.md"
+    """
+}

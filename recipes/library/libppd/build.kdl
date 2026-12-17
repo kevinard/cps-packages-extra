@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libppd, OpenPrinting's legacy PPD support library.
+build architecture="x86_64" epoch=1739967477 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "apps/ghostscript"
+        package "apps/poppler"
+        package "devel/gettext"
+        package "library/cups"
+        package "library/libcupsfilters"
+        package "library/zlib"
+    }
+    version "2.1.1-1" upstream-version="2.1.1"
+    manifest "package.kdl" sha256="f40ff6e329bdaf404b003102b72fd34b958a7efa841dac57cecf4593b8765644"
+    source "libppd-2.1.1.tar.xz" size=585776 sha256="3fa341cc03964046d2bf6b161d80c1b4b2e20609f38d860bcaa11cb70c1285e4" {
+        url "https://github.com/OpenPrinting/libppd/releases/download/2.1.1/libppd-2.1.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/libppd-2.1.1.tar.xz
+    cd libppd-2.1.1
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin \\
+        --disable-static --disable-mutool
+    make
+    make check
+    make DESTDIR="$DESTDIR" install
+    find "$DESTDIR" -name '*.la' -delete
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libppd" COPYING NOTICE
+    """
+}

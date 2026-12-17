@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: the Vimscript grammar for tree-sitter.
+build architecture="x86_64" epoch=1772125221 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+    }
+    version "0.8.1-1" upstream-version="0.8.1"
+    manifest "package.kdl" sha256="440482e443709914ed7a1c2eaeb06c8000afb6eef92dc8650f2962180b2839aa"
+    source "tree-sitter-vim-0.8.1.tar.gz" size=357464 sha256="93cafb9a0269420362454ace725a118ff1c3e08dcdfdc228aa86334b54d53c2a" {
+        url "https://github.com/tree-sitter-grammars/tree-sitter-vim/archive/v0.8.1/tree-sitter-vim-0.8.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/tree-sitter-vim-0.8.1.tar.gz -C /build
+    cd /build/tree-sitter-vim-0.8.1
+    cc -O2 -std=c11 -fPIC -Isrc -shared -Wl,-soname,libtree-sitter-vim.so src/parser.c src/scanner.c -o libtree-sitter-vim.so
+    install -Dm755 libtree-sitter-vim.so "$DESTDIR/usr/lib/libtree-sitter-vim.so"
+    install -Dm644 -t "$DESTDIR/usr/share/tree-sitter/queries/vim" queries/vim/*.scm
+    install -d "$DESTDIR/usr/lib/tree_sitter"
+    ln -s ../libtree-sitter-vim.so "$DESTDIR/usr/lib/tree_sitter/vim.so"
+    install -Dm644 -t "$DESTDIR/usr/share/doc/tree-sitter-vim" README.md
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/tree-sitter-vim" LICENSE
+    """
+}

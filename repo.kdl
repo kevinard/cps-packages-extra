@@ -1,0 +1,7 @@
+schema-version 1 kind="recipe-tree"
+tree publisher="canopa-extra" {
+    worker-environment "build/sandbox"
+    upstream "canopa" cache="../cps-packages/.cache"
+    upstream "canopa-desktop" cache="../cps-packages-desktop/.cache"
+    forbid-prefix "var"
+}

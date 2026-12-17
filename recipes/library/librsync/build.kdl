@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// librsync computes binary deltas. Kitty uses it for file transfers.
+build architecture="x86_64" epoch=1676783288 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "apps/which"
+        package "build/cmake"
+        package "devel/perl"
+        package "library/libb2"
+        package "library/popt"
+    }
+    version "2.3.4-1" upstream-version="2.3.4"
+    manifest "package.kdl" sha256="30f13a431e8faf1233c574187a7feba29b52b007a62d7b4a166c6f9cc973a9c0"
+    manifest "apps-librsync-tools.kdl" sha256="47bac27307b96ef4cb96bc54c6295597066498ee02a79129e9d5fc7d699e7282"
+    source "librsync-2.3.4.tar.gz" size=201307 sha256="a0dedf9fff66d8e29e7c25d23c1f42beda2089fb4eac1b36e6acd8a29edfbd1f" {
+        url "https://github.com/librsync/librsync/archive/refs/tags/v2.3.4.tar.gz"
+    }
+    script """
+    tar -xf /sources/librsync-2.3.4.tar.gz
+    cd librsync-2.3.4
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON -DBUILD_RDIFF=ON -DUSE_LIBB2=ON
+    grep -qx 'USE_LIBB2:BOOL=ON' build/CMakeCache.txt
+    cmake --build build --parallel "$CPS_BUILD_JOBS"
+    ctest --test-dir build --output-on-failure --no-tests=error
+    cmake --install build
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/librsync/COPYING"
+    """
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-addressable" publisher="canopa-extra" summary="URI implementation for Ruby, with URI templates" license="Apache-2.0" homepage="https://github.com/sporkmonger/addressable" {
+    require "devel/ruby"
+    require "library/ruby-public-suffix"
+    collect "usr/**"
+}

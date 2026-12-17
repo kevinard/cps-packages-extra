@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/zathura-pdf-mupdf" publisher="canopa-extra" summary="PDF, EPUB and OpenXPS support for zathura (MuPDF)" license="Zlib" homepage="https://pwmt.org/projects/zathura-pdf-mupdf/" {
+    require "apps/zathura"
+    collect "usr/**"
+}

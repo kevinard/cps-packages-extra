@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "library/imagemagick" publisher="canopa-extra" summary="ImageMagick libraries (MagickCore, MagickWand, Magick++), coders and configuration" license="ImageMagick" homepage="https://imagemagick.org/" {
+    file "usr/bin/Magick++-config" mode="0755" facet="devel"
+    file "usr/bin/MagickCore-config" mode="0755" facet="devel"
+    file "usr/bin/MagickWand-config" mode="0755" facet="devel"
+    file "usr/share/man/man1/Magick++-config.1" mode="0644" facet="doc.man"
+    file "usr/share/man/man1/MagickCore-config.1" mode="0644" facet="doc.man"
+    file "usr/share/man/man1/MagickWand-config.1" mode="0644" facet="doc.man"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/ImageMagick-7/**"
+    collect "usr/share/licenses/**"
+}

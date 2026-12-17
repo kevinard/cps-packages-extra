@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "devel/gnustep-make" publisher="canopa-extra" summary="Makefiles and build tools for GNUstep projects" license="GPL-3.0-or-later" homepage="https://github.com/gnustep/tools-make" {
+    require "devel/make"
+    require "devel/llvm"
+    require "library/libobjc2"
+    file "etc/GNUstep/GNUstep.conf" mode="0644" preserve=#true
+    collect "usr/**"
+}

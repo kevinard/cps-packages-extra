@@ -1,0 +1,20 @@
+unzip-zipbomb-part4.patch, as Arch applies it to unzip 6.0, regenerated to apply without fuzz.
+Source: https://src.fedoraproject.org/rpms/unzip/raw/rawhide/f/unzip-zipbomb-part4.patch
+Upstream: Info-ZIP is inactive; not upstream.
+
+ extract.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/extract.c b/extract.c
+index 3a01d13..4528405 100644
+--- a/extract.c
++++ b/extract.c
+@@ -3219,7 +3219,7 @@ __GDEF
+ #endif
+ 
+     G.inptr = (uch *)bstrm.next_in;
+-    G.incnt = (G.inbuf + INBUFSIZ) - G.inptr;  /* reset for other routines */
++    G.incnt -= G.inptr - G.inbuf;       /* reset for other routines */
+ 
+ uzbunzip_cleanup_exit:
+     err = BZ2_bzDecompressEnd(&bstrm);

@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/sane-airscan" publisher="canopa-extra" summary="SANE backend for driverless eSCL (AirScan) and WSD network and USB scanners" license="GPL-2.0-or-later AND MIT" homepage="https://github.com/alexpevzner/sane-airscan" {
+    require "system/glibc"
+    require "library/sane"
+    collect "etc/sane.d/**" preserve=#true
+    collect "usr/**"
+}

@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "devel/npm" publisher="canopa-extra" summary="npm package manager for Node.js" license="Artistic-2.0 AND MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND BlueOak-1.0.0" homepage="https://github.com/npm/cli" {
+    require "devel/nodejs" version="={version}"
+    require "system/coreutils"
+    collect "usr/bin/npm"
+    collect "usr/bin/npx"
+    collect "usr/lib/node_modules/npm/**"
+    collect "usr/share/licenses/npm/**"
+}

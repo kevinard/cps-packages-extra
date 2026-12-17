@@ -1,0 +1,38 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libnice, the GLib ICE (Interactive Connectivity Establishment) library.
+build architecture="x86_64" epoch=1788278216 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "apps/glib"
+        package "library/glib"
+        package "library/gnutls"
+        package "library/gst-plugins-base"
+        package "library/gstreamer"
+    }
+    version "0.1.24-1" upstream-version="0.1.24"
+    // The ICE tests connect agents over loopback UDP and TCP.
+    sandbox {
+        allow "socket:inet" "socket:inet6" "socket:netlink-route"
+    }
+    manifest "package.kdl" sha256="b402a0f655fb27eb82a21ed68994dace72e294759aebf6dcb9e88ac59a3f4867"
+    manifest "apps-libnice-tools.kdl" sha256="4bfc044d9ed3f96a4d58f44608d8fcf1d185d7e4ccfec7347d89f32643b5787b"
+    manifest "library-gst-plugin-nice.kdl" sha256="3cde163c480f568abd602478da63174c7b0e10dd281d1c2dc4684667f5abb3e8"
+    source "libnice-0.1.24.tar.gz" size=476675 sha256="cfb5e8e778534f2f5b3c6f4958a1eb057c6b95c537c0f100817a537cf5d64fcc" {
+        url "https://libnice.freedesktop.org/releases/libnice-0.1.24.tar.gz"
+    }
+    script """
+    tar -xf /sources/libnice-0.1.24.tar.gz
+    cd libnice-0.1.24
+    # These two gather candidates from the host's non-loopback interfaces,
+    # and the sandbox has only loopback.
+    sed -i "/'test-set-port-range',/d; /'test-slow-resolving',/d" tests/meson.build
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Dglib_debug=disabled -Dgtk_doc=disabled -Dexamples=disabled -Dintrospection=enabled \\
+        -Dcrypto-library=gnutls -Dgstreamer=enabled -Dgupnp=disabled
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS"
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libnice" COPYING COPYING.LGPL COPYING.MPL
+    """
+}

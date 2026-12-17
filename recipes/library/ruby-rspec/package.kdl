@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/ruby-rspec" publisher="canopa-extra" summary="Behaviour-driven development framework for Ruby" license="MIT" homepage="https://rspec.info/" {
+    require "devel/ruby"
+    require "library/ruby-diff-lcs"
+    collect "usr/**"
+}

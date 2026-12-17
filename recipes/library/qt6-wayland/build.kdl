@@ -1,0 +1,36 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Qt 6 Wayland Compositor module and client extensions.
+build architecture="x86_64" epoch=1794865628 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/vulkan-headers"
+        package "devel/wayland"
+        package "library/libxkbcommon"
+        package "library/mesa"
+        package "library/qt6-base"
+        package "library/qt6-declarative"
+        package "library/qt6-svg"
+        package "library/wayland"
+        package "system/xkeyboard-config"
+        // For the tests: a font.
+        package "apps/dejavu-fonts"
+    }
+    version "6.12.1-1" upstream-version="6.12.1"
+    manifest "package.kdl" sha256="d666d261db74f2ac004ed20c66f7a6d5fb86a65be5034fb69f4b524f9498fbf1"
+    source "qtwayland-everywhere-src-6.12.1.tar.xz" size=908124 sha256="226cafcfd3b8c009f178d157d0772f902f6ee693ee39d219aba50eef0473c143" {
+        url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtwayland-everywhere-src-6.12.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/qtwayland-everywhere-src-6.12.1.tar.xz
+    cd qtwayland-everywhere-src-6.12.1
+    cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\
+        -DQT_BUILD_TESTS=ON
+    cmake --build build
+    export HOME=$PWD/home XDG_RUNTIME_DIR=$PWD/runtime
+    mkdir -p "$HOME" && install -dm700 "$XDG_RUNTIME_DIR"
+    QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --timeout 600 -j4
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qt6-wayland" LICENSES/*
+    """
+}

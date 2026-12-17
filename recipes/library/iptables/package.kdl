@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/iptables" publisher="canopa-extra" summary="IPv4 and IPv6 packet filter libraries and extensions" license="GPL-2.0-only" homepage="https://www.netfilter.org/projects/iptables/" {
+    // ebtables' protocol names; libxtables reads only /etc/ethertypes.
+    file "etc/ethertypes" mode="0644" preserve=#true
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/licenses/**"
+    collect "usr/share/xtables/**"
+}

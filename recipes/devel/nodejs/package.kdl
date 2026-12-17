@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "devel/nodejs" publisher="canopa-extra" summary="Node.js JavaScript runtime and native addon headers" license="MIT AND BSD-2-Clause AND BSD-3-Clause AND Apache-2.0 AND Zlib" homepage="https://nodejs.org/" {
+    require "system/glibc"
+    require "system/ca-certificates"
+    collect "usr/bin/node"
+    collect "usr/include/node/**"
+    collect "usr/share/doc/node/**" facet="doc"
+    collect "usr/share/man/man1/node.1"
+    collect "usr/share/licenses/nodejs/**"
+}

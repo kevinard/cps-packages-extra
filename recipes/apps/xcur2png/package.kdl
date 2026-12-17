@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/xcur2png" publisher="canopa-extra" summary="Convert X cursors to PNG images" license="GPL-3.0-or-later" homepage="https://github.com/eworm-de/xcur2png" {
+    require "system/glibc"
+    collect "usr/**"
+}

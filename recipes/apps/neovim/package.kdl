@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "apps/neovim" publisher="canopa-extra" summary="Vim-fork focused on extensibility and usability" license="Apache-2.0 AND Vim" homepage="https://neovim.io/" {
+    require "system/glibc"
+    // Loaded at run time: LPeg for vim.lpeg, and the parsers Neovim's
+    // runtime expects for its own filetypes and :help.
+    require "library/lua51-lpeg"
+    require "library/tree-sitter-c"
+    require "library/tree-sitter-lua"
+    require "library/tree-sitter-markdown"
+    require "library/tree-sitter-query"
+    require "library/tree-sitter-vim"
+    require "library/tree-sitter-vimdoc"
+    collect "usr/**"
+}

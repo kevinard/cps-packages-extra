@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libraw" publisher="canopa-extra" summary="Camera raw image decoding libraries and sample tools (library)" license="LGPL-2.1-only OR CDDL-1.0" homepage="https://www.libraw.org/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/**"
+}

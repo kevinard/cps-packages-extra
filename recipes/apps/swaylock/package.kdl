@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/swaylock" publisher="canopa-extra" summary="Screen locker for Wayland" license="MIT" homepage="https://github.com/swaywm/swaylock" {
+    require "system/glibc"
+    // Linux-PAM in this tree reads service files from /etc/pam.d only.
+    collect "etc/pam.d/swaylock" preserve=#true
+    collect "usr/**"
+}

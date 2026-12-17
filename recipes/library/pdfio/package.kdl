@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/pdfio" publisher="canopa-extra" summary="PDF file creation and reading library" license="Apache-2.0" homepage="https://www.msweet.org/pdfio/" {
+    collect "usr/**"
+}

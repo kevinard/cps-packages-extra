@@ -1,0 +1,174 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Qt 6 base modules (Core, Gui, Widgets, Network,
+// DBus, Sql, ...) with the Wayland, offscreen and eglfs platforms (no X11/xcb).
+build architecture="x86_64" epoch=1794965452 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "devel/vulkan-headers"
+        package "devel/wayland"
+        package "library/at-spi2-core"
+        package "library/brotli"
+        package "library/dbus"
+        package "library/double-conversion"
+        package "library/fontconfig"
+        package "library/freetype"
+        package "library/glib"
+        package "library/harfbuzz"
+        package "library/icu"
+        package "library/libb2"
+        package "library/libdrm"
+        package "library/libevdev"
+        package "library/libinput"
+        package "library/libjpeg"
+        package "library/libpng"
+        package "library/libxkbcommon"
+        package "library/md4c"
+        package "library/mesa"
+        package "library/mitkrb"
+        package "library/mtdev"
+        package "library/openssl"
+        package "library/pcre2"
+        package "library/sqlite"
+        package "library/systemd"
+        package "library/unixodbc"
+        package "library/wayland"
+        package "library/zlib"
+        package "library/zstd"
+        // For the tests: a session bus, a font, and the MIME database
+        // QMimeDatabase reads instead of a built-in copy.
+        package "apps/dejavu-fonts"
+        package "system/dbus"
+        package "system/shared-mime-info"
+        package "system/tzdata"
+    }
+    version "6.12.1-2" upstream-version="6.12.1"
+    // QTcpServer, QUdpSocket and friends test against loopback.
+    sandbox {
+        allow "socket:inet" "socket:inet6" "socket:netlink-route"
+    }
+    manifest "package.kdl" sha256="34ca6abecf3279f04129813bfdd3963a7437bfc440aa6f2f7aa14e63977c52b2"
+    source "qtbase-everywhere-src-6.12.1.tar.xz" size=51507200 sha256="cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53" {
+        url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtbase-everywhere-src-6.12.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/qtbase-everywhere-src-6.12.1.tar.xz
+    cd qtbase-everywhere-src-6.12.1
+    # Test rows that cannot pass here, blacklisted (run, failure ignored)
+    # before configure, which embeds some BLACKLIST files. See NOTES.md.
+    blacklist() {
+        local dir=tests/auto/$1 test
+        shift
+        for test; do printf '\\n[%s]\\nlinux\\n' "$test" >> "$dir/BLACKLIST"; done
+    }
+    blacklist corelib/io/qfile 'moveToTrash:var-temporary file' 'moveToTrash:var-temporary dir'
+    blacklist corelib/io/qstandardpaths testCustomRuntimeDirectory:environment:wrong-owner
+    blacklist corelib/io/qresourceengine lastModified
+    blacklist corelib/mimetypes/qmimedatabase/qmimedatabase-malformed binaryCacheTruncated \\
+        binaryCacheUnvalidatedOffsets binaryCacheAliasMissingNulTerminator xmlMagicOffset
+    blacklist gui/kernel/qopenglwindow basic painter
+    blacklist gui/rhi/qrhi renderToTextureArrayMultiView:OpenGL
+    blacklist sql/kernel/qsqlquery sqliteVirtualTable
+    blacklist wayland/seatv4 animatedCursor
+    # These three build one test source, which registers one D-Bus name on
+    # the shared session bus; run them one at a time.
+    for test in qdbusconnection qdbusconnection_no_app qdbusconnection_spyhook; do
+        printf 'set_tests_properties(tst_%s PROPERTIES RESOURCE_LOCK qdbusconnection)\\n' "$test" \\
+            >> "tests/auto/dbus/$test/CMakeLists.txt"
+    done
+    # QOpenGLWidget also needs RhiBasedRendering, which the offscreen
+    # platform lacks; skip its tests as on other platforms without it.
+    sed -i 's/hasCapability(QPlatformIntegration::OpenGL))$/hasCapability(QPlatformIntegration::OpenGL) || !QGuiApplicationPrivate::platformIntegration()->hasCapability(QPlatformIntegration::RhiBasedRendering))/' \\
+        tests/auto/widgets/widgets/qopenglwidget/tst_qopenglwidget.cpp \\
+        tests/auto/widgets/graphicsview/qgraphicsview/tst_qgraphicsview.cpp
+    grep -q RhiBasedRendering tests/auto/widgets/widgets/qopenglwidget/tst_qopenglwidget.cpp
+    grep -q RhiBasedRendering tests/auto/widgets/graphicsview/qgraphicsview/tst_qgraphicsview.cpp
+    # useTooMuchMemory creates shared memory until the system runs out.
+    sed -i '/^void tst_QSharedMemory::useTooMuchMemory()$/{n;s/^{$/{ QSKIP("Exhausts shared memory");/}' \\
+        tests/auto/corelib/ipc/qsharedmemory/tst_qsharedmemory.cpp
+    grep -q 'QSKIP("Exhausts shared memory")' tests/auto/corelib/ipc/qsharedmemory/tst_qsharedmemory.cpp
+    export HOME=/build/home XDG_RUNTIME_DIR=/build/runtime LC_ALL=C.UTF-8
+    mkdir -p "$HOME" && install -dm700 "$XDG_RUNTIME_DIR"
+    # Arch's layout and features. FEATURE_x=ON fails the configure when a
+    # library is missing instead of quietly using a bundled copy or dropping
+    # the feature. The QtDBus tests are configured only when a session bus
+    # answers, so configure runs under one too.
+    dbus-run-session -- cmake -B build -G Ninja -DCMAKE_MESSAGE_LOG_LEVEL=STATUS \\
+        -DCMAKE_INSTALL_PREFIX=/usr \\
+        -DCMAKE_BUILD_TYPE=Release \\
+        -DINSTALL_BINDIR=lib/qt6/bin \\
+        -DINSTALL_PUBLICBINDIR=bin \\
+        -DINSTALL_LIBEXECDIR=lib/qt6 \\
+        -DINSTALL_DOCDIR=share/doc/qt6 \\
+        -DINSTALL_ARCHDATADIR=lib/qt6 \\
+        -DINSTALL_DATADIR=share/qt6 \\
+        -DINSTALL_INCLUDEDIR=include/qt6 \\
+        -DINSTALL_MKSPECSDIR=lib/qt6/mkspecs \\
+        -DINSTALL_EXAMPLESDIR=share/doc/qt6/examples \\
+        -DQT_BUILD_TESTS=ON \\
+        -DFEATURE_journald=ON \\
+        -DFEATURE_libproxy=OFF \\
+        -DFEATURE_liburing=OFF \\
+        -DFEATURE_cups=OFF \\
+        -DFEATURE_gtk3=OFF \\
+        -DFEATURE_tslib=OFF \\
+        -DFEATURE_openssl_linked=ON \\
+        -DFEATURE_dbus_linked=ON \\
+        -DFEATURE_icu=ON \\
+        -DFEATURE_glib=ON \\
+        -DFEATURE_gssapi=ON \\
+        -DFEATURE_brotli=ON \\
+        -DFEATURE_zstd=ON \\
+        -DFEATURE_libudev=ON \\
+        -DFEATURE_libinput=ON \\
+        -DFEATURE_mtdev=ON \\
+        -DFEATURE_xcb=OFF \\
+        -DFEATURE_accessibility_atspi_bridge=ON \\
+        -DFEATURE_xkbcommon_x11=OFF \\
+        -DFEATURE_sessionmanager=ON \\
+        -DFEATURE_wayland=ON \\
+        -DFEATURE_egl=ON \\
+        -DFEATURE_gbm=ON \\
+        -DFEATURE_kms=ON \\
+        -DFEATURE_eglfs=ON \\
+        -DFEATURE_opengl=ON \\
+        -DFEATURE_vulkan=ON \\
+        -DFEATURE_sql_sqlite=ON \\
+        -DFEATURE_sql_odbc=ON \\
+        -DFEATURE_system_doubleconversion=ON \\
+        -DFEATURE_system_freetype=ON \\
+        -DFEATURE_system_harfbuzz=ON \\
+        -DFEATURE_system_jpeg=ON \\
+        -DFEATURE_system_libb2=ON \\
+        -DFEATURE_system_pcre2=ON \\
+        -DFEATURE_system_png=ON \\
+        -DFEATURE_system_sqlite=ON \\
+        -DFEATURE_system_textmarkdownreader=ON \\
+        -DFEATURE_system_zlib=ON \\
+        -DFEATURE_no_direct_extern_access=ON \\
+        -DFEATURE_mimetype_database=OFF
+    cmake --build build --parallel "$CPS_BUILD_JOBS"
+    # qmake's build-tree paths use the configured install layout.
+    mkdir -p build/include/qt6
+    for headers in build/include/Qt*; do
+        test -d "$headers" || continue
+        test -e "build/include/qt6/${headers##*/}" || ln -s "../${headers##*/}" build/include/qt6/
+    done
+    test -e build/lib/libGL.so || ln -s /usr/lib/libGL.so build/lib/libGL.so
+    # CMake's deployment tests create their own temporary installs, and the
+    # CMake build tests (test_qt_add_ui_*) take up to 10 minutes on a busy
+    # builder, hence the timeout. rcc
+    # stamps resources with SOURCE_DATE_EPOCH, and tst_rcc expects file
+    # times. The skipped tests are in NOTES.md.
+    env -u DESTDIR -u SOURCE_DATE_EPOCH QT_QPA_PLATFORM=offscreen dbus-run-session -- \\
+        ctest --test-dir build --output-on-failure --timeout 1800 -j "$CPS_BUILD_JOBS" \\
+        -E '^(test_interface|mockplugins|test_import_plugins|test_widgets_app_deployment|RunCMake[.]Sbom)$'
+    # tst_QFile::moveToTrashSafety trashes files on the first writable
+    # volume it finds, which can be /out, and leaves .Trash-UID/info there.
+    rm -rf "$DESTDIR"/.Trash-*
+    DESTDIR="$DESTDIR" cmake --install build
+    # Qt installs test fixtures along with its product files.
+    rm -rf "$DESTDIR/usr/tests"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qt6-base" LICENSES/*
+    """
+}

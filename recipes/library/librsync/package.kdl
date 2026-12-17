@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/librsync" publisher="canopa-extra" summary="Library for computing and applying binary deltas" license="LGPL-2.1-or-later" homepage="https://librsync.github.io/" {
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/man/man3/**"
+    collect "usr/share/licenses/**"
+}

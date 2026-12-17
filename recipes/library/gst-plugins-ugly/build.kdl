@@ -1,0 +1,39 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: GStreamer ugly plugins (good quality, licensing or patent concerns).
+build architecture="x86_64" epoch=1793969735 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "devel/gettext"
+        package "devel/orc"
+        package "library/glib"
+        package "library/gst-plugins-base"
+        package "library/gstreamer"
+        package "library/liba52"
+        package "library/libcdio"
+        package "library/libdvdread"
+        package "library/libmpeg2"
+        package "library/orc"
+        package "library/x264"
+    }
+    version "1.28.9-1" upstream-version="1.28.9"
+    manifest "package.kdl" sha256="d50e4ef0b2149872a24d38ffeae370fc00e780d5eb2ce1793691fa3557635f23"
+    source "gst-plugins-ugly-1.28.9.tar.xz" size=251820 sha256="550a52536962186f5488e06b5c08f31ae0f18400aee32a3385156d31cb4b1189" {
+        url "https://gstreamer.freedesktop.org/src/gst-plugins-ugly/gst-plugins-ugly-1.28.9.tar.xz"
+    }
+    script """
+    tar -xf /sources/gst-plugins-ugly-1.28.9.tar.xz
+    cd gst-plugins-ugly-1.28.9
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \\
+        -Ddoc=disabled -Dglib_debug=disabled -Dgpl=enabled -Dorc=enabled \\
+        -Da52dec=enabled -Dcdio=enabled -Ddvdread=enabled -Dmpeg2dec=enabled -Dx264=enabled \\
+        -Dsidplay=disabled \\
+        -Dpackage-name="Canopa GStreamer 1.28.9-1" -Dpackage-origin="https://github.com/kevinard/cps-packages"
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    export XDG_RUNTIME_DIR=/build/runtime
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    meson test -C build --print-errorlogs --num-processes "$CPS_BUILD_JOBS" -t 5
+    DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/gst-plugins-ugly/COPYING"
+    """
+}

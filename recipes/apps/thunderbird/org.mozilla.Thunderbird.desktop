@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Thunderbird
+Comment=Read and send email
+Exec=thunderbird %u
+Terminal=false
+StartupWMClass=org.mozilla.Thunderbird
+Categories=Network;Email;
+MimeType=message/rfc822;x-scheme-handler/mailto;

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "system/publicsuffix-list" publisher="canopa-extra" summary="Public Suffix List database and parser fixtures" license="MPL-2.0" homepage="https://publicsuffix.org/" {
+    collect "usr/share/publicsuffix/**"
+    collect "usr/share/licenses/publicsuffix-list/**"
+}

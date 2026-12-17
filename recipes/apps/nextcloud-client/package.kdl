@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "apps/nextcloud-client" publisher="canopa-extra" summary="Nextcloud desktop synchronization client" license="GPL-2.0-or-later" homepage="https://nextcloud.com/" {
+    require "system/glibc"
+    require "apps/hicolor-icon-theme"
+    // The default exclude list, read from /etc/Nextcloud.
+    collect "etc/**" preserve=#true
+    collect "usr/**"
+}

@@ -1,0 +1,22 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: libscfg, a C library for the scfg configuration format.
+build architecture="x86_64" epoch=1759528184 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+    }
+    version "0.2.0-1" upstream-version="0.2.0"
+    manifest "package.kdl" sha256="155520cc7823a305424d35ce2cd1a443c88500ce9c392f0b00aec90ad7d2c70f"
+    source "libscfg-0.2.0.tar.gz" size=5282 sha256="cf37ef00ac8efb28821dac1ad49e2c6b23b242d9d961fab6fcda72fc73a7291b" {
+        url "https://codeberg.org/emersion/libscfg/archive/v0.2.0.tar.gz"
+    }
+    script """
+    tar -xf /sources/libscfg-0.2.0.tar.gz -C /build
+    cd /build/libscfg
+    meson setup build --prefix=/usr --buildtype=release
+    meson compile -C build
+    meson test -C build --print-errorlogs
+    meson install -C build --destdir "$DESTDIR"
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/libscfg" LICENSE
+    """
+}

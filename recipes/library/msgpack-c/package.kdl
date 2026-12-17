@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/msgpack-c" publisher="canopa-extra" summary="MessagePack object serialization library for C" license="BSL-1.0" homepage="https://msgpack.org/" {
+    collect "usr/**"
+}

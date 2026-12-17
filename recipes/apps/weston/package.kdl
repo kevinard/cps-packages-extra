@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "apps/weston" publisher="canopa-extra" summary="Reference implementation of a Wayland compositor" license="MIT" homepage="https://wayland.freedesktop.org/" {
+    require "system/glibc"
+    require "library/libweston"
+    collect "usr/bin/**"
+    collect "usr/libexec/**"
+    collect "usr/lib/weston/**"
+    collect "usr/include/weston/**"
+    collect "usr/lib/pkgconfig/weston.pc"
+    collect "usr/share/weston/**"
+    collect "usr/share/wayland-sessions/**"
+    collect "usr/share/man/**"
+    collect "usr/share/licenses/weston/**"
+}

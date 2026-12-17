@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: C++ bindings for Pango (pangomm-1.4 API).
+build architecture="x86_64" epoch=1782392331 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+        package "library/cairo"
+        package "library/cairomm"
+        package "library/glib"
+        package "library/glibmm"
+        package "library/libsigc2"
+        package "library/pango"
+    }
+    version "2.46.5-1" upstream-version="2.46.5"
+    manifest "package.kdl" sha256="3edcb0e693ed4175e5848c8ce3ce6133466865e26d979a32307ac69b649e032c"
+    source "pangomm-2.46.5.tar.xz" size=633812 sha256="38ca0b050b065de4e3da0c182df657437757063bbf0c4b6c9567ddba019b1d68" {
+        url "https://download.gnome.org/sources/pangomm/2.46/pangomm-2.46.5.tar.xz"
+    }
+    script """
+    tar -xf /sources/pangomm-2.46.5.tar.xz
+    cd pangomm-2.46.5
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload
+    ninja -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --print-errorlogs
+    DESTDIR="$DESTDIR" ninja -C build install
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/pangomm/COPYING"
+    install -Dm644 COPYING.tools "$DESTDIR/usr/share/licenses/pangomm/COPYING.tools"
+    """
+}

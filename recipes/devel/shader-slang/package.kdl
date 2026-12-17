@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "devel/shader-slang" publisher="canopa-extra" summary="Slang compiler for GLSL and SPIR-V shaders" license="Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND MIT" homepage="https://shader-slang.org/" {
+    require "system/glibc"
+    collect "usr/**"
+}

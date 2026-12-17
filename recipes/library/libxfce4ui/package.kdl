@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "library/libxfce4ui" publisher="canopa-extra" summary="Widgets library for the Xfce desktop environment" license="LGPL-2.0-or-later" homepage="https://docs.xfce.org/xfce/libxfce4ui/start" {
+    require "apps/hicolor-icon-theme"
+    collect "etc/xdg/xfce4/**" preserve=#true
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/vala/**" facet="devel"
+    collect "usr/share/gtk-doc/**" facet="doc"
+    collect "usr/include/**"
+    collect "usr/lib/**"
+    collect "usr/share/icons/**"
+    collect "usr/share/locale/**"
+    collect "usr/share/licenses/libxfce4ui/**"
+}

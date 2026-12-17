@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "apps/libdeflate-tools" publisher="canopa-extra" summary="libdeflate-gzip and libdeflate-gunzip" license="MIT" homepage="https://github.com/ebiggers/libdeflate" {
+    require "system/glibc"
+    require "library/libdeflate" version="={version}"
+    collect "usr/bin/**"
+}

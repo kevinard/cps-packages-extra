@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "apps/runc" publisher="canopa-extra" summary="CLI tool for spawning and running containers per the OCI specification" license="Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND MPL-2.0" homepage="https://github.com/opencontainers/runc" {
+    require "system/glibc"
+    collect "usr/**"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/libice" publisher="canopa-extra" summary="Xorg libice library collection member" license="MIT-open-group" homepage="https://www.x.org/" {
+    require "devel/xorgproto"
+    require "devel/xtrans"
+    collect "usr/**"
+}

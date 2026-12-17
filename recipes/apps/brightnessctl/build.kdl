@@ -1,0 +1,23 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: brightnessctl, a small backlight and LED control tool.
+build architecture="x86_64" epoch=1580656240 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/systemd"
+    }
+    version "0.5.1-1" upstream-version="0.5.1"
+    manifest "package.kdl" sha256="e8b1d1c1417676576352d2482e4212f0b579dcf6eb0403fa67ada92fb03f6464"
+    source "brightnessctl-0.5.1.tar.gz" size=8284 sha256="a68869e23f56ac4f2e28f1783002810ddbf10f95e1af9b48b2912fb169f46994" {
+        url "https://github.com/Hummer12007/brightnessctl/archive/0.5.1.tar.gz"
+    }
+    script """
+    tar -xf /sources/brightnessctl-0.5.1.tar.gz
+    cd brightnessctl-0.5.1
+    # With systemd, brightness is set through logind's SetBrightness, so the
+    # binary is neither setuid nor paired with a udev rule.
+    make ENABLE_SYSTEMD=1
+    make ENABLE_SYSTEMD=1 DESTDIR="$DESTDIR" install
+    install -Dm644 LICENSE -t "$DESTDIR/usr/share/licenses/brightnessctl"
+    """
+}

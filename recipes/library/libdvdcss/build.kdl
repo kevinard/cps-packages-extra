@@ -1,0 +1,54 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libdvdcss 1.6.0-1 (BLFS 13.1-systemd,
+// batch media-codec-foundation).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libdvdcss.html#libdvdcss
+build architecture="x86_64" epoch=1783951771 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+    }
+    version "1.6.0-3" upstream-version="1.6.0"
+    manifest "package.kdl" sha256="8c6989b39a1766d14394fdbf7f4c2dda8d347ee5da1cdcb2eee4a7a46830b45a"
+    source "libdvdcss-1.6.0.tar.xz" size=83640 sha256="7ea556c846b7bfc32d47b41cae56d1863a6b6d5f706bb162778d6f298490977c" {
+        url "https://get.videolan.org/libdvdcss/1.6.0/libdvdcss-1.6.0.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    # https://www.linuxfromscratch.org/blfs/view/13.1-systemd/multimedia/libdvdcss.html#libdvdcss
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    cd /sources
+    build=/build/libdvdcss
+    mkdir -p "$build"
+    tar -xf /sources/libdvdcss-1.6.0.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    mkdir build
+    cd build
+    meson setup --prefix=/usr --buildtype=release --default-library=shared ..
+    ninja
+    DESTDIR="$DESTDIR" ninja install
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$license" ]] || continue
+     install -Dm644 "$license" "$DESTDIR/usr/share/licenses/libdvdcss/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

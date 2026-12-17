@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/jetbrains-mono-fonts" publisher="canopa-extra" summary="JetBrains Mono, a typeface for developers" license="OFL-1.1" homepage="https://www.jetbrains.com/lp/mono/" {
+    collect "usr/**"
+}

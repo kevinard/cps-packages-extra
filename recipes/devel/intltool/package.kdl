@@ -1,0 +1,13 @@
+schema-version 1 kind="package-manifest"
+package "devel/intltool" publisher="canopa-extra" summary="Translation extraction and merging tools" license="GPL-2.0-only WITH Autoconf-exception-generic AND GPL-2.0-or-later WITH Autoconf-exception-generic AND GPL-2.0-or-later" homepage="https://freedesktop.org/wiki/Software/intltool/" {
+    require "devel/perl"
+    require "library/perl-xml-parser"
+    require "system/bash"
+    require "system/coreutils"
+    require "system/grep"
+    require "system/sed"
+    require "library/gettext"
+    require "devel/gettext"
+    require "devel/patch"
+    collect "usr/**"
+}

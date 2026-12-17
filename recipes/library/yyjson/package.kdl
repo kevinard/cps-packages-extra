@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/yyjson" publisher="canopa-extra" summary="Fast JSON parser and writer" license="MIT" homepage="https://github.com/ibireme/yyjson" {
+    collect "usr/**"
+}

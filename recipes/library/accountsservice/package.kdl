@@ -1,0 +1,11 @@
+schema-version 1 kind="package-manifest"
+package "library/accountsservice" publisher="canopa-extra" summary="AccountsService client library (libaccountsservice) and D-Bus interface definitions" license="GPL-3.0-or-later" homepage="https://gitlab.freedesktop.org/accountsservice/accountsservice" {
+    collect "usr/share/gir-1.0/**" facet="devel"
+    collect "usr/share/vala/**" facet="devel"
+    collect "usr/include/**"
+    collect "usr/lib/libaccountsservice.so*"
+    collect "usr/lib/girepository-1.0/**"
+    collect "usr/lib/pkgconfig/**"
+    collect "usr/share/dbus-1/interfaces/**"
+    collect "usr/share/licenses/**"
+}

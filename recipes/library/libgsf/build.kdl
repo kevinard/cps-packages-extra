@@ -1,0 +1,65 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/libgsf 1.14.58-1 (BLFS 13.1-systemd,
+// batch utility-library-extensions). Not built in this tree yet: the script keeps
+// the recorded commands; see docs/blfs-migration.md.
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/libgsf.html#libgsf
+build architecture="x86_64" epoch=1790719508 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/bzip2"
+        package "library/gdk-pixbuf"
+        package "apps/gdk-pixbuf"
+        package "library/glib"
+        package "apps/glib"
+        package "library/libxml2"
+        package "devel/libxml2-tools"
+        package "library/zlib"
+        package "devel/gettext"
+    }
+    version "1.14.60-2" upstream-version="1.14.60"
+    manifest "package.kdl" sha256="eb4a115867352104e0b21fb5be7795de33c6cd4061526c28a14cef6eb419cc7d"
+    manifest "apps-libgsf-tools.kdl" sha256="bee0017288621952b4133811bc757e7ebe90b04af355820bdaa48823ea05e44d"
+    source "libgsf-1.14.60.tar.xz" size=729840 sha256="83e12c36a099a8a7019bf425e2c24af66eeb2ef5874251e694431a07d9805dae" {
+        url "https://download.gnome.org/sources/libgsf/1.14/libgsf-1.14.60.tar.xz"
+    }
+    script """
+    set -o pipefail
+    # canopa-linux ran these steps as an unprivileged "builder" user and kept
+    # their logs; CPS builds run unprivileged and keep the build log.
+    run_test() { "$@"; }
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+    ulimit -c 0
+    cd /sources
+    build=/build/libgsf
+    mkdir -p "$build"
+    tar -xf /sources/libgsf-1.14.60.tar.xz -C "$build" --strip-components=1
+    cd "$build"
+    ./configure --prefix=/usr --disable-static &&
+    make
+    DESTDIR="$DESTDIR" make install
+    # The book says libgsf has no working test suite.
+    cd "$build"
+    for license in LICENSE LICENSES LICENSE.* LICENCE LICENCE.* COPYING COPYING.* Copyright COPYRIGHT COPYRIGHT.* NOTICE NOTICE.*; do
+     [[ -f "$build/$license" ]] || continue
+     install -Dm644 "$build/$license" "$DESTDIR/usr/share/licenses/libgsf/${license##*/}"
+    done
+    find "$DESTDIR" -name '*.la' -delete
+    rm -f "$DESTDIR/usr/share/info/dir"
+    find "$DESTDIR" -type d -exec chmod 755 {} +
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

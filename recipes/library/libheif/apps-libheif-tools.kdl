@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "apps/libheif-tools" publisher="canopa-extra" summary="HEIF and AVIF command-line tools: heif-dec, heif-enc, heif-info" license="MIT" homepage="https://github.com/strukturag/libheif" {
+    require "system/glibc"
+    require "library/libheif" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

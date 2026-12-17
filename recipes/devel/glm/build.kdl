@@ -1,0 +1,47 @@
+schema-version 1 kind="build-recipe"
+// Imported from canopa-linux system/glm 1.0.3-1 (BLFS 13.1-systemd,
+// batch extended-libraries).
+// Book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/general/glm.html#glm
+build architecture="x86_64" epoch=1767186353 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+    }
+    version "1.0.3-3" upstream-version="1.0.3"
+    manifest "package.kdl" sha256="487bff7e064898a6bc986afc0677e7b824e2ff2105628912d7047e5caa4b4d44"
+    source "glm-1.0.3.tar.gz" size=4597748 sha256="6775e47231a446fd086d660ecc18bcd076531cfedd912fbd66e576b118607001" {
+        url "https://github.com/g-truc/glm/archive/1.0.3/glm-1.0.3.tar.gz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    cd /sources
+    build=/build/glm
+    mkdir -p "$build"
+    tar -xf glm-1.0.3.tar.gz -C "$build" --strip-components=1
+    cd "$build"
+    # Only the tests use CMake; the headers install as the book copies them.
+    cmake -B test-build -G Ninja -DGLM_BUILD_TESTS=ON -DGLM_BUILD_LIBRARY=OFF -DGLM_BUILD_INSTALL=OFF
+    cmake --build test-build
+    ctest --test-dir test-build --output-on-failure
+    install -dm755 "$DESTDIR/usr/include" "$DESTDIR/usr/share/doc"
+    cp -r glm "$DESTDIR/usr/include/"
+    cp -r doc "$DESTDIR/usr/share/doc/glm-1.0.3"
+    find "$DESTDIR" -name "*.la" -delete
+    if [[ -f $DESTDIR/usr/share/info/dir ]]; then unlink "$DESTDIR/usr/share/info/dir"; fi
+
+    # Canopa has a merged /usr: sbin directories merge into usr/bin.
+    for directory in bin sbin usr/sbin; do
+        if [ -d "$DESTDIR/$directory" ] && [ ! -L "$DESTDIR/$directory" ]; then
+            install -d "$DESTDIR/usr/bin"
+            cp -a "$DESTDIR/$directory/." "$DESTDIR/usr/bin/"
+            rm -rf "$DESTDIR/$directory"
+        fi
+    done
+    if [ -d "$DESTDIR/usr/lib64" ] && [ ! -L "$DESTDIR/usr/lib64" ]; then
+        install -d "$DESTDIR/usr/lib"
+        cp -a "$DESTDIR/usr/lib64/." "$DESTDIR/usr/lib/"
+        rm -rf "$DESTDIR/usr/lib64"
+    fi
+    """
+}

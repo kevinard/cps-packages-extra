@@ -1,0 +1,24 @@
+schema-version 1 kind="build-recipe"
+// SIMDe provides portable implementations of SIMD intrinsics.
+build architecture="x86_64" epoch=1714494950 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/meson"
+    }
+    version "0.8.2-1" upstream-version="0.8.2"
+    manifest "package.kdl" sha256="5d736dfd6be978e641c0690fb223207a34f6463a11bc4712430add0af8396d5c"
+    source "simde-0.8.2.tar.gz" size=7468969 sha256="ed2a3268658f2f2a9b5367628a85ccd4cf9516460ed8604eed369653d49b25fb" {
+        url "https://github.com/simd-everywhere/simde/archive/refs/tags/v0.8.2.tar.gz"
+    }
+    script """
+    tar -xf /sources/simde-0.8.2.tar.gz
+    cd simde-0.8.2
+    # The NEON result wraps at 32 bits. Avoid signed overflow in the emulation.
+    sed -i 's/return simde_vmul_s32(a, simde_vdup_n_s32(b));/return simde_vreinterpret_s32_u32(simde_vmul_u32(simde_vreinterpret_u32_s32(a), simde_vdup_n_u32((uint32_t) b)));/' simde/arm/neon/mul_n.h
+    meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload -Dtests=true
+    meson compile -C build -j "$CPS_BUILD_JOBS"
+    meson test -C build --no-rebuild --print-errorlogs --num-processes "$CPS_BUILD_JOBS"
+    meson install -C build --no-rebuild
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/simde/COPYING"
+    """
+}

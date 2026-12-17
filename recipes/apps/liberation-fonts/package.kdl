@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "apps/liberation-fonts" publisher="canopa-extra" summary="Liberation fonts, metric-compatible with Arial, Times New Roman and Courier New" license="OFL-1.1" homepage="https://github.com/liberationfonts/liberation-fonts" {
+    collect "usr/**"
+}

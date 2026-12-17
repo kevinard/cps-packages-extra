@@ -1,0 +1,14 @@
+schema-version 1 kind="package-manifest"
+package "apps/chromium" publisher="canopa-extra" summary="Chromium web browser" license="BSD-3-Clause" homepage="https://www.chromium.org/" {
+    require "apps/hicolor-icon-theme"
+    require "apps/liberation-fonts"
+    require "apps/xdg-utils"
+    require "library/cups"
+    require "library/gtk3"
+    require "library/libva"
+    require "library/mesa"
+    require "library/pipewire"
+    require "system/shared-mime-info"
+    file "usr/lib/chromium/chrome-sandbox" mode="4755"
+    collect "usr/**"
+}

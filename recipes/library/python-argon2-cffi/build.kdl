@@ -1,0 +1,34 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: argon2-cffi, Argon2 password hashing for Python.
+build architecture="x86_64" epoch=1748933009 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hatchling"
+        package "library/python-hatch-vcs"
+        package "library/python-hatch-fancy-pypi-readme"
+        package "library/python-argon2-cffi-bindings"
+        package "library/python-cffi"
+        package "library/python-pytest"
+        package "library/python-hypothesis"
+    }
+    version "25.1.0-1" upstream-version="25.1.0"
+    manifest "package.kdl" sha256="412801d7f8d1320d5ddaa8cf2f31cd1dba7f0113d722a6701d7f1ca3b28e00d9"
+    source "argon2-cffi-25.1.0.tar.gz" size=44634 sha256="eb5cc2917bd3b4d1084839e9551d7deb1f3bf9fe1cdb2fac52613deaeac36fe0" {
+        url "https://github.com/hynek/argon2-cffi/archive/25.1.0/argon2-cffi-25.1.0.tar.gz"
+    }
+    script """
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/argon2-cffi-25.1.0.tar.gz -C /build
+    cd /build/argon2-cffi-25.1.0
+    # The tag archive has no git metadata for hatch-vcs.
+    export SETUPTOOLS_SCM_PRETEND_VERSION=25.1.0
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$PWD"
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" argon2_cffi
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    # -P keeps the source tree in the working directory off sys.path.
+    PYTHONPATH="$DESTDIR$site" python3 -P -c 'import argon2, os, sys; assert argon2.__file__.startswith(os.environ["DESTDIR"]), argon2.__file__' 
+    PYTHONPATH="$DESTDIR$site" python3 -m pytest
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/python-argon2-cffi/LICENSE"
+    """
+}

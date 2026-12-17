@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libliftoff" publisher="canopa-extra" summary="DRM atomic display layer-to-plane allocation library" license="MIT" homepage="https://gitlab.freedesktop.org/emersion/libliftoff" {
+    collect "usr/**"
+}

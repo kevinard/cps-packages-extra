@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "devel/luajit" publisher="canopa-extra" summary="LuaJIT interpreter, tracing compiler and FFI library (tools)" license="MIT" homepage="https://luajit.org/" {
+    require "system/glibc"
+    require "library/luajit" version="={version}"
+    collect "usr/bin/**"
+    collect "usr/share/man/**"
+}

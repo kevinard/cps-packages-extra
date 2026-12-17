@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: Qt 6 Shader Tools, the qsb shader baker and its library.
+build architecture="x86_64" epoch=1794846124 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/cmake"
+        package "library/qt6-base"
+    }
+    version "6.12.1-1" upstream-version="6.12.1"
+    manifest "package.kdl" sha256="e712e63431ae212abb3d1e02c91b788fd30c2bbc630ca25df2aaee8fc455ddb6"
+    source "qtshadertools-everywhere-src-6.12.1.tar.xz" size=1244764 sha256="f8c5b9c91eca0927198918c537d1b4d515f96dc9a3b178a88a1ff1d2f85c7877" {
+        url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtshadertools-everywhere-src-6.12.1.tar.xz"
+    }
+    script """
+    tar -xf /sources/qtshadertools-everywhere-src-6.12.1.tar.xz
+    cd qtshadertools-everywhere-src-6.12.1
+    cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\
+        -DQT_BUILD_TESTS=ON
+    cmake --build build
+    export HOME=$PWD/home XDG_RUNTIME_DIR=$PWD/runtime
+    mkdir -p "$HOME" && install -dm700 "$XDG_RUNTIME_DIR"
+    QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --timeout 600 -j4
+    DESTDIR="$DESTDIR" cmake --install build
+    install -Dm644 -t "$DESTDIR/usr/share/licenses/qt6-shadertools" LICENSES/*
+    """
+}

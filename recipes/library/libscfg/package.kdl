@@ -1,0 +1,4 @@
+schema-version 1 kind="package-manifest"
+package "library/libscfg" publisher="canopa-extra" summary="C library for the scfg configuration format" license="MIT" homepage="https://codeberg.org/emersion/libscfg" {
+    collect "usr/**"
+}

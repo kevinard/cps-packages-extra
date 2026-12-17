@@ -1,0 +1,16 @@
+schema-version 1 kind="package-manifest"
+package "apps/blueman" publisher="canopa-extra" summary="GTK Bluetooth manager" license="GPL-3.0-or-later" homepage="https://github.com/blueman-project/blueman" {
+    require "system/glibc"
+    require "devel/python"
+    require "apps/hicolor-icon-theme"
+    require "library/gtk3"
+    require "library/libpulse"
+    require "library/networkmanager"
+    require "library/pango"
+    require "library/python-cairo"
+    require "library/python-gobject"
+    require "system/bluez"
+    require "system/iproute2"
+    collect "etc/xdg/autostart/**" preserve=#true
+    collect "usr/**"
+}
