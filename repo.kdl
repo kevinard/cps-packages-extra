@@ -4,4 +4,12 @@ tree publisher="canopa-extra" {
     upstream "canopa" cache="../cps-packages/.cache"
     upstream "canopa-desktop" cache="../cps-packages-desktop/.cache"
     forbid-prefix "var"
+    exclusive "apps/chromium"
+    exclusive "apps/firefox"
+    exclusive "apps/libreoffice"
+    exclusive "apps/thunderbird"
+    exclusive "devel/nodejs"
+    exclusive "library/qt5-base"
+    exclusive "library/qt6-base"
+    exclusive "library/qt6-declarative"
 }
