@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://download.gnome.org/sources/gtkmm/cache.json"
+    regex "gtkmm-(3\\.24\\.\\d+)\\.tar\\.xz"
+}

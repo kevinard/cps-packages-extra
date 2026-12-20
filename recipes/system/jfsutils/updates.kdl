@@ -1,0 +1,3 @@
+schema-version 1 kind="recipe-updates"
+// Frozen 1.1.15 upstream release.
+updates ignore=#true

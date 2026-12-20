@@ -1,0 +1,3 @@
+schema-version 1 kind="recipe-updates"
+// Follows library/qt6-base.
+updates ignore=#true

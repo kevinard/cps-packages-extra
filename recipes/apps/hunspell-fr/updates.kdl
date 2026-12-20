@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://grammalecte.net/"
+    regex "hunspell-french-dictionaries-v(\\d+\\.\\d+)\\.zip"
+}

@@ -1,0 +1,3 @@
+schema-version 1 kind="recipe-updates"
+// Rolling snapshot tarball.
+updates ignore=#true

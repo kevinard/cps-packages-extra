@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://download.gnome.org/sources/simple-scan/cache.json"
+    regex "simple-scan-(\\d+\\.\\d+(?:\\.\\d+)?)\\.tar\\.xz"
+}

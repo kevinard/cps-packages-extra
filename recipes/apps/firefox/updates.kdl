@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://archive.mozilla.org/pub/firefox/releases/"
+    regex "href=\"/pub/firefox/releases/(\\d+\\.\\d+(?:\\.\\d+)?)/\""
+}

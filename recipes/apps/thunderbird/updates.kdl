@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://archive.mozilla.org/pub/thunderbird/releases/"
+    regex "href=\"/pub/thunderbird/releases/(\\d+\\.\\d+(?:\\.\\d+)?)/\""
+}

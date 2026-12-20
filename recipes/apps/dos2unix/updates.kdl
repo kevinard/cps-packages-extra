@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://sourceforge.net/projects/dos2unix/rss?path=/dos2unix"
+    regex "dos2unix-(\\d+\\.\\d+\\.\\d+)\\.tar\\.gz"
+}

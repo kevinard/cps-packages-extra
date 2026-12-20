@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://download.qt.io/archive/qt/5.15/"
+    regex "href=\"(5\\.15\\.\\d+)/\""
+}

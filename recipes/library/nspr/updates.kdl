@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://archive.mozilla.org/pub/nspr/releases/"
+    regex "href=\"/pub/nspr/releases/v(\\d+\\.\\d+(?:\\.\\d+)?)/\""
+}

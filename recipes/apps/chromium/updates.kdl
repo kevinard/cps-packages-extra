@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Linux&num=1"
+    regex "\"version\":\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\""
+}

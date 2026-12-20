@@ -1,0 +1,10 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "github"
+    github "ruby/ruby"
+    use_max_tag #true
+    prefix "v"
+    from_pattern "_"
+    to_pattern "."
+    include_regex "v\\d+_\\d+_\\d+"
+}

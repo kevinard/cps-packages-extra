@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://www.rarlab.com/rar_add.htm"
+    regex "unrarsrc-(\\d+\\.\\d+\\.\\d+)\\.tar\\.gz"
+}

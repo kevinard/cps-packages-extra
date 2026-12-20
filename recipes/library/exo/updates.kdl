@@ -1,0 +1,9 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "gitlab"
+    host "gitlab.xfce.org"
+    gitlab "xfce/exo"
+    use_max_tag #true
+    prefix "exo-"
+    include_regex "exo-\\d+\\.\\d*[02468]\\.\\d+"
+}

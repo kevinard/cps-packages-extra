@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://sourceforge.net/projects/qt5ct/rss"
+    regex "qt5ct-(\\d+\\.\\d+(?:\\.\\d+)?)\\.tar\\.bz2"
+}

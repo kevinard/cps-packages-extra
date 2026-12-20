@@ -1,0 +1,5 @@
+schema-version 1 kind="recipe-updates"
+// cairomm 1.0 ABI series (1.14.x, parallel with cairomm-1.16).
+updates {
+    include_regex "1\\.14\\.\\d+"
+}

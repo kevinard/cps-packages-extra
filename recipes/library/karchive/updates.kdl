@@ -1,0 +1,9 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "gitlab"
+    host "invent.kde.org"
+    gitlab "frameworks/karchive"
+    use_max_tag #true
+    prefix "v"
+    include_regex "v6\\.\\d+\\.\\d+"
+}

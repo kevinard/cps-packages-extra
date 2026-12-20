@@ -1,0 +1,9 @@
+schema-version 1 kind="recipe-updates"
+// C implementation branch (c-* tags, separate from cpp-*).
+updates {
+    source "github"
+    github "msgpack/msgpack-c"
+    use_max_tag #true
+    prefix "c-"
+    include_regex "c-\\d+\\.\\d+\\.\\d+"
+}

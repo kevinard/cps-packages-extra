@@ -1,0 +1,9 @@
+schema-version 1 kind="recipe-updates"
+// GStreamer monorepo (even minor versions are stable releases).
+updates {
+    source "gitlab"
+    host "gitlab.freedesktop.org"
+    gitlab "gstreamer/gstreamer"
+    use_max_tag #true
+    include_regex "1\\.\\d*[02468]\\.\\d+"
+}

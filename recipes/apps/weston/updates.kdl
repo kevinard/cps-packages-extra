@@ -1,0 +1,5 @@
+schema-version 1 kind="recipe-updates"
+// Exclude .9x pre-releases.
+updates {
+    exclude_regex "^\\d+\\.\\d+\\.9\\d+$"
+}

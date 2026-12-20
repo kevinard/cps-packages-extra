@@ -1,0 +1,3 @@
+schema-version 1 kind="recipe-updates"
+// Frozen Info-ZIP 3.0 release.
+updates ignore=#true

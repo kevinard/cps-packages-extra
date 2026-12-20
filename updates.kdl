@@ -1,0 +1,20 @@
+schema-version 1 kind="tree-updates"
+updates {
+    // High-priority security, browser, container, and runtime recipes (--watchlist-only)
+    watchlist "apps/firefox" "apps/chromium" "apps/thunderbird" "apps/docker" "apps/containerd"
+    watchlist "devel/nodejs" "devel/ruby" "library/nss" "library/nspr" "library/mbedtls3"
+    watchlist "library/ghostscript" "library/imagemagick" "library/poppler"
+    watchlist "system/sudo" "system/stunnel"
+
+    // Flat HTML directory servers whose parent directory lists release tarballs
+    directory-host "archive.mesa3d.org" "botan.randombit.net" "download-mirror.savannah.gnu.org"
+    directory-host "download.osgeo.org" "download.savannah.gnu.org" "downloads.xiph.org"
+    directory-host "freedesktop.org" "ftp.gnu.org" "ftpmirror.gnu.org" "invisible-mirror.net"
+    directory-host "libspectre.freedesktop.org" "luarocks.org"
+    directory-host "mujs.com" "plocate.sesse.net" "poppler.freedesktop.org"
+    directory-host "www.alsa-project.org" "www.cairographics.org" "www.cups-pdf.de"
+    directory-host "www.freedesktop.org" "www.gnupg.org" "www.inf.puc-rio.br" "www.kernel.org"
+    directory-host "www.openprinting.org" "www.quut.com" "www.spice-space.org"
+    directory-host "www.stunnel.org" "www.sudo.ws" "www.tortall.net"
+    directory-host "www.zsh.org" "xcb.freedesktop.org" "xorg.freedesktop.org"
+}

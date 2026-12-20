@@ -1,0 +1,7 @@
+schema-version 1 kind="recipe-updates"
+// libsigc++ 2.x ABI series (exclude 2.99 pre-3.0 releases).
+updates {
+    source "regex"
+    url "https://download.gnome.org/sources/libsigc++/cache.json"
+    regex "libsigc\\+\\+-(2\\.[0-8]\\d\\.\\d+)\\.tar\\.xz"
+}

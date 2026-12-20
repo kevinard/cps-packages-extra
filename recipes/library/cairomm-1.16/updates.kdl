@@ -1,0 +1,5 @@
+schema-version 1 kind="recipe-updates"
+// cairomm uses even minor versions for stable releases.
+updates {
+    exclude_regex "^\\d+\\.\\d*[13579](?:\\..*)?$"
+}

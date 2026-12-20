@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://lib.openmpt.org/files/libopenmpt/src/"
+    regex "libopenmpt-(\\d+\\.\\d+\\.\\d+)\\+release\\.autotools\\.tar\\.gz"
+}

@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://download.documentfoundation.org/libreoffice/src/"
+    regex "href=\"(\\d+\\.\\d+\\.\\d+)/\""
+}

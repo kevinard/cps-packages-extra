@@ -1,0 +1,9 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "gitlab"
+    host "gitlab.xfce.org"
+    gitlab "xfce/libxfce4util"
+    use_max_tag #true
+    prefix "libxfce4util-"
+    include_regex "libxfce4util-\\d+\\.\\d*[02468]\\.\\d+"
+}

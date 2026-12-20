@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://download.gnome.org/sources/libadwaita/cache.json"
+    regex "libadwaita-(\\d+\\.\\d+\\.\\d+)\\.tar\\.xz"
+}

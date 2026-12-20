@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://www.netfilter.org/projects/iptables/downloads.html"
+    regex "iptables-(\\d+\\.\\d+\\.\\d+)\\.tar\\.(?:xz|bz2)"
+}

@@ -1,0 +1,8 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "git"
+    git "https://git.savannah.gnu.org/git/nano.git"
+    use_max_tag #true
+    prefix "v"
+    include_regex "v\\d+\\.\\d+(?:\\.\\d+)?"
+}

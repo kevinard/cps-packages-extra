@@ -1,0 +1,9 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "gitlab"
+    host "gitlab.xfce.org"
+    gitlab "xfce/thunar-volman"
+    use_max_tag #true
+    prefix "thunar-volman-"
+    include_regex "thunar-volman-\\d+\\.\\d*[02468]\\.\\d+"
+}

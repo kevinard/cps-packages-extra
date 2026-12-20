@@ -1,0 +1,5 @@
+schema-version 1 kind="recipe-updates"
+// glibmm 2.4 ABI series (2.66.x, parallel with glibmm-2.68).
+updates {
+    include_regex "2\\.66\\.\\d+"
+}

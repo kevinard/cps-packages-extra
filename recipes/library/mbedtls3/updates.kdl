@@ -1,0 +1,9 @@
+schema-version 1 kind="recipe-updates"
+// Mbed TLS 3.6 LTS series.
+updates {
+    source "github"
+    github "Mbed-TLS/mbedtls"
+    use_max_tag #true
+    prefix "mbedtls-"
+    include_regex "mbedtls-3\\.6\\.\\d+"
+}

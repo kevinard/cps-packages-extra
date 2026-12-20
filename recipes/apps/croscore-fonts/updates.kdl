@@ -1,0 +1,3 @@
+schema-version 1 kind="recipe-updates"
+// Pinned to Noto fonts git commit SHA.
+updates ignore=#true

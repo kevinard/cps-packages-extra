@@ -1,0 +1,3 @@
+schema-version 1 kind="recipe-updates"
+// Pinned to Open Sans git commit SHA.
+updates ignore=#true

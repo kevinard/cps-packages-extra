@@ -1,0 +1,9 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "gitlab"
+    host "gitlab.xfce.org"
+    gitlab "apps/catfish"
+    use_max_tag #true
+    prefix "catfish-"
+    include_regex "catfish-\\d+\\.\\d*[02468]\\.\\d+"
+}

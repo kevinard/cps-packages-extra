@@ -1,0 +1,9 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "gitlab"
+    host "gitlab.xfce.org"
+    gitlab "thunar-plugins/thunar-archive-plugin"
+    use_max_tag #true
+    prefix "thunar-archive-plugin-"
+    include_regex "thunar-archive-plugin-\\d+\\.\\d*[02468]\\.\\d+"
+}

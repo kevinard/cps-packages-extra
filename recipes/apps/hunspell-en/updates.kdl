@@ -1,0 +1,6 @@
+schema-version 1 kind="recipe-updates"
+updates {
+    source "regex"
+    url "https://sourceforge.net/projects/wordlist/rss?path=/speller"
+    regex "/speller/(\\d{4}\\.\\d{2}\\.\\d{2})/"
+}

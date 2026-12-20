@@ -1,0 +1,8 @@
+schema-version 1 kind="recipe-updates"
+// Built from the zlib tarball.
+updates {
+    source "github"
+    github "madler/zlib"
+    use_latest_release #true
+    prefix "v"
+}
