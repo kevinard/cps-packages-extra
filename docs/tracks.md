@@ -1,6 +1,6 @@
 # Release tracks
 
-`main` is rolling `canopa-extra`: every change lands there and `cps tree build`
+`main` is rolling `canopa-extra`: every change lands there and `canopa-tools build`
 publishes it to `.cache/rolling/repo` against rolling `canopa`.
 
 A release track, such as `2027`, matches the `canopa` release track of the same
@@ -17,12 +17,11 @@ Wait until `canopa`'s `NAME` track is minted in `cps-packages` and rolling
 
 ```sh
 git switch main
-cps=$(tools/cps.sh)
-"$cps" tree build --keep-going     # nothing left to build
-"$cps" tree mint-track 2027
+tools/canopa-tools.sh build --keep-going  # nothing left to build
+tools/canopa-tools.sh mint-track 2027
 ```
 
-`cps tree mint-track` checks that every recipe at `HEAD` is published in
+`canopa-tools mint-track` checks that every recipe at `HEAD` is published in
 `.cache/rolling`, branches `.cache/tracks/2027/repo` from rolling with
 `cps repo branch`, hard-links bundles, tags `HEAD` as `track/2027`, and creates
 `release/2027` with a `TRACK` file. It pushes nothing.
@@ -36,13 +35,12 @@ git worktree add ../cps-packages-extra-2027 release/2027
 cd ../cps-packages-extra-2027
 export CPS_TREE_CACHE=$HOME/projects/cps-packages-extra/.cache
 export CPS_TREE_UPSTREAM_CANOPA=$HOME/projects/cps-packages/.cache
-cps=$(tools/cps.sh)
-"$cps" tree build --keep-going
-"$cps" tree try apps/example
-"$cps" tree image
+tools/canopa-tools.sh build --keep-going
+tools/canopa-tools.sh try apps/example
+tools/canopa-tools.sh image
 ```
 
-`cps tree` reads `TRACK` and automatically resolves `canopa` from
+`canopa-tools` reads `TRACK` and automatically resolves `canopa` from
 `$CPS_TREE_UPSTREAM_CANOPA/tracks/NAME/repo` (override with `--upstream canopa=DIR`).
 
 ## Change a recipe on a track
@@ -50,10 +48,10 @@ cps=$(tools/cps.sh)
 Every change on a release branch appends `.NAME.N` to the revision:
 
 ```sh
-"$(tools/cps.sh)" tree bump recipes/CATEGORY/NAME
+tools/canopa-tools.sh bump recipes/CATEGORY/NAME
 ```
 
-As in `cps-packages`, land fixes newest-first: `cps tree build` checks that
+As in `cps-packages`, land fixes newest-first: `canopa-tools build` checks that
 rolling `canopa-extra` and every track minted after this one publish each
 package at a higher version (or not at all) so hosts moving forward to rolling
 or a newer track never downgrade.

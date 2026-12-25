@@ -2,7 +2,7 @@
 
 Every recipe in `cps-packages-extra` follows the same core conventions as
 [cps-packages](https://github.com/kevinard/cps-packages/blob/main/CONTRIBUTING.md),
-adapted for the `canopa-extra` publisher. `"$(tools/cps.sh)" tree check`
+adapted for the `canopa-extra` publisher. `tools/canopa-tools.sh check`
 enforces the machine-checkable rules.
 
 ## Layout and naming
@@ -25,7 +25,7 @@ enforces the machine-checkable rules.
   }
   ```
 
-  `cps tree build` and `cps tree try` inject live upstream and `canopa-extra`
+  `canopa-tools build` and `canopa-tools try` inject live upstream and `canopa-extra`
   catalogs and repin them in the staged copy at build time.
 - Put the package version in the recipe's `version` node (with
   `upstream-version`), and omit `version` in manifest templates. Revisions
@@ -52,14 +52,14 @@ enforces the machine-checkable rules.
 ## Pins, tests, and notes
 
 - Never edit manifest or source digests by hand; run
-  `"$(tools/cps.sh)" tree update-pins recipes/CATEGORY/NAME`.
+  `tools/canopa-tools.sh update-pins recipes/CATEGORY/NAME`.
 - Keep a `NOTES.md` next to every recipe explaining the source choice, patches,
   build options, and any skipped tests.
 - Run upstream tests in the recipe and do not ignore their exit status. Skip
   only individual tests that cannot pass in the offline Bubblewrap sandbox,
   with a comment and a note in `NOTES.md`.
 
-## The CPS pin
+## The pins
 
 `cps.pin` tracks the exact CPS commit this tree is written for, kept aligned
 with `cps-packages`. To move to another commit:
@@ -67,3 +67,6 @@ with `cps-packages`. To move to another commit:
 ```sh
 [CPS_SOURCE=PATH-or-URL] tools/bump-cps.sh COMMIT
 ```
+
+`canopa-tools.pin` names the canopa-tools commit. Edit it to move to another
+one, and check that its own `cps.pin` is not newer than this one.
