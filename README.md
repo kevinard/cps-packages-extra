@@ -8,7 +8,8 @@ Core OS packages live in [cps-packages](https://github.com/kevinard/cps-packages
 (`canopa`) and first-party desktop packages live in
 [cps-packages-desktop](https://github.com/kevinard/cps-packages-desktop)
 (`canopa-desktop`). This repository is configured declaratively by
-[repo.kdl](repo.kdl) and managed directly with `cps tree`.
+[repo.kdl](repo.kdl) and managed with
+[canopa-tools](https://github.com/kevinard/canopa-tools).
 
 ## Layout
 
@@ -16,8 +17,9 @@ Core OS packages live in [cps-packages](https://github.com/kevinard/cps-packages
 | --- | --- |
 | `repo.kdl` | Declarative tree configuration (`publisher`, `worker-environment`, `upstream`, `forbid-prefix`). |
 | `cps.pin` | Exact CPS commit this tree is written for. |
+| `canopa-tools.pin` | Commit of canopa-tools that runs this tree. |
 | `recipes/CATEGORY/NAME/` | One recipe: `build.kdl`, manifest templates, `NOTES.md`, and checked-in sources/patches. |
-| `tools/` | `cps.sh` (locate/build pinned `cps`), `bump-cps.sh`, and `cargo-vendor.sh` / `go-vendor.sh` for `sources.sh`. |
+| `tools/` | `canopa-tools.sh` (run the pinned canopa-tools), `cps.sh` (locate/build pinned `cps`), `bump-cps.sh`, and `cargo-vendor.sh` / `go-vendor.sh` for `sources.sh`. |
 | `docs/` | [Release tracks](docs/tracks.md) and [accounts that own packaged files](docs/accounts.md). |
 | `.cache/` | Build outputs, keys, distfiles, and local repository. Git-ignored. |
 
@@ -28,23 +30,21 @@ and a built `canopa` repository under `../cps-packages/.cache` (override with
 `--upstream canopa=DIR` or `CPS_TREE_UPSTREAM_CANOPA`):
 
 ```sh
-cps=$(tools/cps.sh)
-"$cps" tree check                        # pins, build order, and manifest rules
-"$cps" tree try apps/example             # build and sign one recipe without publishing
-"$cps" tree build --keep-going           # build and publish new or changed recipes
-"$cps" tree image apps/example           # install into a scratch image and verify
+tools/canopa-tools.sh check               # pins, build order, and manifest rules
+tools/canopa-tools.sh try apps/example    # build and sign one recipe without publishing
+tools/canopa-tools.sh build --keep-going  # build and publish new or changed recipes
+tools/canopa-tools.sh image apps/example  # install into a scratch image and verify
 ```
 
 ## Day-to-day
 
 ```sh
-cps=$(tools/cps.sh)
-"$cps" tree bump recipes/apps/example    # bump revision before editing a published version
+tools/canopa-tools.sh bump recipes/apps/example  # bump revision before editing a published version
 $EDITOR recipes/apps/example/build.kdl
-"$cps" tree update-pins recipes/apps/example
-"$cps" tree try apps/example
-"$cps" tree build apps/example
-"$cps" tree check
+tools/canopa-tools.sh update-pins recipes/apps/example
+tools/canopa-tools.sh try apps/example
+tools/canopa-tools.sh build apps/example
+tools/canopa-tools.sh check
 ```
 
 Override the local cache directory with `--cache DIR` or `CPS_TREE_CACHE`, and
