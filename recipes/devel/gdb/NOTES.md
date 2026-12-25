@@ -16,7 +16,7 @@ top-level install would also ship binutils' libraries.
 
 Dropped: Guile scripting and GNU Source-highlight (neither is in the tree;
 GDB then highlights source with Python's Pygments when that is installed),
-xxhash (a hashing speedup, not published yet), and debuginfod (needs
+xxhash (a hashing speedup), and debuginfod (needs
 elfutils' libdebuginfod, and there is no debuginfod server for this tree's
 packages).
 
