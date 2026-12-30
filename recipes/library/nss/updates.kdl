@@ -1,8 +1,0 @@
-schema-version 1 kind="recipe-updates"
-updates {
-    source "regex"
-    url "https://archive.mozilla.org/pub/security/nss/releases/"
-    regex "href=\"/pub/security/nss/releases/NSS_(\\d+_\\d+(?:_\\d+)?)_RTM/\""
-    from_pattern "_"
-    to_pattern "."
-}
