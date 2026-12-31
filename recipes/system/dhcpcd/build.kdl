@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: dhcpcd, a DHCP client, for system/cloud-init's early network.
+build architecture="x86_64" epoch=1796031864 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/base"
+        package "library/openssl"
+        package "library/systemd"
+    }
+    version "10.5.3-1" upstream-version="10.5.3"
+    manifest "package.kdl" sha256="e3379a95c18172eecef9cf8474e360dc4c0dc7f5aae23e0976f51b052190d45c"
+    source "dhcpcd-10.5.3.tar.xz" size=290720 sha256="d6ed68a8ab4abe8759c5ec35545d2b3e4abbb9bf3c184d2c7a88eb4cac887fe1" {
+        url "https://github.com/NetworkConfiguration/dhcpcd/releases/download/v10.5.3/dhcpcd-10.5.3.tar.xz"
+    }
+    script """
+    set -o pipefail
+    export LC_ALL=C.UTF-8
+    tar -xf /sources/dhcpcd-10.5.3.tar.xz -C /build
+    cd /build/dhcpcd-10.5.3
+    # As Arch: no IPv4 link-local address when DHCP fails (RFC 3927).
+    printf '%s\\n' '# Do not attempt to obtain an IPv4LL address if we failed to get one via DHCP. See RFC 3927.' noipv4ll >> src/dhcpcd.conf
+    ./configure --prefix=/usr --sbindir=/usr/bin --libexecdir=/usr/lib/dhcpcd --sysconfdir=/etc \\
+        --runstatedir=/run --dbdir=/var/lib/dhcpcd --privsepuser=dhcpcd
+    make
+    make test
+    make DESTDIR="$DESTDIR" install
+    # Installed read-only (0555), which CPS cannot strip.
+    chmod 0755 "$DESTDIR/usr/bin/dhcpcd" "$DESTDIR/usr/lib/dhcpcd/dev/udev.so" "$DESTDIR/usr/lib/dhcpcd/dhcpcd-run-hooks"
+    install -dm755 "$DESTDIR/usr/lib/sysusers.d" "$DESTDIR/usr/lib/tmpfiles.d"
+    printf '%s\\n' 'u! dhcpcd - "dhcpcd privilege separation" -' > "$DESTDIR/usr/lib/sysusers.d/dhcpcd.conf"
+    printf '%s\\n' 'd /run/dhcpcd 0755 root root -' 'd /var/lib/dhcpcd 0750 root root -' > "$DESTDIR/usr/lib/tmpfiles.d/dhcpcd.conf"
+    rm -rf "$DESTDIR/var"
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/dhcpcd/LICENSE"
+    """
+}

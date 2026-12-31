@@ -1,0 +1,10 @@
+schema-version 1 kind="package-manifest"
+package "system/dhcpcd" publisher="canopa-extra" summary="DHCP, IPv4LL, IPv6RA and DHCPv6 client" license="BSD-2-Clause" homepage="https://roy.marples.name/projects/dhcpcd/" {
+    require "system/glibc"
+    file "usr/lib/sysusers.d/dhcpcd.conf" mode="0644"
+    sysusers "dhcpcd.conf"
+    file "usr/lib/tmpfiles.d/dhcpcd.conf" mode="0644"
+    tmpfiles "dhcpcd.conf"
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}
