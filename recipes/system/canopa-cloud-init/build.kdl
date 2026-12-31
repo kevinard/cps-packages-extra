@@ -1,0 +1,13 @@
+schema-version 1 kind="build-recipe"
+build architecture="x86_64" epoch=1798588800 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/minimal"
+    }
+    version "1.0.0-1" upstream-version="1.0.0"
+    manifest "package.kdl" sha256="ef9101e16a55f05a7445672ed8afb1aff91150f654e9ae537417a08f6ac10c1c"
+    source "50-canopa-cloud-init.preset" size=218 sha256="18def0418c8680be05f5c3295b9d8dd2b09e30e199efdcd21cc9d0774d4c9916"
+    script """
+    install -Dm644 "$CPS_SOURCES/50-canopa-cloud-init.preset" "$DESTDIR/usr/lib/systemd/system-preset/50-canopa-cloud-init.preset"
+    """
+}

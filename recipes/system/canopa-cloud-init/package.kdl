@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "system/canopa-cloud-init" publisher="canopa-extra" summary="Set up a cloud server at first boot with cloud-init" license="CC0-1.0" homepage="https://github.com/kevinard/cps-packages-extra" {
+    require "system/canopa-server"
+    require "system/cloud-init"
+    // Both create the default user and set the hostname and SSH keys.
+    exclude "system/canopa-cloud"
+    file "usr/lib/systemd/system-preset/50-canopa-cloud-init.preset" mode="0644"
+}
