@@ -1,0 +1,18 @@
+#!/usr/bin/python3
+"""Stands in for `nc -U SOCKET` in cloud-init's stage units, which Canopa
+has no OpenBSD netcat for: send standard input to cloud-init's single
+process on SOCKET, then copy its reply to standard output until it closes
+the connection."""
+import socket
+import sys
+
+with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+    sock.connect(sys.argv[1])
+    sock.sendall(sys.stdin.buffer.read())
+    try:
+        while chunk := sock.recv(4096):
+            sys.stdout.buffer.write(chunk)
+    except ConnectionResetError:
+        # cloud-init reads only "start" of "start\n" and closes after its
+        # reply, so the kernel resets the connection once it is read.
+        pass

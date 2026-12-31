@@ -1,0 +1,495 @@
+diff --git c/cloudinit/config/cc_ca_certs.py i/cloudinit/config/cc_ca_certs.py
+index 939b62d..f8a5aa8 100644
+--- c/cloudinit/config/cc_ca_certs.py
++++ i/cloudinit/config/cc_ca_certs.py
+@@ -30,6 +30,21 @@ DISTRO_OVERRIDES = {
+         "ca_cert_config": "/etc/ca-certificates/conf.d/cloud-init.conf",
+         "ca_cert_update_cmd": ["update-ca-bundle"],
+     },
++    # p11-kit's trust module reads /etc/pki/anchors, and make-ca builds the
++    # bundles from it. `trust anchor --store` adds a certificate there with
++    # its trust settings and rebuilds them.
++    "canopa": {
++        "ca_cert_path": None,
++        "ca_cert_local_path": "/etc/ssl/cloud-init/",
++        "ca_cert_filename": "cloud-init-ca-cert-{cert_index}.crt",
++        "ca_cert_config": None,
++        "ca_cert_update_cmd": [
++            "sh",
++            "-c",
++            'for cert in /etc/ssl/cloud-init/*.crt; do '
++            'trust anchor --store "$cert" || exit; done',
++        ],
++    },
+     "rhel": {
+         "ca_cert_path": "/etc/pki/ca-trust/",
+         "ca_cert_local_path": "/usr/share/pki/ca-trust-source/",
+@@ -71,6 +86,7 @@ DISTRO_FAMILY = {
+ distros = list(DISTRO_FAMILY.keys()) + [
+     "aosc",
+     "alpine",
++    "canopa",
+     "debian",
+     "raspberry-pi-os",
+     "rhel",
+@@ -157,6 +173,11 @@ def disable_default_ca_certs(distro_name, distro_cfg):
+                 "ca-certificates ca-certificates/trust_new_crts " + "select no"
+             )
+             subp.subp(("debconf-set-selections", "-"), data=debconf_sel)
++    elif distro_name == "canopa":
++        LOG.warning(
++            "remove_defaults is not supported on Canopa: the default"
++            " certificates stay trusted"
++        )
+ 
+ 
+ def disable_system_ca_certs(distro_cfg):
+diff --git c/cloudinit/config/cc_ntp.py i/cloudinit/config/cc_ntp.py
+index e1a27b8..8f151e5 100644
+--- c/cloudinit/config/cc_ntp.py
++++ i/cloudinit/config/cc_ntp.py
+@@ -27,6 +27,7 @@ distros = [
+     "alpine",
+     "aosc",
+     "azurelinux",
++    "canopa",
+     "centos",
+     "cloudlinux",
+     "cos",
+@@ -127,6 +128,14 @@ DISTRO_CLIENT_CONFIG: Dict[str, Dict] = {
+             "confpath": "/etc/systemd/timesyncd.conf",
+         },
+     },
++    "canopa": {
++        # Only the time sources: the rest of /etc/chrony.conf stays.
++        "chrony": {
++            "confpath": "/etc/chrony/sources.d/canopa.sources",
++            "packages": ["system/chrony"],
++            "service_name": "chronyd-restricted",
++        },
++    },
+     "centos": {
+         "ntp": {
+             "service_name": "ntpd",
+@@ -431,7 +440,8 @@ def write_ntp_config_template(
+     if not peers:
+         peers = []
+ 
+-    if not servers and not pools and distro_name == "cos":
++    if not servers and not pools and distro_name in ["canopa", "cos"]:
++        # Keep the distribution's default time sources.
+         return
+     if not servers and distro_name == "alpine" and service_name == "ntpd":
+         # Alpine's Busybox ntpd only understands "servers" configuration
+diff --git c/cloudinit/distros/__init__.py i/cloudinit/distros/__init__.py
+index 2703ebd..53a6953 100644
+--- c/cloudinit/distros/__init__.py
++++ i/cloudinit/distros/__init__.py
+@@ -65,6 +65,7 @@ OSFAMILIES = {
+     "alpine": ["alpine"],
+     "aosc": ["aosc"],
+     "arch": ["arch"],
++    "canopa": ["canopa"],
+     "debian": ["debian", "ubuntu", "raspberry-pi-os"],
+     "freebsd": ["freebsd", "dragonfly"],
+     "gentoo": ["gentoo", "cos"],
+diff --git c/cloudinit/distros/canopa.py i/cloudinit/distros/canopa.py
+new file mode 100644
+index 0000000..96ff18b
+--- /dev/null
++++ i/cloudinit/distros/canopa.py
+@@ -0,0 +1,96 @@
++# This file is part of cloud-init. See LICENSE file for license information.
++"""Canopa OS: https://github.com/kevinard/cps
++
++Canopa uses systemd, and installs packages with CPS (``cps``). Its glibc
++ships a fixed set of compiled locales and no ``locale-gen``. Hostnames,
++time zones and the network work as on Arch Linux.
++"""
++
++import json
++import logging
++import os
++
++from cloudinit import subp, util
++from cloudinit.distros import PackageList, arch
++
++LOG = logging.getLogger(__name__)
++
++LOCALE_CONF = "/etc/locale.conf"
++LOCALE_DIR = "/usr/lib/locale"
++DEFAULT_LOCALE = "C.UTF-8"
++# What cc_package_update_upgrade_install looks for before
++# package_reboot_if_required reboots.
++REBOOT_NEEDED = "/run/reboot-needed"
++
++
++def locale_path(locale: str) -> str:
++    """The directory where glibc looks for a locale such as en_US.UTF-8.
++
++    glibc normalizes the codeset: lower case, without dashes.
++    """
++    lang, sep, codeset = locale.partition(".")
++    if sep:
++        codeset = codeset.lower().replace("-", "")
++        locale = f"{lang}.{codeset}"
++    return os.path.join(LOCALE_DIR, locale)
++
++
++class Distro(arch.Distro):
++    def __init__(self, name, cfg, paths):
++        super().__init__(name, cfg, paths)
++        self.osfamily = "canopa"
++        # Canopa's chrony is the only time client it packages.
++        self._preferred_ntp_clients = ["chrony"]
++
++    def get_locale(self):
++        """The LANG of /etc/locale.conf, or C.UTF-8 when it sets none."""
++        try:
++            conf = util.load_text_file(LOCALE_CONF)
++        except FileNotFoundError:
++            return DEFAULT_LOCALE
++        for line in conf.splitlines():
++            key, sep, value = line.strip().partition("=")
++            if sep and key == "LANG":
++                return value.strip().strip("\"'")
++        return DEFAULT_LOCALE
++
++    def apply_locale(self, locale, out_fn=None):
++        if out_fn is not None and out_fn != LOCALE_CONF:
++            LOG.warning(
++                "Invalid locale_configfile %s, only supported value is %s",
++                out_fn,
++                LOCALE_CONF,
++            )
++        if locale == self.get_locale():
++            LOG.debug("Locale %s is already set", locale)
++            return
++        if not os.path.isdir(locale_path(locale)):
++            LOG.warning(
++                "Not setting locale %s: it is not one of the locales in %s",
++                locale,
++                LOCALE_DIR,
++            )
++            return
++        util.write_file(LOCALE_CONF, f"LANG={locale}\n", mode=0o644)
++
++    def install_packages(self, pkglist: PackageList):
++        self.package_command("install", pkgs=pkglist)
++
++    def package_command(self, command, args=None, pkgs=None):
++        """Run cps. Packages are named with their category, as apps/htop,
++        and a version follows an @, as apps/htop@1.0.0-1.
++        """
++        cmd = ["cps", command, "--yes"]
++        if args and isinstance(args, str):
++            cmd.append(args)
++        elif args and isinstance(args, list):
++            cmd.extend(args)
++        cmd.extend(util.expand_package_list("%s@%s", pkgs or []))
++        subp.subp(cmd, capture=False)
++        # Kernel and core system updates are staged for the next boot.
++        status = json.loads(subp.subp(["cps", "status", "--json"]).stdout)
++        if status.get("next_boot"):
++            util.write_file(REBOOT_NEEDED, "", mode=0o644)
++
++    def update_package_sources(self, *, force=False):
++        """cps install and cps upgrade refresh the catalogs themselves."""
+diff --git c/cloudinit/util.py i/cloudinit/util.py
+index 5fa0f94..fad0ab3 100644
+--- c/cloudinit/util.py
++++ i/cloudinit/util.py
+@@ -604,6 +604,7 @@ def _get_variant(info):
+             "aosc",
+             "arch",
+             "azurelinux",
++            "canopa",
+             "centos",
+             "cloudlinux",
+             "debian",
+diff --git c/config/cloud.cfg.tmpl i/config/cloud.cfg.tmpl
+index 3926ea8..fc363e6 100644
+--- c/config/cloud.cfg.tmpl
++++ i/config/cloud.cfg.tmpl
+@@ -5,6 +5,7 @@
+ {% set is_rhel = variant in ["almalinux", "centos", "cloudlinux", "eurolinux",
+                              "miraclelinux", "rhel", "rocky", "virtuozzo"] %}
+ {% set gecos = ({"amazon": "EC2 Default User", "azurelinux": "Azure Linux",
++                 "canopa": "Canopa",
+                  "centos": "Cloud User", "debian": "Debian",
+                  "dragonfly": "DragonFly", "freebsd": "FreeBSD",
+                  "mariner": "MarinerOS", "rhel": "Cloud User",
+@@ -13,6 +14,7 @@
+                  "raspberry-pi-os": "Raspberry Pi OS",
+                  "ubuntu": "Ubuntu", "unknown": "Ubuntu"}) %}
+ {% set groups = ({"alpine": "adm, wheel", "aosc": "wheel", "arch": "wheel, users",
++                  "canopa": "wheel",
+                   "debian": "adm, audio, cdrom, dialout, dip, floppy, netdev, plugdev, sudo, video",
+                   "gentoo": "users, wheel", "mariner": "wheel",
+                   "photon": "wheel",
+@@ -219,7 +221,7 @@ cloud_final_modules:
+ # (not accessible to handlers/transforms)
+ system_info:
+   # This will affect which distro class gets used
+-{% if variant in ["alpine", "amazon", "aosc", "arch", "azurelinux", "debian", "fedora",
++{% if variant in ["alpine", "amazon", "aosc", "arch", "azurelinux", "canopa", "debian", "fedora",
+                   "freebsd", "gentoo", "mariner", "netbsd", "openbsd",
+                   "OpenCloudOS", "openeuler", "openmandriva", "photon",
+                   "raspberry-pi-os", "suse", "TencentOS", "ubuntu"] or is_rhel %}
+@@ -237,7 +239,7 @@ system_info:
+ {% else %}
+     name: {{ variant }}
+ {% endif %}
+-{% if variant in ["alpine", "amazon", "aosc", "arch", "azurelinux", "debian", "fedora",
++{% if variant in ["alpine", "amazon", "aosc", "arch", "azurelinux", "canopa", "debian", "fedora",
+                   "gentoo", "mariner", "OpenCloudOS", "openeuler",
+                   "openmandriva", "photon", "raspberry-pi-os",
+                   "suse", "TencentOS", "ubuntu", "unknown"]
+@@ -283,6 +285,11 @@ system_info:
+ {% elif variant == "azurelinux" %}
+   network:
+     renderers: ['netplan', 'networkd', 'network-manager']
++{% elif variant == "canopa" %}
++  network:
++    dhcp_client_priority: [dhcpcd]
++    renderers: ['networkd', 'network-manager']
++    activators: ['networkd', 'network-manager']
+ {% elif variant == "debian" %}
+   network:
+     renderers: ['netplan', 'eni', 'networkd']
+@@ -327,7 +334,7 @@ system_info:
+   # Automatically discover the best ntp_client
+   ntp_client: auto
+ {% endif %}
+-{% if variant in ["alpine", "amazon", "aosc", "arch", "azurelinux", "debian", "fedora",
++{% if variant in ["alpine", "amazon", "aosc", "arch", "azurelinux", "canopa", "debian", "fedora",
+                   "gentoo", "mariner", "OpenCloudOS", "openeuler",
+                   "openmandriva", "photon", "suse", "TencentOS", "ubuntu",
+                   "unknown"]
+@@ -375,7 +382,7 @@ system_info:
+ {% endif %}
+ {% if variant in ["debian", "raspberry-pi-os", "ubuntu", "unknown"] %}
+   ssh_svcname: ssh
+-{% elif variant in ["alpine", "amazon", "aosc", "arch", "azurelinux", "fedora",
++{% elif variant in ["alpine", "amazon", "aosc", "arch", "azurelinux", "canopa", "fedora",
+                     "gentoo", "mariner", "OpenCloudOS", "openeuler",
+                     "openmandriva", "photon", "suse", "TencentOS"]
+                    or is_rhel %}
+diff --git c/templates/chrony.conf.canopa.tmpl i/templates/chrony.conf.canopa.tmpl
+new file mode 100644
+index 0000000..9eae23b
+--- /dev/null
++++ i/templates/chrony.conf.canopa.tmpl
+@@ -0,0 +1,11 @@
++## template:jinja
++# Written by cloud-init from the ntp key of its configuration. chrony reads
++# this file in place of Canopa's list of NTS servers in
++# /usr/lib/chrony/sources.d/canopa.sources: see /etc/chrony.conf. Canopa's
++# chronyd-restricted.service is a client only, so peers and allow are left out.
++{% for pool in pools -%}
++pool {{pool}} iburst
++{% endfor %}
++{% for server in servers -%}
++server {{server}} iburst
++{% endfor %}
+diff --git c/templates/hosts.canopa.tmpl i/templates/hosts.canopa.tmpl
+new file mode 100644
+index 0000000..e499c13
+--- /dev/null
++++ i/templates/hosts.canopa.tmpl
+@@ -0,0 +1,23 @@
++## template:jinja
++{#
++This file (/etc/cloud/templates/hosts.canopa.tmpl) is only utilized
++if enabled in cloud-config.  Specifically, in order to enable it
++you need to add the following to config:
++   manage_etc_hosts: True
++-#}
++# Your system has configured 'manage_etc_hosts' as True.
++# As a result, if you wish for changes to this file to persist
++# then you will need to either
++# a.) make changes to the master file in /etc/cloud/templates/hosts.canopa.tmpl
++# b.) change or remove the value of 'manage_etc_hosts' in
++#     /etc/cloud/cloud.cfg or cloud-config from user-data
++#
++{# The value '{{hostname}}' will be replaced with the local-hostname -#}
++127.0.1.1 {{fqdn}} {{hostname}}
++127.0.0.1 localhost
++
++# The following lines are desirable for IPv6 capable hosts
++::1 localhost ip6-localhost ip6-loopback
++ff02::1 ip6-allnodes
++ff02::2 ip6-allrouters
++
+diff --git c/tests/unittests/config/test_cc_ntp.py i/tests/unittests/config/test_cc_ntp.py
+index 5cfe9f3..b8bfe5b 100644
+--- c/tests/unittests/config/test_cc_ntp.py
++++ i/tests/unittests/config/test_cc_ntp.py
+@@ -159,6 +159,41 @@ class TestNtp:
+             confpath
+         )
+ 
++    def test_canopa_keeps_default_sources_w_empty_lists(self, tmpdir):
++        """Without servers or pools, Canopa's own time sources stay."""
++        (confpath, template_fn) = self._generate_template(tmpdir)
++        cc_ntp.write_ntp_config_template(
++            "canopa",
++            servers=[],
++            pools=[],
++            path=confpath,
++            template_fn=template_fn,
++            template=None,
++        )
++        assert not os.path.exists(confpath)
++
++    def test_canopa_chrony_template(self, tmpdir):
++        """Canopa's template lists only the time sources."""
++        confpath = str(tmpdir.join("canopa.sources"))
++        cc_ntp.write_ntp_config_template(
++            "canopa",
++            servers=["192.0.2.1"],
++            pools=["pool.example"],
++            path=confpath,
++            template_fn=os.path.join(
++                dirname(dirname(os.path.realpath(util.__file__))),
++                "templates",
++                "chrony.conf.canopa.tmpl",
++            ),
++            template=None,
++        )
++        lines = [
++            line
++            for line in util.load_text_file(confpath).splitlines()
++            if line and not line.startswith("#")
++        ]
++        assert lines == ["pool pool.example iburst", "server 192.0.2.1 iburst"]
++
+     def test_defaults_pools_empty_lists_sles(self, tmpdir, caplog):
+         """write_ntp_config_template defaults opensuse pools upon empty config.
+ 
+@@ -349,9 +384,10 @@ class TestNtp:
+         valid_empty_configs: List[Dict] = [{"ntp": {}}, {"ntp": None}]
+         for valid_empty_config in valid_empty_configs:
+             for distro in cc_ntp.distros:
+-                # skip the test if the distro is COS. As in COS, the default
+-                # config file is installed
+-                if distro == "cos":
++                # skip the test if the distro is COS or Canopa. As in COS,
++                # the default config file is installed; Canopa keeps its
++                # default time sources
++                if distro in ["canopa", "cos"]:
+                     continue
+                 mycloud = get_cloud(distro, paths=paths)
+                 ntpconfig = self._mock_ntp_client_config(
+@@ -439,9 +475,10 @@ class TestNtp:
+             ]
+             expected_content = "servers []\npools {0}\n".format(hosts)
+ 
+-            # skip the test if the distro is COS. As in COS, the default
+-            # config file is installed
+-            if distro == "cos":
++            # skip the test if the distro is COS or Canopa. As in COS, the
++            # default config file is installed; Canopa keeps its default
++            # time sources
++            if distro in ["canopa", "cos"]:
+                 continue
+ 
+             if distro == "alpine":
+diff --git c/tests/unittests/distros/test_canopa.py i/tests/unittests/distros/test_canopa.py
+new file mode 100644
+index 0000000..3e22497
+--- /dev/null
++++ i/tests/unittests/distros/test_canopa.py
+@@ -0,0 +1,80 @@
++# This file is part of cloud-init. See LICENSE file for license information.
++
++import json
++from unittest import mock
++
++import pytest
++
++from cloudinit.distros import canopa
++from tests.unittests.helpers import get_distro
++
++M_PATH = "cloudinit.distros.canopa."
++
++
++@pytest.fixture
++def files(tmp_path, monkeypatch):
++    """Point the locale and reboot paths into tmp_path."""
++    monkeypatch.setattr(canopa, "LOCALE_CONF", str(tmp_path / "locale.conf"))
++    monkeypatch.setattr(canopa, "LOCALE_DIR", str(tmp_path / "locale"))
++    monkeypatch.setattr(canopa, "REBOOT_NEEDED", str(tmp_path / "reboot"))
++    (tmp_path / "locale" / "C.utf8").mkdir(parents=True)
++    (tmp_path / "locale" / "fr_FR.utf8").mkdir()
++    return tmp_path
++
++
++class TestCanopa:
++    def test_get_distro(self):
++        distro = get_distro("canopa")
++        assert distro.osfamily == "canopa"
++        assert distro.preferred_ntp_clients == ["chrony"]
++
++    def test_locale_path(self):
++        assert canopa.locale_path("fr_FR.UTF-8") == "/usr/lib/locale/fr_FR.utf8"
++        assert canopa.locale_path("C") == "/usr/lib/locale/C"
++
++    def test_get_locale(self, files):
++        distro = get_distro("canopa")
++        assert distro.get_locale() == "C.UTF-8"
++        (files / "locale.conf").write_text('LC_TIME=C\nLANG="fr_FR.UTF-8"\n')
++        assert distro.get_locale() == "fr_FR.UTF-8"
++
++    def test_apply_locale(self, files):
++        distro = get_distro("canopa")
++        distro.apply_locale("fr_FR.UTF-8")
++        assert (files / "locale.conf").read_text() == "LANG=fr_FR.UTF-8\n"
++
++    def test_apply_locale_already_set(self, files):
++        distro = get_distro("canopa")
++        distro.apply_locale("C.UTF-8")
++        assert not (files / "locale.conf").exists()
++
++    def test_apply_locale_missing(self, files, caplog):
++        distro = get_distro("canopa")
++        distro.apply_locale("de_AT.UTF-8")
++        assert not (files / "locale.conf").exists()
++        assert "Not setting locale de_AT.UTF-8" in caplog.text
++
++    @pytest.mark.parametrize("next_boot", [None, "env-2"])
++    def test_install_packages(self, files, next_boot):
++        distro = get_distro("canopa")
++        status = mock.Mock(stdout=json.dumps({"next_boot": next_boot}))
++        with mock.patch(M_PATH + "subp.subp", side_effect=[None, status]) as m:
++            distro.install_packages(["apps/htop", ["apps/vim", "9.1-1"]])
++        assert m.call_args_list == [
++            mock.call(
++                ["cps", "install", "--yes", "apps/htop", "apps/vim@9.1-1"],
++                capture=False,
++            ),
++            mock.call(["cps", "status", "--json"]),
++        ]
++        assert (files / "reboot").exists() == bool(next_boot)
++
++    def test_upgrade(self, files):
++        distro = get_distro("canopa")
++        status = mock.Mock(stdout='{"next_boot": null}')
++        with mock.patch(M_PATH + "subp.subp", side_effect=[None, status]) as m:
++            distro.update_package_sources()
++            distro.package_command("upgrade")
++        assert m.call_args_list[0] == mock.call(
++            ["cps", "upgrade", "--yes"], capture=False
++        )
+diff --git c/tools/render-template i/tools/render-template
+index 4b5efcf..342fb3d 100755
+--- c/tools/render-template
++++ i/tools/render-template
+@@ -18,6 +18,7 @@ def main():
+         "arch",
+         "azurelinux",
+         "benchmark",
++        "canopa",
+         "centos",
+         "cloudlinux",
+         "debian",

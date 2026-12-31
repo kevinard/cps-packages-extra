@@ -1,0 +1,34 @@
+schema-version 1 kind="package-manifest"
+package "system/cloud-init" publisher="canopa-extra" summary="Set up a cloud instance from its metadata and user data" license="GPL-3.0-only OR Apache-2.0" homepage="https://cloud-init.io/" {
+    require "devel/python"
+    require "library/python-configobj"
+    require "library/python-jinja2"
+    require "library/python-jsonpatch"
+    require "library/python-jsonschema"
+    // Azure: hashes the password a server is created with.
+    require "library/python-passlib"
+    // SmartOS and CloudSigma: read their metadata from a serial port.
+    require "library/python-pyserial"
+    require "library/python-requests"
+    require "library/python-urllib3"
+    require "library/python-yaml"
+    // The early network of most providers' metadata services.
+    require "system/dhcpcd"
+    require "system/iproute2"
+    // useradd, usermod and passwd for the default user and the users in user data.
+    require "system/shadow"
+    file "usr/lib/systemd/system/cloud-config.service" mode="0644"
+    file "usr/lib/systemd/system/cloud-final.service" mode="0644"
+    file "usr/lib/systemd/system/cloud-init-hotplugd.socket" mode="0644"
+    file "usr/lib/systemd/system/cloud-init-local.service" mode="0644"
+    file "usr/lib/systemd/system/cloud-init-main.service" mode="0644"
+    file "usr/lib/systemd/system/cloud-init-network.service" mode="0644"
+    preset "cloud-config.service"
+    preset "cloud-final.service"
+    preset "cloud-init-hotplugd.socket"
+    preset "cloud-init-local.service"
+    preset "cloud-init-main.service"
+    preset "cloud-init-network.service"
+    collect "usr/**"
+    collect "etc/**" preserve=#true
+}
