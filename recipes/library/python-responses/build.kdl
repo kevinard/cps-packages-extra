@@ -1,0 +1,41 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: responses, a mock for requests, for system/cloud-init's tests.
+build architecture="x86_64" epoch=1787771844 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+        package "library/python-pytest"
+        package "library/python-pytest-asyncio"
+        package "library/python-tomli-w"
+        package "library/python-requests"
+        package "library/python-urllib3"
+        package "library/python-yaml"
+    }
+    version "0.26.3-1" upstream-version="0.26.3"
+    manifest "package.kdl" sha256="ad661b377ae8accb77ebd772c16ab242f52387cc8ed48dad17017391b4c3e552"
+    source "responses-0.26.3.tar.gz" size=86335 sha256="b0c11ca8131b8b227b8d5108e6ed39772222bd5aab030ed430e8f99057c4c409" {
+        url "https://files.pythonhosted.org/packages/source/r/responses/responses-0.26.3.tar.gz"
+    }
+    script """
+    export PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/responses-0.26.3.tar.gz -C /build
+    cd /build/responses-0.26.3
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir .
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" responses==0.26.3
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    # The passthrough and recorder tests run a server with pytest-httpserver,
+    # which the tree does not package: they skip.
+    cat > responses/tests/conftest.py <<'PY'
+    import pytest
+
+
+    @pytest.fixture
+    def httpserver():
+        pytest.skip("pytest-httpserver is not packaged")
+    PY
+    PYTHONPATH="$DESTDIR$site" python3 -P -m pytest -p no:cacheprovider --asyncio-mode=auto responses/tests
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/python-responses/LICENSE"
+    """
+}

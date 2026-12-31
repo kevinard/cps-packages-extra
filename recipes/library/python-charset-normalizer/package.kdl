@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/python-charset-normalizer" publisher="canopa-extra" summary="Character encoding detector" license="MIT" homepage="https://github.com/jawah/charset_normalizer" {
+    require "devel/python"
+    collect "usr/**"
+}

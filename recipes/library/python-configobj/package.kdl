@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/python-configobj" publisher="canopa-extra" summary="Config file reading, writing and validation" license="BSD-3-Clause" homepage="https://github.com/DiffSK/configobj" {
+    require "devel/python"
+    collect "usr/**"
+}

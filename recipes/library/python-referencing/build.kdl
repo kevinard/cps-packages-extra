@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: referencing, JSON reference resolution, for library/python-jsonschema.
+build architecture="x86_64" epoch=1760369448 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hatchling"
+        package "library/python-hatch-vcs"
+        package "library/python-pytest"
+        package "library/python-attrs"
+        package "library/python-rpds-py"
+    }
+    version "0.37.0-1" upstream-version="0.37.0"
+    manifest "package.kdl" sha256="89b1e7e8067ea39ccd3bdeff017a0e8dbbd1ce9ecaf9b9fa22aca368972cfa89"
+    source "referencing-0.37.0.tar.gz" size=78036 sha256="44aefc3142c5b842538163acb373e24cce6632bd54bdb01b21ad5863489f50d8" {
+        url "https://files.pythonhosted.org/packages/source/r/referencing/referencing-0.37.0.tar.gz"
+    }
+    script """
+    export PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore SETUPTOOLS_SCM_PRETEND_VERSION=0.37.0
+    tar -xf /sources/referencing-0.37.0.tar.gz -C /build
+    cd /build/referencing-0.37.0
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir .
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" referencing==0.37.0
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    REFERENCING_SUITE="$PWD/suite" PYTHONPATH="$DESTDIR$site" python3 -P -m pytest -p no:cacheprovider --pyargs referencing
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/python-referencing/COPYING"
+    """
+}

@@ -1,0 +1,35 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: jsonschema, JSON Schema validation, for system/cloud-init.
+build architecture="x86_64" epoch=1767793267 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hatchling"
+        package "library/python-hatch-vcs"
+        package "library/python-hatch-fancy-pypi-readme"
+        package "library/python-pytest"
+        package "library/python-attrs"
+        package "library/python-jsonschema-specifications"
+        package "library/python-referencing"
+        package "library/python-rpds-py"
+    }
+    version "4.26.0-1" upstream-version="4.26.0"
+    manifest "package.kdl" sha256="839e34aac8d3d3c01d6cbeddf296fdac70f62b31f765134e6a46c45dda3baa86"
+    source "jsonschema-4.26.0.tar.gz" size=366583 sha256="0c26707e2efad8aa1bfc5b7ce170f3fccc2e4918ff85989ba9ffa9facb2be326" {
+        url "https://files.pythonhosted.org/packages/source/j/jsonschema/jsonschema-4.26.0.tar.gz"
+    }
+    script """
+    export PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore SETUPTOOLS_SCM_PRETEND_VERSION=4.26.0
+    tar -xf /sources/jsonschema-4.26.0.tar.gz -C /build
+    cd /build/jsonschema-4.26.0
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir .
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" jsonschema==4.26.0
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    # Only the JSON path rendering tests use jsonpath-ng, which the tree does not package.
+    sed -i -e '/^import jsonpath_ng$/c\\import pytest' \\
+        -e '/^    def validate_json_path_rendering(/a\\        jsonpath_ng = pytest.importorskip("jsonpath_ng")' jsonschema/tests/test_exceptions.py
+    # The tests read the JSON Schema test suite from json/ next to the package.
+    JSON_SCHEMA_TEST_SUITE="$PWD/json" PYTHONPATH="$DESTDIR$site" python3 -P -m pytest -p no:cacheprovider jsonschema/tests
+    install -Dm644 COPYING "$DESTDIR/usr/share/licenses/python-jsonschema/COPYING"
+    """
+}

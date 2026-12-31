@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-jsonpatch" publisher="canopa-extra" summary="Apply JSON patches (RFC 6902)" license="BSD-3-Clause" homepage="https://github.com/stefankoegl/python-json-patch" {
+    require "devel/python"
+    require "library/python-jsonpointer"
+    collect "usr/**"
+}

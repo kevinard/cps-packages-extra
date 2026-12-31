@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: jsonpointer, RFC 6901 JSON pointers, for library/python-jsonpatch.
+build architecture="x86_64" epoch=1798017340 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+    }
+    version "3.13-1" upstream-version="3.13"
+    manifest "package.kdl" sha256="96fe7d96417129b799319e851ea1063df843363d5b63a4dd6255c1d3ebfb97f1"
+    source "jsonpointer-3.13.tar.gz" size=24025 sha256="55582f38c602adab3fb6866643d5aa60c5744c716f1aec98f943f3d5bccebf20" {
+        url "https://files.pythonhosted.org/packages/source/j/jsonpointer/jsonpointer-3.13.tar.gz"
+    }
+    script """
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/jsonpointer-3.13.tar.gz -C /build
+    cd /build/jsonpointer-3.13
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir .
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" jsonpointer==3.13
+    # tests.py has no main: unittest loads it, with the doctests it adds. Its
+    # command-line tests run bin/jsonpointer with the source tree on PYTHONPATH.
+    python3 -m unittest -v tests
+    install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/python-jsonpointer/LICENSE.txt"
+    """
+}

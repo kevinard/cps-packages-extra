@@ -1,0 +1,39 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: passlib, password hashing, for system/cloud-init on Azure.
+build architecture="x86_64" epoch=1798611934 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hatchling"
+        package "library/python-pytest"
+        // An optional backend, for its tests.
+        package "library/python-argon2-cffi"
+    }
+    version "1.10.0-1" upstream-version="1.10.0"
+    manifest "package.kdl" sha256="8d93acbee3e2a4668f10a58c945348322c2bb41c9bfb4374b899862418f3c0a3"
+    source "passlib-1.10.0.tar.gz" size=775162 sha256="d54418207fc47ff3f32e74cc06935709514bf059e4a03f1827d894f0c1e16af4" {
+        url "https://files.pythonhosted.org/packages/source/p/passlib/passlib-1.10.0.tar.gz"
+    }
+    script """
+    export PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/passlib-1.10.0.tar.gz -C /build
+    cd /build/passlib-1.10.0
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir .
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" passlib==1.10.0
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    # The tests import the source tree's "tests" package; move the source copy
+    # of passlib aside so that they test the installed one.
+    mv passlib passlib.src
+    # Tests that expect bcrypt or cryptography (see NOTES.md).
+    PYTHONPATH="$DESTDIR$site:$PWD" python3 -m pytest -p no:cacheprovider tests \\
+        --ignore=tests/test_handlers_bcrypt.py \\
+        --deselect=tests/test_apache_pytest.py::TestHtpasswdFile::test_check_password \\
+        "--deselect=tests/test_apache_pytest.py::test_set_password_default_scheme_alias[portable-portable]" \\
+        --deselect=tests/test_registry.py::RegistryTest::test_handlers \\
+        --deselect=tests/test_totp.py::AppWalletTest::test_decrypt_key_needs_recrypt \\
+        --deselect=tests/test_totp.py::AppWalletTest::test_encrypt_cost_timing
+    # What system/cloud-init asks of it.
+    PYTHONPATH="$DESTDIR$site" python3 -P -c 'import passlib.hash as h; x = h.sha512_crypt.hash("pw"); assert x.startswith("$6$") and h.sha512_crypt.verify("pw", x)'
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/python-passlib/LICENSE"
+    """
+}

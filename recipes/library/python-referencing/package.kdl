@@ -1,0 +1,7 @@
+schema-version 1 kind="package-manifest"
+package "library/python-referencing" publisher="canopa-extra" summary="JSON referencing for Python" license="MIT" homepage="https://github.com/python-jsonschema/referencing" {
+    require "devel/python"
+    require "library/python-attrs"
+    require "library/python-rpds-py"
+    collect "usr/**"
+}

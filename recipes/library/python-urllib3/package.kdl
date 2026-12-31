@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/python-urllib3" publisher="canopa-extra" summary="HTTP library with thread-safe connection pooling" license="MIT" homepage="https://github.com/urllib3/urllib3" {
+    require "devel/python"
+    collect "usr/**"
+}

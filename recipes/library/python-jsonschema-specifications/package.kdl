@@ -1,0 +1,6 @@
+schema-version 1 kind="package-manifest"
+package "library/python-jsonschema-specifications" publisher="canopa-extra" summary="JSON Schema meta-schemas and vocabularies as a registry" license="MIT" homepage="https://github.com/python-jsonschema/jsonschema-specifications" {
+    require "devel/python"
+    require "library/python-referencing"
+    collect "usr/**"
+}

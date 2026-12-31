@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/python-requests" publisher="canopa-extra" summary="HTTP library for Python" license="Apache-2.0" homepage="https://requests.readthedocs.io/" {
+    require "devel/python"
+    require "library/python-certifi"
+    require "library/python-charset-normalizer"
+    require "library/python-idna"
+    require "library/python-urllib3"
+    collect "usr/**"
+}

@@ -1,0 +1,33 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: requests, an HTTP library, for system/cloud-init.
+build architecture="x86_64" epoch=1778786727 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+        package "library/python-certifi"
+        package "library/python-charset-normalizer"
+        package "library/python-idna"
+        package "library/python-urllib3"
+    }
+    version "2.34.2-1" upstream-version="2.34.2"
+    manifest "package.kdl" sha256="9abdc44631de21c9285e4406eccc433a5b3fc6e386b86c03a8fddf5c5b0e83c9"
+    source "requests-2.34.2.tar.gz" size=142856 sha256="f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed" {
+        url "https://files.pythonhosted.org/packages/source/r/requests/requests-2.34.2.tar.gz"
+    }
+    script """
+    export PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/requests-2.34.2.tar.gz -C /build
+    cd /build/requests-2.34.2
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir .
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" requests==2.34.2
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    # The test suite needs httpbin and trustme, which the tree does not package
+    # (see NOTES.md): check that requests imports and finds its dependencies.
+    cd /build
+    PYTHONPATH="$DESTDIR$site" python3 -P -W error::requests.RequestsDependencyWarning -c 'import requests; assert requests.__version__ == "2.34.2"; requests.Request("GET", "https://example.org/").prepare()'
+    install -Dm644 requests-2.34.2/LICENSE "$DESTDIR/usr/share/licenses/python-requests/LICENSE"
+    install -Dm644 requests-2.34.2/NOTICE "$DESTDIR/usr/share/licenses/python-requests/NOTICE"
+    """
+}

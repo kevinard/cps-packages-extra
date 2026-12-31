@@ -1,0 +1,8 @@
+schema-version 1 kind="package-manifest"
+package "library/python-responses" publisher="canopa-extra" summary="Mock out the requests library in tests" license="Apache-2.0" homepage="https://github.com/getsentry/responses" {
+    require "devel/python"
+    require "library/python-requests"
+    require "library/python-urllib3"
+    require "library/python-yaml"
+    collect "usr/**"
+}

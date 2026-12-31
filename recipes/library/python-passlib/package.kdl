@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/python-passlib" publisher="canopa-extra" summary="Password hashing library supporting over 30 schemes" license="BSD-3-Clause" homepage="https://github.com/notypecheck/passlib" {
+    require "devel/python"
+    collect "usr/**"
+}

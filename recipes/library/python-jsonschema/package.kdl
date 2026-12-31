@@ -1,0 +1,9 @@
+schema-version 1 kind="package-manifest"
+package "library/python-jsonschema" publisher="canopa-extra" summary="JSON Schema validation for Python" license="MIT" homepage="https://github.com/python-jsonschema/jsonschema" {
+    require "devel/python"
+    require "library/python-attrs"
+    require "library/python-jsonschema-specifications"
+    require "library/python-referencing"
+    require "library/python-rpds-py"
+    collect "usr/**"
+}

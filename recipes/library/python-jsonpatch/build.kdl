@@ -1,0 +1,30 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: jsonpatch, RFC 6902 JSON patches, for system/cloud-init.
+build architecture="x86_64" epoch=1797248193 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+        package "library/python-jsonpointer"
+        package "library/python-pytest"
+        package "library/python-hypothesis"
+    }
+    version "1.49-1" upstream-version="1.49"
+    manifest "package.kdl" sha256="cd1cd4cd62dacba00ea9cb97abd6f0f08feded6d59b59bc322baea178a82ca9a"
+    source "jsonpatch-1.49.tar.gz" size=86579 sha256="6cda5c2a85f8be92056a05122e57aedfe5e7580ff9e0c62624071cd5f45465cb" {
+        url "https://files.pythonhosted.org/packages/source/j/jsonpatch/jsonpatch-1.49.tar.gz"
+    }
+    script """
+    export PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/jsonpatch-1.49.tar.gz -C /build
+    cd /build/jsonpatch-1.49
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir .
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" jsonpatch==1.49
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    # The tutorial's doctest imports simplejson, which the tree does not package.
+    PYTHONPATH="$DESTDIR$site" python3 -P -m pytest -p no:cacheprovider --doctest-modules jsonpatch.py tests.py property_tests.py \\
+        --deselect tests.py::DocumentationTests::test_tutorial
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/python-jsonpatch/LICENSE"
+    """
+}

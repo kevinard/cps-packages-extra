@@ -1,0 +1,29 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: pySerial, serial port access, for system/cloud-init.
+build architecture="x86_64" epoch=1606103955 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+    }
+    version "3.5-1" upstream-version="3.5"
+    manifest "package.kdl" sha256="0b024254e7a0af8688642d5ba1e40e42fdee25da4fcb24e32179ea722626a081"
+    source "pyserial-3.5.tar.gz" size=159125 sha256="3c77e014170dfffbd816e6ffc205e9842efb10be9f58ec16d3e8675b4925cddb" {
+        url "https://files.pythonhosted.org/packages/source/p/pyserial/pyserial-3.5.tar.gz"
+    }
+    script """
+    export PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/pyserial-3.5.tar.gz -C /build
+    cd /build/pyserial-3.5
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir .
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pyserial==3.5
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    # run_all_tests.py needs unittest.findTestCases, which Python 3.13 removed;
+    # each test module defaults to the loop:// port that it would pass.
+    cd test
+    PYTHONPATH="$DESTDIR$site" python3 -P -m unittest -v
+    cd ..
+    install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/python-pyserial/LICENSE.txt"
+    """
+}

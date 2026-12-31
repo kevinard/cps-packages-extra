@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: pyfakefs, a fake file system for tests, for system/cloud-init's tests.
+build architecture="x86_64" epoch=1793730242 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+        package "library/python-pytest"
+    }
+    version "6.3.2-1" upstream-version="6.3.2"
+    manifest "package.kdl" sha256="fe669287c58daa19fd83101020ec50930294a2681fa9e3eae0061e9211148422"
+    source "pyfakefs-6.3.2.tar.gz" size=235667 sha256="7c67bdf4c11b42903c7cb6c74fa63432485afc697ad6f89ecce6fb0a4e4f24ed" {
+        url "https://files.pythonhosted.org/packages/source/p/pyfakefs/pyfakefs-6.3.2.tar.gz"
+    }
+    script """
+    export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/pyfakefs-6.3.2.tar.gz -C /build
+    cd /build/pyfakefs-6.3.2
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir .
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" pyfakefs==6.3.2
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    cd /build
+    PYTHONPATH="$DESTDIR$site" python3 -P -m pyfakefs.tests.all_tests
+    PYTHONPATH="$DESTDIR$site" python3 -P -m pytest -p no:cacheprovider "$DESTDIR$site/pyfakefs/pytest_tests"
+    install -Dm644 pyfakefs-6.3.2/COPYING "$DESTDIR/usr/share/licenses/python-pyfakefs/COPYING"
+    """
+}

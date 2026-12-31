@@ -1,0 +1,28 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: urllib3, an HTTP client library, for library/python-requests.
+build architecture="x86_64" epoch=1797317922 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-hatchling"
+        package "library/python-hatch-vcs"
+        package "library/python-setuptools-scm"
+    }
+    version "2.8.1-1" upstream-version="2.8.1"
+    manifest "package.kdl" sha256="6d16f33e20dab81529ff3a40b270b06e7c5a7e588452ef6737c545c736523124"
+    source "urllib3-2.8.1.tar.gz" size=538743 sha256="e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95" {
+        url "https://files.pythonhosted.org/packages/source/u/urllib3/urllib3-2.8.1.tar.gz"
+    }
+    script """
+    export PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore SETUPTOOLS_SCM_PRETEND_VERSION=2.8.1
+    tar -xf /sources/urllib3-2.8.1.tar.gz -C /build
+    cd /build/urllib3-2.8.1
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir .
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" urllib3==2.8.1
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    # The test suite needs servers the tree does not package (see NOTES.md).
+    cd /build
+    PYTHONPATH="$DESTDIR$site" python3 -P -c 'import urllib3; assert urllib3.__version__ == "2.8.1"'
+    install -Dm644 urllib3-2.8.1/LICENSE.txt "$DESTDIR/usr/share/licenses/python-urllib3/LICENSE.txt"
+    """
+}

@@ -1,0 +1,5 @@
+schema-version 1 kind="package-manifest"
+package "library/python-rpds-py" publisher="canopa-extra" summary="Python bindings to Rust's persistent data structures" license="MIT" homepage="https://github.com/crate-py/rpds" {
+    require "devel/python"
+    collect "usr/**"
+}

@@ -1,0 +1,26 @@
+schema-version 1 kind="build-recipe"
+// Written for this tree: charset-normalizer, a text encoding detector, for library/python-requests.
+build architecture="x86_64" epoch=1795402011 {
+    toolchain solver="sat-v2" {
+        publisher "canopa" catalog-sha256="0000000000000000000000000000000000000000000000000000000000000000" key-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+        package "build/python"
+        package "library/python-setuptools"
+        package "library/python-wheel"
+        package "library/python-pytest"
+    }
+    version "3.5.3-1" upstream-version="3.5.3"
+    manifest "package.kdl" sha256="914f2e245675818a460da36ef92d887db8729cda75fa7ab62e49d8ea431e2c12"
+    source "charset_normalizer-3.5.3.tar.gz" size=189359 sha256="a250888753faa289e2997962fbb17c4960cbdb58575533ca6fceee68c224bdff" {
+        url "https://files.pythonhosted.org/packages/source/c/charset_normalizer/charset_normalizer-3.5.3.tar.gz"
+    }
+    script """
+    export PYTHONDONTWRITEBYTECODE=1 PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
+    tar -xf /sources/charset_normalizer-3.5.3.tar.gz -C /build
+    cd /build/charset_normalizer-3.5.3
+    pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir .
+    pip3 install --no-index --find-links dist --no-deps --no-user --no-compile --ignore-installed --root "$DESTDIR" charset-normalizer==3.5.3
+    site=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    PATH="$DESTDIR/usr/bin:$PATH" PYTHONPATH="$DESTDIR$site" python3 -P -m pytest -p no:cacheprovider -o addopts= tests
+    install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/python-charset-normalizer/LICENSE"
+    """
+}
