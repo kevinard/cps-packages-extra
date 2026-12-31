@@ -34,12 +34,10 @@ written to go upstream the way AOSC OS was added:
   Without servers or pools it changes nothing. That unit is a client only,
   so `peers` and `allow` are left out.
 - `ca_certs` adds each certificate with p11-kit's `trust anchor --store`,
-  which rebuilds the bundles. `remove_defaults` only warns. Two bugs of
-  cps-packages stop it from working yet. make-ca reads the warning that
-  OpenSSL 4 prints on standard output for a certificate with trust settings
-  as its hash, and writes an anchor that p11-kit rejects. And
-  `system/ca-certificates` doesn't preserve `/etc`, so once make-ca has
-  rebuilt the bundles, `cps install` refuses to change the running system.
+  which writes it to `/etc/pki/anchors` and rebuilds the bundles.
+  `remove_defaults` only warns. It needs cps-packages#115: before it,
+  OpenSSL 4.1's `x509` broke the anchor's name, and the rebuilt bundles were
+  package files, so `cps install` then refused live changes.
 
 `tools/render-template` would read the build machine's `/etc/os-release`; the
 script makes it render for Canopa regardless. The upstream patch has not been

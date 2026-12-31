@@ -27,5 +27,5 @@ cloud-init's format, on `system/canopa-server` with `system/canopa-vm-guest`:
 - a machine without a provider sends no request and boots in about 15
   seconds.
 
-`ca_certs` adds the certificate, but it is not trusted yet: see
-`system/cloud-init`'s notes. No real provider has been tried.
+`ca_certs` works with cps-packages#115 (tested on its packages: TLS verifies
+a leaf the added CA signed). No real provider has been tried.
